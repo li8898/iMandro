@@ -152,18 +152,42 @@ queda para su propia versión posterior):
   editor; el arranque a mano se comporta como siempre.
 - El punto verde del panel al reconectar: cosa del panel
   (static/panel.html); el servidor no cambia en esto.
+
+1.9.8-etapa1 — etapa 1 de la maqueta del panel nuevo (copia de prueba):
+- Modelo v200: páginas con subpáginas con nombre («subs»), botones
+  con tamaño («size»), favoritos («fav») y widgets («widget»: stats,
+  ministat, audio, player); la configuración de fábrica es la de la
+  maqueta (4 principales, 10 subpáginas, 96 widgets). Migración
+  «migrar_v200()»: una config 1.9.7 plana gana una subpágina por
+  página, sin tocar «columns» ni «app». El protocolo sigue en 2.
+
+Etapa 3 — audio, brillo, USB y No molestar reales:
+- GET/POST /api/audio: volumen y silencio generales y por aplicación
+  (Photoshop, Spotify, Chrome, Sistema), micrófono, dispositivos de
+  salida, brillo y No molestar. Todo por ctypes (Core Audio, WMI,
+  SetupDi/cfgmgr32, WNF), sin dependencias nuevas; fuera de Windows,
+  GET contesta nulls y POST ok False.
+- «ejectusb» expulsa el USB de verdad y «donotdisturb» alterna No
+  molestar de verdad (antes los dos eran provisionales).
 """
 import base64, ctypes, glob, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
 from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = "1.9.4"
+VERSION = "1.9.9"
 # Identificador del protocolo PC <-> teléfono (1.7). La 1.6.2 y anteriores
 # no lo llevaban (para el panel cuentan como protocolo 1). Si el panel y la
 # PC no coinciden en protocolo, el panel avisa de que hay que actualizar
 # las dos a la vez en vez de fallar en silencio.
 PROTOCOLO = 2
+# Versión del panel (v6): el panel estampa su número en PANEL_VERSION
+# (panel.html) y el servidor devuelve el suyo en /api/estado; si el
+# panel del teléfono es más viejo que el del servidor (APK sin
+# actualizar con el servidor), el panel avisa sin bloquear nada. El
+# panel de la PC siempre va en sync (lo sirve el servidor), así que
+# el aviso solo sale en el teléfono. Sube con cada versión del panel.
+PANEL_VERSION = 39
 CREADOR = "Liesky Vázquez"
 BASE = os.path.dirname(os.path.abspath(__file__))
 # 1.7.7: con el Python embebido del instalador, sys.path NO trae esta
@@ -220,8 +244,26 @@ ES_WINDOWS = sys.platform.startswith("win")
 SIN_VENTANA = 0x08000000 if ES_WINDOWS else 0
 
 # ---------------------------------------------------------------- configuración
-def boton(nombre, icono, color, accion):
-    return {"name": nombre, "icon": icono, "color": color, "action": accion}
+def boton(nombre, icono, color, accion, size=None, widget=None, fav=False,
+          stat=None, channel=None):
+    """Un botón de la configuración. Los campos nuevos del modelo v200
+    (etapa 1) solo se escriben cuando tienen valor: sin «size» es 1x1,
+    sin «widget» es un botón normal, sin «fav» no es favorito.
+    «stat» solo va con widget «ministat» (disk|battery|temp|clock);
+    «channel» marca los canales del mezclador de la subpágina Mezcla,
+    que el panel dibuja como filas dentro del widget «audio»."""
+    b = {"name": nombre, "icon": icono, "color": color, "action": accion}
+    if size:
+        b["size"] = size
+    if widget:
+        b["widget"] = widget
+    if fav:
+        b["fav"] = True
+    if stat:
+        b["stat"] = stat
+    if channel:
+        b["channel"] = channel
+    return b
 
 def h(keys):  return {"type": "hotkey", "keys": keys}
 def pa(nombre): return {"type": "psaction", "name": nombre, "set": ""}
@@ -229,6 +271,15 @@ def nada():   return {"type": "none"}
 def media(k): return {"type": "media", "key": k}
 def abrir(t): return {"type": "open", "target": t}
 def sist(c):  return {"type": "system", "cmd": c}
+def multi(pasos): return {"type": "multi", "steps": pasos}
+def mouse(btn, mods=""):
+    """Clic o rueda del ratón (tipo «mouse», F-02): el ejecutor ya
+    existe (ejecutar_raton(), usado por ejecutar() y por los pasos
+    «multi»); aquí solo se construye la acción."""
+    accion = {"type": "mouse", "btn": btn}
+    if mods:
+        accion["mods"] = mods
+    return accion
 def script(jsx): return {"type": "psscript", "script": jsx}
 _ADDADJ = ("function addAdj(t){var d=new ActionDescriptor();var r=new ActionReference();"
            "r.putClass(stringIDToTypeID('adjustmentLayer'));d.putReference(stringIDToTypeID('null'),r);"
@@ -278,92 +329,190 @@ def pagina_herramientas():
             ]}
 
 def config_por_defecto():
+    """Configuración de fábrica del modelo v200 (etapa 1): el contenido
+    de la maqueta del panel nuevo — 4 páginas principales, 10
+    subpáginas con nombre y 96 widgets:
+      Photoshop 43 (Retoque 15, Herramientas 16, Acciones 12)
+      PC 40 (Estado en vivo 8, Programas 12, Sistema 17, Secuencias 3)
+      Música 13 (Reproductor 8, Mezcla 5) · Ajustes 0.
+    Las 4 principales nacen sin programa («app»: null): es Liesky
+    quien les pone uno en el editor si quiere. Todas con 4 columnas.
+    Los iconos y colores son las claves de la maqueta (el panel nuevo
+    las dibuja); las acciones salen de la 1.9.7 donde el botón ya
+    existía (mismo atajo, herramienta exacta o acción de Photoshop)
+    y de la maqueta donde es nuevo.
+    Conteo: sigue las baldosas del panel, con dos agrupaciones que el
+    panel ya hace así — el widget «stats» es UN botón que dibuja las
+    4 cifras (CPU, GPU, RAM, Red) como 4 baldosas 2x2 (16 celdas) y
+    el widget «audio» es UN botón que dibuja el mezclador; el
+    micrófono (su deslizador y «Silenciar micrófono») vive dentro
+    del widget audio, y los 4 canales (Photoshop, Spotify, Chrome,
+    Sistema) van como botones con «channel». En Reproductor, las 3
+    filas de «A continuación» van como botones que abren Spotify
+    (su lista real se cablea en la etapa 3). Tamaños: solo se escribe
+    «size» cuando no es 1x1 — «Suavizar piel» 2x2, «Separación de
+    frecuencias» y «Luces y sombras» 2x1, «Acción: Retrato» y
+    «Acción: Piel suave» 2x1, «PC en vivo» 2x2, «Abrir Photoshop»
+    de Estado en vivo 2x1, «Volumen» de Sistema 2x2, «Abrir
+    configuración» 2x1, «Brillo de la pantalla» 2x1 y las 3
+    secuencias 2x1. Celdas por subpágina (contando el widget stats
+    como lo dibuja el panel, 16): Retoque 20, Herramientas 16,
+    Acciones 14, Estado en vivo 24, Programas 12, Sistema 22,
+    Secuencias 6; Reproductor y Mezcla van por su modelo (el
+    reproductor y el mezclador no son rejilla de baldosas).
+    Cableado (etapa 1): las órdenes del sistema de Sistema ya se
+    ejecutan en _ejecutar_sistema() (suspend, shutdown, restart,
+    monitoroff, emptyrecycle, taskmgr, ejectusb y donotdisturb,
+    además de lock, screenshot y explorer). Desde la etapa 3,
+    «ejectusb» expulsa el USB de verdad y «donotdisturb» alterna
+    No molestar de verdad (ver _ejecutar_sistema). Los
+    deslizadores (Volumen, Brillo, Cambiar sonido, canales de
+    audio) siguen con acción «none»: su lado del servidor es
+    GET/POST /api/audio (etapa 3) y el panel se escribe contra él."""
     return {
         "app": "iMandro", "version": VERSION, "_rev": 1,
         "pcName": socket.gethostname(),
         "customIcons": {},
         "customButtons": {},
         "pages": [
-            {"id": "retoque", "name": "Retoque", "icon": "pincel", "columns": 3,
-             "sliders": [{"id": "s-retoque-1", "name": "Tamaño del pincel", "type": "brush", "min": 1, "max": 200, "value": 45}],
-             "buttons": [
-                 boton("Deshacer", "deshacer", AZUL, h("Ctrl+Z")),
-                 boton("Rehacer", "rehacer", AZUL, h("Ctrl+Shift+Z")),
-                 boton("Quitar manchas", "curita", AZUL, tool("spotHealingBrushTool")),
-                 boton("Tampón de clonar", "tampon", AZUL, tool("cloneStampTool")),
-                 boton("Pincel corrector", "pincel", AZUL, tool("magicStampTool")),
-                 boton("Licuar", "gota", AZUL, h("Ctrl+Shift+X")),
-                 boton("Suavizar piel", "cara", VIOLETA, pa("Suavizar piel")),
-                 boton("Enfocar ojos", "ojo", VIOLETA, pa("Enfocar ojos")),
-                 boton("Blanquear dientes", "brillos", VIOLETA, pa("Blanquear dientes")),
-                 boton("Quitar brillo", "brillos", VIOLETA, pa("Quitar brillo")),
-                 boton("Separación de frecuencias", "capas", VIOLETA, pa("Separación de frecuencias")),
-                 boton("Luces y sombras", "mitad", VIOLETA, pa("Luces y sombras")),
-                 boton("Recortar", "recortar", AZUL, tool("cropTool")),
-                 boton("Guardar", "guardar", AZUL, h("Ctrl+S")),
-                 boton("Exportar", "exportar", AZUL, h("Ctrl+Alt+Shift+S")),
+            {"id": "photoshop", "name": "Photoshop", "icon": "brush", "columns": 4, "app": None,
+             "subs": [
+                 {"id": "ps-retoque", "name": "Retoque", "buttons": [
+                     boton("Deshacer", "undo", "neutral", h("Ctrl+Z")),
+                     boton("Rehacer", "redo", "neutral", h("Ctrl+Shift+Z")),
+                     boton("Guardar", "save", "teal", h("Ctrl+S")),
+                     boton("Exportar", "export", "teal", h("Ctrl+Alt+Shift+S"), fav=True),
+                     boton("Suavizar piel", "skin", "amber", pa("Suavizar piel"), size="2x2", fav=True),
+                     boton("Quitar manchas", "heal", "violet", tool("spotHealingBrushTool")),
+                     boton("Tampón de clonar", "clone", "violet", tool("cloneStampTool")),
+                     boton("Pincel corrector", "brush", "violet", tool("magicStampTool")),
+                     boton("Licuar", "liquify", "rose", h("Ctrl+Shift+X")),
+                     boton("Separación de frecuencias", "freq", "violet", pa("Separación de frecuencias"), size="2x1"),
+                     boton("Luces y sombras", "light", "amber", pa("Luces y sombras"), size="2x1"),
+                     boton("Enfocar ojos", "eye", "sky", pa("Enfocar ojos")),
+                     boton("Blanquear dientes", "teeth", "sky", pa("Blanquear dientes")),
+                     boton("Quitar brillo", "shine", "amber", pa("Quitar brillo")),
+                     boton("Recortar", "crop", "teal", tool("cropTool")),
+                 ]},
+                 {"id": "ps-herramientas", "name": "Herramientas", "buttons": [
+                     boton("Mover", "app", "neutral", tool("moveTool")),
+                     boton("Selección", "blank", "neutral", tool("marqueeRectTool")),
+                     boton("Lazo", "clone", "neutral", tool("lassoTool")),
+                     boton("Varita mágica", "shine", "violet", tool("magicWandTool")),
+                     boton("Recortar", "crop", "teal", tool("cropTool")),
+                     boton("Pincel", "brush", "violet", tool("paintbrushTool")),
+                     boton("Tampón de clonar", "clone", "violet", tool("cloneStampTool")),
+                     boton("Parche", "heal", "violet", tool("patchTool")),
+                     boton("Borrador", "blank", "neutral", tool("eraserTool")),
+                     boton("Degradado", "freq", "neutral", tool("gradientTool")),
+                     boton("Texto", "key", "neutral", tool("typeCreateOrEditTool")),
+                     boton("Mano", "app", "neutral", tool("handTool")),
+                     boton("Zoom", "eye", "neutral", tool("zoomTool")),
+                     boton("Cuentagotas", "heal", "neutral", tool("eyedropperTool")),
+                     boton("Forma", "blank", "neutral", tool("rectangleTool")),
+                     boton("Relleno", "liquify", "neutral", tool("paintBucketTool")),
+                 ]},
+                 {"id": "ps-acciones", "name": "Acciones", "buttons": [
+                     boton("Guardar como JPG", "save", "teal", h("Ctrl+Shift+S")),
+                     boton("Exportar para web", "export", "teal", h("Ctrl+Alt+Shift+S")),
+                     boton("Crear copia", "clone", "neutral", h("Ctrl+J")),
+                     boton("Aplanar imagen", "freq", "neutral", script("if(app.documents.length) app.activeDocument.flatten();")),
+                     boton("Duplicar capa", "clone", "neutral", h("Ctrl+J")),
+                     boton("Acción: Retrato", "skin", "amber", pa("Retrato"), size="2x1"),
+                     boton("Acción: Piel suave", "skin", "amber", pa("Piel suave"), size="2x1"),
+                     boton("Acción: Blanco y negro", "light", "neutral", pa("Blanco y negro")),
+                     boton("Acción: Quinceañera", "shine", "amber", pa("Quinceañera")),
+                     boton("Guardar PSD", "save", "teal", h("Ctrl+S")),
+                     boton("Cerrar sin guardar", "blank", "rose", h("Ctrl+W")),
+                     boton("Nueva capa", "app", "neutral", h("Ctrl+Shift+N")),
+                 ]},
              ]},
-            {"id": "color", "name": "Color", "icon": "paleta", "columns": 3,
-             "sliders": [{"id": "s-color-1", "name": "Opacidad de la capa", "type": "opacity", "min": 0, "max": 100, "value": 80}],
-             "buttons": [
-                 boton("Camera Raw", "camara", VIOLETA, h("Ctrl+Shift+A")),
-                 boton("Curvas", "curvas", AZUL, h("Ctrl+M")),
-                 boton("Niveles", "deslizadores", AZUL, h("Ctrl+L")),
-                 boton("Exposición", "sol", AZUL, adj("exposure")),
-                 boton("Brillo y contraste", "mitad", AZUL, adj("brightnessAndContrast")),
-                 boton("Tono y saturación", "paleta", AZUL, h("Ctrl+U")),
-                 boton("Equilibrio de color", "gota", AZUL, h("Ctrl+B")),
-                 boton("Corrección selectiva", "varita", AZUL, adj("selectiveColor")),
-                 boton("Intensidad", "brillos", AZUL, adj("vibrance")),
-                 boton("Desaturar", "mitad", AZUL, h("Ctrl+Shift+U")),
-                 boton("Filtro de fotografía", "sol", AZUL, adj("photoFilter")),
-                 boton("Sombras e iluminaciones", "mitad", AZUL, nada()),
-                 boton("Mapa de degradado", "capas", AZUL, adj("gradientMap")),
-                 boton("Invertir", "intercambiar", AZUL, h("Ctrl+I")),
-                 boton("Color automático", "varita", AZUL, h("Ctrl+Shift+B")),
+            {"id": "pc", "name": "PC", "icon": "monitor", "columns": 4, "app": None,
+             "subs": [
+                 {"id": "pc-estado", "name": "Estado en vivo", "buttons": [
+                     # El panel dibuja este UN widget como CUATRO
+                     # baldosas 2x2 (Procesador, Gráfica, Memoria RAM,
+                     # Red Wi-Fi = 16 celdas): su «size» 2x2 es solo
+                     # el hueco que ocupa en la config, no lo que se
+                     # ve. No «corregirlo» a 4x4 ni a 1x1.
+                     boton("PC en vivo", "gauge", "teal", nada(), size="2x2", widget="stats"),
+                     boton("Abrir Photoshop", "ps", "violet", abrir("photoshop"), size="2x1"),
+                     boton("Volumen", "volume", "amber", nada()),
+                     boton("Bloquear", "lock", "rose", sist("lock")),
+                     boton("Disco SSD", "drive", "sky", nada(), widget="ministat", stat="disk"),
+                     boton("Batería UPS", "battery", "lime", nada(), widget="ministat", stat="battery"),
+                     boton("Temperatura gráfica", "thermo", "amber", nada(), widget="ministat", stat="temp"),
+                     boton("Reloj", "clock", "neutral", nada(), widget="ministat", stat="clock"),
+                 ]},
+                 {"id": "pc-programas", "name": "Programas", "buttons": [
+                     boton("Abrir Photoshop", "ps", "violet", abrir("photoshop")),
+                     boton("Abrir Chrome", "app", "sky", abrir("chrome.exe")),
+                     boton("Abrir Lightroom", "app", "sky", abrir("lightroom")),
+                     boton("Abrir Explorador", "folder", "neutral", abrir("explorer.exe")),
+                     boton("Abrir Spotify", "music", "teal", abrir("Spotify.exe")),
+                     boton("Abrir Word", "folder", "sky", abrir("WINWORD.EXE")),
+                     boton("Abrir Excel", "folder", "lime", abrir("EXCEL.EXE")),
+                     boton("Abrir LYSSY", "skin", "violet", abrir("LYSSY.exe")),
+                     boton("Abrir LICLICK", "app", "teal", abrir("LICLICK.exe")),
+                     boton("Abrir Notas", "folder", "neutral", abrir("notepad.exe")),
+                     boton("Abrir Calculadora", "clock", "neutral", abrir("calc.exe")),
+                     boton("Abrir Configuración", "key", "neutral", abrir("ms-settings:")),
+                 ]},
+                 {"id": "pc-sistema", "name": "Sistema", "buttons": [
+                     boton("Volumen", "volume", "amber", nada(), size="2x2"),
+                     boton("Silencio", "volume", "rose", media("mute")),
+                     boton("Bloquear", "lock", "rose", sist("lock")),
+                     boton("Suspender", "clock", "neutral", sist("suspend")),
+                     boton("Apagar", "blank", "rose", sist("shutdown")),
+                     boton("Reiniciar", "redo", "neutral", sist("restart")),
+                     boton("Captura de pantalla", "crop", "teal", sist("screenshot")),
+                     boton("Abrir configuración", "key", "neutral", abrir("ms-settings:"), size="2x1"),
+                     boton("Brillo de la pantalla", "light", "amber", nada(), size="2x1"),
+                     boton("Cambiar sonido", "volume", "sky", nada()),
+                     boton("No molestar", "belloff", "rose", sist("donotdisturb")),
+                     boton("Apagar pantalla", "monitoroff", "neutral", sist("monitoroff")),
+                     boton("Vaciar papelera", "trash", "neutral", sist("emptyrecycle")),
+                     boton("Administrador de tareas", "tasks", "sky", sist("taskmgr")),
+                     boton("Expulsar USB", "eject", "teal", sist("ejectusb")),
+                     boton("Ir a Photoshop", "arrow", "sky", pag("photoshop")),
+                     boton("Clic derecho", "mouse", "neutral", mouse("right")),
+                 ]},
+                 {"id": "pc-secuencias", "name": "Secuencias", "buttons": [
+                     boton("Empezar a editar", "play", "violet",
+                           multi([abrir("photoshop"), abrir("LYSSY.exe"), abrir("fotos")]),
+                           size="2x1"),
+                     boton("Terminar el día", "clock", "amber",
+                           multi([h("Ctrl+S"), h("Alt+F4"), sist("shutdown")]),
+                           size="2x1"),
+                     boton("Nueva secuencia", "blank", "neutral", nada(), size="2x1"),
+                 ]},
              ]},
-            {"id": "capas", "name": "Capas", "icon": "capas", "columns": 3,
-             "sliders": [{"id": "s-capas-1", "name": "Opacidad de la capa", "type": "opacity", "min": 0, "max": 100, "value": 100}],
-             "buttons": [
-                 boton("Nueva capa", "mas", AZUL, h("Ctrl+Shift+N")),
-                 boton("Duplicar capa", "copiar", AZUL, h("Ctrl+J")),
-                 boton("Eliminar capa", "papelera", AZUL, script("if(app.documents.length){var l=app.activeDocument.activeLayer; if(!l.isBackgroundLayer) l.remove();}")),
-                 boton("Máscara de capa", "mascara", AZUL, script("function addMask(){var d=new ActionDescriptor();d.putClass(charIDToTypeID('Nw  '),charIDToTypeID('Chnl'));var r=new ActionReference();r.putEnumerated(charIDToTypeID('Chnl'),charIDToTypeID('Chnl'),charIDToTypeID('Msk '));d.putReference(charIDToTypeID('At  '),r);d.putEnumerated(charIDToTypeID('Usng'),charIDToTypeID('UsrM'),charIDToTypeID('RvlA'));executeAction(charIDToTypeID('Mk  '),d,DialogModes.NO);} if(app.documents.length) addMask();")),
-                 boton("Agrupar", "carpeta", AZUL, h("Ctrl+G")),
-                 boton("Desagrupar", "carpeta", AZUL, h("Ctrl+Shift+G")),
-                 boton("Combinar visibles", "capas", AZUL, h("Ctrl+Shift+E")),
-                 boton("Subir capa", "subir", AZUL, h("Ctrl+]")),
-                 boton("Bajar capa", "bajar", AZUL, h("Ctrl+[")),
-                 boton("Renombrar capa", "lapiz", AZUL, script("if(app.documents.length){var l=app.activeDocument.activeLayer; var n=prompt('Nombre de la capa:', l.name); if(n) l.name=n;}")),
-                 boton("Quitar candado", "candado", AZUL, script("if(app.documents.length){var b=app.activeDocument.backgroundLayer; if(b) b.isBackgroundLayer=false;}")),
-                 boton("Capa de ajuste", "mitad", AZUL, adj("curves")),
-                 boton("Objeto inteligente", "cubo", AZUL, script("if(app.documents.length) executeAction(stringIDToTypeID('newPlacedLayer'), new ActionDescriptor(), DialogModes.NO);")),
-                 boton("Rasterizar", "texto", AZUL, script("if(app.documents.length) app.activeDocument.activeLayer.rasterize(RasterizeType.ENTIRELAYER);")),
-                 boton("Acoplar imagen", "capas", AZUL, script("if(app.documents.length) app.activeDocument.flatten();")),
+            {"id": "musica", "name": "Música", "icon": "music", "columns": 4, "app": None,
+             "subs": [
+                 {"id": "mu-reproductor", "name": "Reproductor", "buttons": [
+                     boton("Sonando ahora", "music", "violet", nada(), widget="player"),
+                     boton("Anterior", "undo", "neutral", media("prev")),
+                     boton("Reproducir / Pausar", "play", "teal", media("playpause")),
+                     boton("Siguiente", "redo", "neutral", media("next")),
+                     boton("Silencio", "volume", "rose", media("mute")),
+                     boton("Lista para editar", "music", "neutral", abrir("Spotify.exe")),
+                     boton("Quinceañera 2026", "music", "neutral", abrir("Spotify.exe")),
+                     boton("Música suave de estudio", "music", "neutral", abrir("Spotify.exe")),
+                 ]},
+                 {"id": "mu-mezcla", "name": "Mezcla", "buttons": [
+                     boton("Audio por aplicación", "volume", "amber", nada(), size="2x2", widget="audio"),
+                     boton("Photoshop", "volume", "violet", nada(), channel="Photoshop"),
+                     boton("Spotify", "volume", "teal", nada(), channel="Spotify"),
+                     boton("Chrome", "volume", "sky", nada(), channel="Chrome"),
+                     boton("Sistema", "volume", "amber", nada(), channel="Sistema"),
+                 ]},
              ]},
-            {"id": "sistema", "name": "Sistema", "icon": "deslizadores", "columns": 3,
-             "sliders": [{"id": "s-sistema-1", "name": "Volumen", "type": "volume", "min": 0, "max": 100, "value": 50}],
-             "buttons": [
-                 boton("Abrir Photoshop", "camara", AMBAR, abrir("photoshop")),
-                 boton("Abrir Lightroom", "sol", AMBAR, abrir("lightroom")),
-                 boton("Mi carpeta de fotos", "carpeta", AMBAR, abrir("fotos")),
-                 boton("Volumen +", "volumen", VERDE, media("volup")),
-                 boton("Volumen −", "volumen", VERDE, media("voldn")),
-                 boton("Silencio", "volumen", VERDE, media("mute")),
-                 boton("Reproducir / Pausar", "play", VERDE, media("playpause")),
-                 boton("Captura de pantalla", "camara", VERDE, sist("screenshot")),
-                 boton("Bloquear la PC", "candado", VERDE, sist("lock")),
-                 boton("Explorador", "carpeta", VERDE, sist("explorer")),
-                 boton("Ir a Retoque", "pagina", AMBAR, pag("retoque")),
-                 boton("Ir a Color", "pagina", AMBAR, pag("color")),
-                 boton("Ir a Capas", "pagina", AMBAR, pag("capas")),
-                 boton("Foto a pantalla", "recortar", AZUL, h("Ctrl+0")),
-                 boton("Zoom al 100 %", "ojo", AZUL, h("Ctrl+1")),
+            {"id": "ajustes", "name": "Ajustes", "icon": "gear", "columns": 4, "app": None,
+             "subs": [
+                 {"id": "aj-ajustes", "name": "Ajustes", "buttons": []},
              ]},
-            pagina_herramientas(),
         ],
     }
-
 CONFIG = None
 candado_config = threading.RLock()
 
@@ -633,7 +782,10 @@ def token_del_editor():
 def quitar_barras(cfg):
     """v1.6.1: las barras deslizantes desaparecen. Se retiran de cada
     página al cargar la configuración, para que una copia vieja las
-    pierda también en la PC y nunca lleguen a los teléfonos."""
+    pierda también en la PC y nunca lleguen a los teléfonos.
+    Etapa 1 (v200): solo se quitan las barras; las «subs» y los campos
+    nuevos («size», «widget», «fav», «app», «stat», «channel») se
+    conservan tal cual."""
     for pg in (cfg or {}).get("pages", []):
         pg.pop("sliders", None)
 
@@ -652,6 +804,7 @@ def cargar_config():
             quitar_barras(CONFIG)
             migrar_v150()
             migrar_v172()
+            migrar_v200()
             migrar_ids_botones()
             return
         except Exception as e:
@@ -680,6 +833,7 @@ def cargar_config():
                     guardar_config(subir_rev=False)
                     migrar_v150()
                     migrar_v172()
+                    migrar_v200()
                     migrar_ids_botones()
                     aviso2 = "Configuración recuperada de la copia .bak."
                     print("[iMandro] " + aviso2, flush=True)
@@ -720,11 +874,22 @@ def migrar_v150():
 
     Se hace una sola vez (queda la marca «_herramientas150»): si el usuario
     borra la página después, no vuelve a aparecer. No toca ninguna otra página
-    ni ningún botón de la configuración."""
+    ni ningún botón de la configuración.
+    Etapa 1 (v200): una config ya en modelo v200 NO recibe la página:
+    «Herramientas» ya existe como subpágina de Photoshop, y añadir la
+    página vieja la duplicaría (5 páginas en vez de 4). Se detecta por
+    que alguna página ya tenga «subs», o por que ya exista una sub
+    llamada «Herramientas»."""
     if CONFIG.get("_herramientas150"):
         return
     CONFIG["_herramientas150"] = True
-    if not any(pg.get("id") == "herramientas" for pg in CONFIG.get("pages", [])):
+    paginas = CONFIG.get("pages", [])
+    if any(pg.get("subs") for pg in paginas):
+        return
+    if any((s.get("name") or "").strip().lower() == "herramientas"
+           for pg in paginas for s in pg.get("subs", [])):
+        return
+    if not any(pg.get("id") == "herramientas" for pg in paginas):
         CONFIG.setdefault("pages", []).append(pagina_herramientas())
     guardar_config(subir_rev=False)
 
@@ -754,6 +919,35 @@ def migrar_v172():
                 b["icon"] = nuevos[accion["tool"]]
     guardar_config(subir_rev=False)
 
+def migrar_v200():
+    """Etapa 1 (v200): las páginas pasan del formato plano de la 1.9.7
+    ({buttons} en la página) al modelo con subpáginas con nombre.
+    Cada página sin «subs» recibe una sola subpágina con su mismo
+    nombre y sus botones, y el «buttons» de nivel página desaparece.
+    No toca «columns» ni «app»: una config 1.9.7 con 3 columnas sigue
+    con 3, y una página vinculada a Photoshop sigue vinculada.
+    Se hace una sola vez (marca «_v200», como las migraciones de
+    siempre); con las subpáginas ya puestas no cambia nada. Las
+    páginas nuevas que cree el editor ya nacen con «subs» y con
+    «columns»: 4."""
+    if CONFIG.get("_v200"):
+        return
+    CONFIG["_v200"] = True
+    for pg in CONFIG.get("pages", []):
+        botones = pg.pop("buttons", None)
+        subs = pg.get("subs")
+        if subs:
+            if botones:
+                # Página con subs y botones viejos a la vez: los botones
+                # pasan a la primera subpágina en vez de perderse.
+                subs[0].setdefault("buttons", []).extend(botones)
+            continue
+        pg["subs"] = [{"id": "%s-1" % (pg.get("id") or "pagina"),
+                       "name": pg.get("name") or "",
+                       "buttons": botones or []}]
+    asegurar_ids_botones(CONFIG)
+    guardar_config(subir_rev=False)
+
 def asegurar_ids_botones(cfg):
     """1.9.3 (punto 1): cada botón de la configuración lleva un «id»
     estable, que es lo que el teléfono manda al tocarlo (la acción ya
@@ -762,7 +956,9 @@ def asegurar_ids_botones(cfg):
     (una copia de un botón nace con el id de su original: el primero
     conserva el suyo y la copia recibe uno nuevo). No se toca ningún
     otro campo. Devuelve True si cambió algo; es idempotente: con
-    todos los ids puestos y sin duplicados no cambia nada."""
+    todos los ids puestos y sin duplicados no cambia nada.
+    Etapa 1 (v200): también se asignan dentro de las «subs»; una
+    página plana vieja (sin subs) se lee igual que antes."""
     usados = set()
     contador = [0]
 
@@ -774,16 +970,25 @@ def asegurar_ids_botones(cfg):
                 usados.add(candidato)
                 return candidato
 
-    cambio = False
-    for pg in (cfg or {}).get("pages", []):
-        for b in pg.get("buttons", []):
+    cambio = [False]
+
+    def asigna(botones):
+        for b in botones or []:
             bid = b.get("id")
             if not bid or bid in usados:
                 b["id"] = nuevo_id()
-                cambio = True
+                cambio[0] = True
             else:
                 usados.add(bid)
-    return cambio
+
+    for pg in (cfg or {}).get("pages", []):
+        subs = pg.get("subs")
+        if subs:
+            for s in subs:
+                asigna(s.get("buttons", []))
+        else:
+            asigna(pg.get("buttons", []))
+    return cambio[0]
 
 def migrar_ids_botones():
     """1.9.3 (punto 1): migración única al primer arranque de esta
@@ -847,6 +1052,12 @@ def _user32():
         u.GetWindowThreadProcessId.argtypes = [wintypes.HWND,
                                                ctypes.POINTER(wintypes.DWORD)]
         u.GetWindowThreadProcessId.restype = wintypes.DWORD
+        # v6 (brillo DDC/CI): enumerar los monitores para abrir sus
+        # monitores físicos con dxva2. El callback es
+        # _MONITORENUMPROC (definido en la sección de brillo).
+        u.EnumDisplayMonitors.argtypes = [wintypes.HDC, ctypes.c_void_p,
+                                          _MONITORENUMPROC, wintypes.LPARAM]
+        u.EnumDisplayMonitors.restype = wintypes.BOOL
         _user32_declarado = u
     return _user32_declarado
 
@@ -869,6 +1080,24 @@ def _kernel32():
         k.QueryFullProcessImageNameW.restype = wintypes.BOOL
         k.CloseHandle.argtypes = [wintypes.HANDLE]
         k.CloseHandle.restype = wintypes.BOOL
+        # Etapa 3 (_expulsar_usb): unidades y volúmenes.
+        k.GetLogicalDrives.argtypes = []
+        k.GetLogicalDrives.restype = wintypes.DWORD
+        k.GetDriveTypeW.argtypes = [wintypes.LPCWSTR]
+        k.GetDriveTypeW.restype = wintypes.UINT
+        k.GetVolumeNameForVolumeMountPointW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR,
+                                                        wintypes.DWORD]
+        k.GetVolumeNameForVolumeMountPointW.restype = wintypes.BOOL
+        # 1.9.9 (_bus_tipo): tipo de bus por IOCTL, sin depender del
+        # árbol de dispositivos.
+        k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                                  ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD,
+                                  wintypes.HANDLE]
+        k.CreateFileW.restype = wintypes.HANDLE
+        k.DeviceIoControl.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.c_void_p,
+                                      wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD,
+                                      ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+        k.DeviceIoControl.restype = wintypes.BOOL
         _kernel32_declarado = k
     return _kernel32_declarado
 
@@ -1032,6 +1261,304 @@ def fg_elevado():
     _fg_elev_cache["v"] = valor
     return valor
 
+# ------------------------------------------------------- estadísticas en vivo (etapa 2)
+# GET /api/stats: CPU %, GPU (uso y temperatura, por nvidia-smi), RAM,
+# red (subida/bajada), disco SSD (libre/total), batería (estado de energía
+# de Windows) y reloj de la PC. Solo librería estándar + ctypes/subprocess,
+# como el resto del servidor. Caché de 2 s: el panel sondea cada 2 s y las
+# tasas (CPU, red) necesitan dos muestras para el delta.
+# Lo que NO se puede leer se devuelve como null — nunca se inventa un
+# número que parezca real. Temperatura de CPU: sin lectura fiable con la
+# librería estándar en Windows (necesitaría LibreHardwareMonitor o similar);
+# el panel enseña los hilos en su lugar (ver LEEME-etapa1.md).
+_stats_cache = {"t": 0.0, "v": None}
+_stats_prev = {"cpu": None, "red": None}   # muestras anteriores para los deltas
+_stats_gpu = {"t": 0.0, "v": None}        # nvidia-smi se cachea 5 s aparte
+
+
+def _cpu_muestra():
+    """(idle, total, instante) para el % de CPU, o None."""
+    try:
+        if ES_WINDOWS:
+            k = _kernel32()
+            k.GetSystemTimes.argtypes = [ctypes.POINTER(wintypes.FILETIME)] * 3
+            k.GetSystemTimes.restype = wintypes.BOOL
+            idle = wintypes.FILETIME()
+            kernel = wintypes.FILETIME()
+            user = wintypes.FILETIME()
+            if not k.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)):
+                return None
+
+            def a64(ft):
+                return (ft.dwHighDateTime << 32) | ft.dwLowDateTime
+            return a64(idle), a64(kernel) + a64(user), time.time()
+        with open("/proc/stat", "r", encoding="utf-8") as f:
+            partes = f.readline().split()
+        if not partes or partes[0] != "cpu":
+            return None
+        nums = [int(x) for x in partes[1:8]]
+        return nums[3] + nums[4], sum(nums), time.time()
+    except Exception:
+        return None
+
+
+def _ram_gb():
+    """(usada_GB, total_GB) o (None, None)."""
+    try:
+        if ES_WINDOWS:
+            class MEM(ctypes.Structure):
+                _fields_ = [("dwLength", wintypes.DWORD),
+                            ("dwMemoryLoad", wintypes.DWORD),
+                            ("ullTotalPhys", ctypes.c_ulonglong),
+                            ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong),
+                            ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong),
+                            ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+            k = _kernel32()
+            k.GlobalMemoryStatusEx.argtypes = [ctypes.POINTER(MEM)]
+            k.GlobalMemoryStatusEx.restype = wintypes.BOOL
+            m = MEM()
+            m.dwLength = ctypes.sizeof(MEM)
+            if not k.GlobalMemoryStatusEx(ctypes.byref(m)):
+                return None, None
+            total = m.ullTotalPhys / 1e9
+            return round(total - m.ullAvailPhys / 1e9, 1), round(total, 1)
+        total = disp = None
+        with open("/proc/meminfo", "r", encoding="utf-8") as f:
+            for linea in f:
+                if linea.startswith("MemTotal:"):
+                    total = int(linea.split()[1]) / 1e6
+                elif linea.startswith("MemAvailable:"):
+                    disp = int(linea.split()[1]) / 1e6
+        if total is None or disp is None:
+            return None, None
+        return round(total - disp, 1), round(total, 1)
+    except Exception:
+        return None, None
+
+
+class _MIB_IFROW(ctypes.Structure):
+    """Fila de GetIfTable (iphlpapi): solo importan los octetos y el estado."""
+    _fields_ = [("wszName", ctypes.c_wchar * 256),
+                ("dwIndex", wintypes.DWORD),
+                ("dwType", wintypes.DWORD),
+                ("dwMtu", wintypes.DWORD),
+                ("dwSpeed", wintypes.DWORD),
+                ("dwPhysAddrLen", wintypes.DWORD),
+                ("bPhysAddr", ctypes.c_ubyte * 8),
+                ("dwAdminStatus", wintypes.DWORD),
+                ("dwOperStatus", wintypes.DWORD),
+                ("dwLastChange", wintypes.DWORD),
+                ("dwInOctets", wintypes.DWORD),
+                ("dwInUcastPkts", wintypes.DWORD),
+                ("dwInNUcastPkts", wintypes.DWORD),
+                ("dwInDiscards", wintypes.DWORD),
+                ("dwInErrors", wintypes.DWORD),
+                ("dwInUnknownProtos", wintypes.DWORD),
+                ("dwOutOctets", wintypes.DWORD),
+                ("dwOutUcastPkts", wintypes.DWORD),
+                ("dwOutNUcastPkts", wintypes.DWORD),
+                ("dwOutDiscards", wintypes.DWORD),
+                ("dwOutErrors", wintypes.DWORD),
+                ("dwOutQLen", wintypes.DWORD),
+                ("dwDescrLen", wintypes.DWORD),
+                ("bDescr", ctypes.c_ubyte * 256)]
+
+
+def _red_muestra():
+    """(bytes_entrada, bytes_salida, instante, contadores_32bits) o None."""
+    try:
+        if ES_WINDOWS:
+            iphlp = ctypes.WinDLL("iphlpapi", use_last_error=True)
+            iphlp.GetIfTable.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.ULONG)]
+            iphlp.GetIfTable.restype = wintypes.DWORD
+            tam = wintypes.ULONG(0)
+            iphlp.GetIfTable(None, ctypes.byref(tam))
+            if not tam.value:
+                return None
+            buf = ctypes.create_string_buffer(tam.value)
+            if iphlp.GetIfTable(buf, ctypes.byref(tam)) != 0:
+                return None
+            n = ctypes.cast(buf, ctypes.POINTER(wintypes.DWORD)).contents.value
+            base = ctypes.addressof(buf) + ctypes.sizeof(wintypes.DWORD)
+            tam_fila = ctypes.sizeof(_MIB_IFROW)
+            ent = sal = 0
+            for i in range(n):
+                fila = _MIB_IFROW.from_address(base + i * tam_fila)
+                # Solo interfaces operativas y que no sean loopback (24).
+                if fila.dwOperStatus != 1 or fila.dwType == 24:
+                    continue
+                ent += fila.dwInOctets
+                sal += fila.dwOutOctets
+            return ent, sal, time.time(), True
+        ent = sal = 0
+        with open("/proc/net/dev", "r", encoding="utf-8") as f:
+            for linea in f:
+                if ":" not in linea:
+                    continue
+                nombre, resto = linea.split(":", 1)
+                if nombre.strip() == "lo":
+                    continue
+                campos = resto.split()
+                if len(campos) >= 9:
+                    ent += int(campos[0])
+                    sal += int(campos[8])
+        return ent, sal, time.time(), False
+    except Exception:
+        return None
+
+
+def _bateria():
+    """(porcentaje, cargando, con_corriente) o (None, None, None)."""
+    try:
+        if ES_WINDOWS:
+            class SPS(ctypes.Structure):
+                _fields_ = [("ACLineStatus", ctypes.c_ubyte),
+                            ("BatteryFlag", ctypes.c_ubyte),
+                            ("BatteryLifePercent", ctypes.c_ubyte),
+                            ("SystemStatusFlag", ctypes.c_ubyte),
+                            ("BatteryLifeTime", wintypes.DWORD),
+                            ("BatteryFullLifeTime", wintypes.DWORD)]
+            k = _kernel32()
+            k.GetSystemPowerStatus.argtypes = [ctypes.POINTER(SPS)]
+            k.GetSystemPowerStatus.restype = wintypes.BOOL
+            s = SPS()
+            if not k.GetSystemPowerStatus(ctypes.byref(s)):
+                return None, None, None
+            if s.BatteryLifePercent == 255 or s.BatteryFlag == 255:
+                return None, None, None
+            ac = True if s.ACLineStatus == 1 else (False if s.ACLineStatus == 0 else None)
+            cargando = bool(s.BatteryFlag & 8)
+            return int(s.BatteryLifePercent), cargando, ac
+        base = "/sys/class/power_supply"
+        pct = cargando = ac = None
+        for nombre in sorted(os.listdir(base)):
+            ruta = os.path.join(base, nombre)
+            try:
+                if nombre.startswith("BAT"):
+                    with open(os.path.join(ruta, "capacity"), "r", encoding="utf-8") as f:
+                        pct = int(f.read().strip())
+                    with open(os.path.join(ruta, "status"), "r", encoding="utf-8") as f:
+                        cargando = f.read().strip() == "Charging"
+                elif nombre.startswith(("AC", "ADP", "Mains")):
+                    with open(os.path.join(ruta, "online"), "r", encoding="utf-8") as f:
+                        ac = f.read().strip() == "1"
+            except Exception:
+                continue
+        return pct, cargando, ac
+    except Exception:
+        return None, None, None
+
+
+def _gpu_nvidia():
+    """(uso_%, temp_C, mem_usada_GB, mem_total_GB) por nvidia-smi, o None."""
+    ahora = time.time()
+    if _stats_gpu["v"] is not None and ahora - _stats_gpu["t"] < 5.0:
+        return _stats_gpu["v"]
+    v = None
+    try:
+        candidatos = ["nvidia-smi"]
+        if ES_WINDOWS:
+            candidatos.append(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"),
+                                           "System32", "nvidia-smi.exe"))
+        for exe in candidatos:
+            try:
+                r = subprocess.run([exe, "--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total",
+                                    "--format=csv,noheader,nounits"],
+                                   capture_output=True, text=True, timeout=10,
+                                   creationflags=SIN_VENTANA)
+            except Exception:
+                continue
+            if r.returncode != 0 or not (r.stdout or "").strip():
+                continue
+            partes = [p.strip() for p in r.stdout.strip().splitlines()[0].split(",")]
+            if len(partes) < 4:
+                continue
+            v = (int(float(partes[0])), int(float(partes[1])),
+                 round(float(partes[2]) / 1024, 1), round(float(partes[3]) / 1024, 1))
+            break
+    except Exception:
+        v = None
+    _stats_gpu.update({"t": ahora, "v": v})
+    return v
+
+
+def leer_stats():
+    """El cuerpo de GET /api/stats (con caché de 2 s). Cada lectura va en
+    su propio try: si una falla, esa va como null y las demás salen."""
+    ahora = time.time()
+    if _stats_cache["v"] is not None and ahora - _stats_cache["t"] < 2.0:
+        return _stats_cache["v"]
+    v = {"ok": True, "cpu_pct": None, "cpu_temp_c": None,
+         "cpu_hilos": os.cpu_count() or None,
+         "gpu_pct": None, "gpu_temp_c": None,
+         "gpu_mem_used_gb": None, "gpu_mem_total_gb": None,
+         "ram_used_gb": None, "ram_total_gb": None,
+         "net_down_mbps": None, "net_up_mbps": None,
+         "disk_free_gb": None, "disk_total_gb": None,
+         "battery_pct": None, "battery_charging": None, "battery_ac": None,
+         "time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime())}
+    try:
+        muestra = _cpu_muestra()
+        prev = _stats_prev.get("cpu")
+        if muestra is not None and prev is not None:
+            d_total = muestra[1] - prev[1]
+            d_idle = muestra[0] - prev[0]
+            dt = muestra[2] - prev[2]
+            if dt > 0 and d_total > 0 and d_idle >= 0:
+                v["cpu_pct"] = round(100.0 * (1.0 - d_idle / d_total), 1)
+        if muestra is not None:
+            _stats_prev["cpu"] = muestra
+    except Exception:
+        pass
+    try:
+        usada, total = _ram_gb()
+        v["ram_used_gb"], v["ram_total_gb"] = usada, total
+    except Exception:
+        pass
+    try:
+        muestra = _red_muestra()
+        prev = _stats_prev.get("red")
+        if muestra is not None and prev is not None:
+            dt = muestra[2] - prev[2]
+            if dt > 0:
+                if muestra[3]:
+                    d_ent = (muestra[0] - prev[0]) % (2 ** 32)
+                    d_sal = (muestra[1] - prev[1]) % (2 ** 32)
+                else:
+                    d_ent = muestra[0] - prev[0]
+                    d_sal = muestra[1] - prev[1]
+                if d_ent >= 0 and d_sal >= 0:
+                    v["net_down_mbps"] = round(d_ent * 8 / dt / 1e6, 1)
+                    v["net_up_mbps"] = round(d_sal * 8 / dt / 1e6, 1)
+        if muestra is not None:
+            _stats_prev["red"] = muestra
+    except Exception:
+        pass
+    try:
+        unidad = os.path.splitdrive(os.path.abspath(__file__))[0] or os.sep
+        uso = shutil.disk_usage(unidad + os.sep if ES_WINDOWS else os.sep)
+        v["disk_free_gb"] = round(uso.free / 1e9, 1)
+        v["disk_total_gb"] = round(uso.total / 1e9, 1)
+    except Exception:
+        pass
+    try:
+        pct, cargando, ac = _bateria()
+        v["battery_pct"], v["battery_charging"], v["battery_ac"] = pct, cargando, ac
+    except Exception:
+        pass
+    try:
+        gpu = _gpu_nvidia()
+        if gpu is not None:
+            v["gpu_pct"], v["gpu_temp_c"], v["gpu_mem_used_gb"], v["gpu_mem_total_gb"] = gpu
+    except Exception:
+        pass
+    _stats_cache.update({"t": ahora, "v": v})
+    return v
+
+
 def config_para_enviar():
     salida = dict(CONFIG)
     # 1.9.3 (punto 1): la _rev que el panel usa en sus referencias es
@@ -1042,6 +1569,10 @@ def config_para_enviar():
     salida["_fg"] = programa_en_primer_plano()
     # v1.6.1: sin barras deslizantes — tampoco salen si la configuración
     # que hubiera guardada aún las trajera.
+    # Etapa 1 (v200): las páginas viajan con sus «subs» y cada botón
+    # con sus campos nuevos («size», «widget», «fav», «stat»,
+    # «channel»), y la página con su «app» y sus «columns»: aquí solo
+    # se quitan las barras heredadas, nada más.
     paginas = []
     for pg in salida.get("pages", []):
         copia = dict(pg)
@@ -1325,6 +1856,41 @@ CARPETA_PS = os.path.join(tempfile.gettempdir(), "iMandro")
 cola_photoshop = threading.Lock()
 _contador_jsx = [0]
 _candado_contador_jsx = threading.Lock()
+# Anti-doble-ejecución (v4, etapa 2): guiones que pueden seguir en curso
+# en Photoshop, por su huella SHA-256. Si un guion idéntico llega mientras
+# el anterior no dejó papelito (sin veredicto) y su proceso de Photoshop
+# sigue vivo, no se vuelve a mandar: la acción se haría dos veces (es lo
+# que pasaba con las acciones que abren un diálogo de filtro: el guion se
+# queda esperando a que se cierre el diálogo, no escribe el papelito, la
+# ruta por archivo vencía y la reserva por PowerShell lo reenviaba).
+# Solo cubre el mismo guion; otra acción distinta pasa normal por la cola.
+# «pid» es el Photoshop.exe lanzado por la ruta del archivo (None si la
+# ejecución fue por el puente COM, donde no hay proceso que vigilar y manda
+# la ventana de tiempo). El bloqueo caduca a los 10 minutos con proceso
+# vivo (5 minutos sin proceso conocido) para no bloquear nunca un botón
+# para siempre si algo quedó colgado.
+_jsx_en_curso = {}
+_jsx_pid_vivo = [0]
+
+
+def _proceso_vivo(pid):
+    """True si el proceso `pid` sigue vivo (Windows y Linux)."""
+    if not pid:
+        return False
+    try:
+        if ES_WINDOWS:
+            kernel32 = _kernel32()
+            handle = kernel32.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION
+            if not handle:
+                return False
+            try:
+                return True
+            finally:
+                kernel32.CloseHandle(handle)
+        os.kill(int(pid), 0)
+        return True
+    except Exception:
+        return False
 
 def _sufijo_jsx_unico():
     with _candado_contador_jsx:
@@ -1417,15 +1983,21 @@ def _jsx_por_archivo(jsx, sufijo="", timeout=25, ruta_resultado=""):
     directo a Photoshop.exe. No depende de PowerShell ni del registro COM.
     Desde la 1.7 el archivo es ÚNICO por ejecución (sufijo con pid, hora
     y contador): dos ejecuciones nunca comparten archivo.
-    Devuelve (hecho, mensaje, contesto). El caso bueno NO cambia: si
-    Photoshop.exe sale con código 0, éxito inmediato, como siempre.
+    Devuelve (hecho, mensaje, contesto, en_curso). El caso bueno NO cambia:
+    si Photoshop.exe sale con código 0, éxito inmediato, como siempre.
     Solo cuando el código es de error (o la espera vence) se consulta el
     papelito (1.7.6): si Photoshop lo dejó, su veredicto manda y
     «contesto» es True — la orden ya se hizo o ya falló dentro de
-    Photoshop y NO se repite por la otra ruta."""
+    Photoshop y NO se repite por la otra ruta.
+    «en_curso» es True solo cuando la espera venció y el proceso de
+    Photoshop sigue vivo: el guion puede estar esperando un diálogo de la
+    propia acción abierto (un filtro, por ejemplo) y NO ha terminado; en
+    ese caso NO se dispara la reserva (v4, etapa 2): reenviar el mismo
+    guion por PowerShell haría la acción dos veces. El proceso vivo queda
+    en _jsx_pid_vivo para que la guarda anti-doble lo vigile."""
     ps = ruta_photoshop()
     if not ps:
-        return False, "no encontré Photoshop en la ruta habitual (C:\\Program Files\\Adobe)", False
+        return False, "no encontré Photoshop en la ruta habitual (C:\\Program Files\\Adobe)", False, False
     try:
         os.makedirs(CARPETA_PS, exist_ok=True)
         _limpia_jsx_viejos()
@@ -1434,6 +2006,7 @@ def _jsx_por_archivo(jsx, sufijo="", timeout=25, ruta_resultado=""):
             f.write(jsx)
         proceso = subprocess.Popen([ps, ruta], stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, creationflags=SIN_VENTANA)
+        _jsx_pid_vivo[0] = proceso.pid
         try:
             _, errb = proceso.communicate(timeout=timeout)
             codigo = proceso.returncode
@@ -1441,20 +2014,27 @@ def _jsx_por_archivo(jsx, sufijo="", timeout=25, ruta_resultado=""):
             # Sigue vivo y NO se mata: Photoshop puede estar arrancando
             # en frío o con un diálogo de la propia acción abierto.
             codigo, errb = None, b""
+        if codigo is not None:
+            _jsx_pid_vivo[0] = 0
         if codigo == 0:
-            return True, "", False
+            return True, "", False, False
         if ruta_resultado:
-            # Tras un timeout se espera más: el arranque en frío es lento.
-            papelito = _lee_papelito(ruta_resultado, 15 if codigo is None else 6)
+            # Tras un timeout se espera más: el arranque en frío es lento
+            # y una acción pesada también; 60 s en vez de 15 (v4).
+            papelito = _lee_papelito(ruta_resultado, 60 if codigo is None else 6)
             if papelito is not None:
                 ok, msg = _veredicto_papelito(papelito)
-                return ok, msg, True
+                return ok, msg, True, False
         if codigo is None:
-            return False, "Photoshop no terminó de responder", False
+            # Photoshop sigue vivo y el guion no dejó papelito: puede
+            # estar esperando un diálogo abierto. NO es un fallo: es una
+            # ejecución en curso y no se reenvía por ninguna otra ruta.
+            return False, "Photoshop sigue trabajando en esa acción (puede tener un diálogo abierto)", False, True
         err = (errb or b"").decode("utf-8", "replace").strip()
-        return False, "Photoshop devolvió un error" + ((": " + err[:200]) if err else ""), False
+        return False, "Photoshop devolvió un error" + ((": " + err[:200]) if err else ""), False, False
     except Exception as e:
-        return False, str(e), False
+        _jsx_pid_vivo[0] = 0
+        return False, str(e), False, False
 
 def _jsx_por_powershell(jsx, ruta_resultado=""):
     """Ruta de reserva: PowerShell llamado por su ruta completa (la búsqueda
@@ -1463,7 +2043,10 @@ def _jsx_por_powershell(jsx, ruta_resultado=""):
     Manda la MISMA envoltura que la ruta del archivo: al volver, si hay
     papelito, su veredicto manda también aquí (1.7.6). Sin papelito vale
     lo de siempre: código 0 es éxito y si no, el error — ya limpio del
-    CLIXML — como mensaje."""
+    CLIXML — como mensaje. Devuelve (hecho, mensaje, contesto, en_curso):
+    «en_curso» es True cuando venció su espera sin papelito y la llamada
+    COM puede completar un segundo después (v4): en ese caso tampoco se
+    reenvía el guion por ningún lado."""
     try:
         b64jsx = base64.b64encode(jsx.encode("utf-8")).decode("ascii")
         orden = ("$jsx=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('%s'));"
@@ -1475,11 +2058,11 @@ def _jsx_por_powershell(jsx, ruta_resultado=""):
             papelito = _lee_papelito(ruta_resultado, 3)
             if papelito is not None:
                 ok, msg = _veredicto_papelito(papelito)
-                return ok, msg, True
+                return ok, msg, True, False
         if r.returncode == 0:
-            return True, "", False
+            return True, "", False, False
         err = _limpia_error_powershell((r.stderr or b"").decode("utf-8", "replace"))
-        return False, "PowerShell: " + err, False
+        return False, "PowerShell: " + err, False, False
     except subprocess.TimeoutExpired:
         # 1.7.9 (auditoría C2): esta era la única vía del puente que no
         # consultaba el papelito al vencer su espera: Photoshop podía
@@ -1490,10 +2073,10 @@ def _jsx_por_powershell(jsx, ruta_resultado=""):
             papelito = _lee_papelito(ruta_resultado, 5)
             if papelito is not None:
                 ok, msg = _veredicto_papelito(papelito)
-                return ok, msg, True
-        return False, "PowerShell no contestó a tiempo", False
+                return ok, msg, True, False
+        return False, "PowerShell no contestó a tiempo", False, True
     except Exception as e:
-        return False, str(e), False
+        return False, str(e), False, False
 
 def ejecutar_jsx(jsx):
     """Manda un script (JSX) a Photoshop por la ruta del archivo y, solo
@@ -1504,10 +2087,38 @@ def ejecutar_jsx(jsx):
     Desde la 1.7.6 el script viaja envuelto con el papelito de resultado
     y con un sufijo único compartido por el .jsx y el papelito: si
     Photoshop ya contestó por el papelito (bien o mal), la orden NO se
-    repite por la otra ruta."""
+    repite por la otra ruta.
+    Desde la v4 (etapa 2) la reserva por PowerShell SOLO se dispara cuando
+    la ruta por archivo falló de verdad (código distinto de cero o
+    excepción): si la espera venció y Photoshop sigue vivo (un diálogo de
+    la propia acción abierto, o una acción lenta), NO se reenvía el guion
+    y se devuelve que Photoshop sigue trabajando. Además, un guion idéntico
+    no se vuelve a mandar mientras el anterior puede seguir en curso
+    (guarda _jsx_en_curso): un solo toque nunca ejecuta una acción dos
+    veces, aunque Photoshop tarde o abra un diálogo."""
     if not jsx or not jsx.strip():
         return False, "el script está vacío"
+    huella = hashlib.sha256(jsx.encode("utf-8")).hexdigest()
     with cola_photoshop:
+        ahora = time.time()
+        # Poda de guardas viejas (por si alguna quedó colgada).
+        for _h, _r in list(_jsx_en_curso.items()):
+            if ahora - (_r.get("t") or 0) > 600:
+                del _jsx_en_curso[_h]
+        reg = _jsx_en_curso.get(huella)
+        if reg is not None:
+            edad = ahora - (reg.get("t") or 0)
+            pid = reg.get("pid")
+            if pid:
+                vivo = _proceso_vivo(pid)
+                tope = 600
+            else:
+                vivo = edad < 300
+                tope = 300
+            if vivo and edad < tope:
+                return False, "esa acción ya está en curso en Photoshop (puede tener un diálogo abierto); no se vuelve a mandar"
+            del _jsx_en_curso[huella]
+        _jsx_en_curso[huella] = {"t": ahora, "pid": None}
         sufijo = _sufijo_jsx_unico()
         ruta_resultado = os.path.join(CARPETA_PS, "imandro-resultado%s.txt" % sufijo)
         envuelto = _envuelve_jsx(jsx, ruta_resultado)
@@ -1518,17 +2129,32 @@ def ejecutar_jsx(jsx):
                     os.remove(ruta_resultado)
             except Exception:
                 pass
-            ok, msg, contesto = _jsx_por_archivo(envuelto, sufijo=sufijo,
-                                                 ruta_resultado=ruta_resultado)
+            ok, msg, contesto, en_curso = _jsx_por_archivo(envuelto, sufijo=sufijo,
+                                                           ruta_resultado=ruta_resultado)
             if ok:
+                _jsx_en_curso.pop(huella, None)
                 return True, ""
             if contesto:
+                _jsx_en_curso.pop(huella, None)
                 return False, msg
-            ok2, msg2, contesto2 = _jsx_por_powershell(envuelto, ruta_resultado=ruta_resultado)
+            if en_curso:
+                # Photoshop sigue vivo con el guion dentro (diálogo
+                # abierto o acción lenta): NO se dispara la reserva.
+                _jsx_en_curso[huella] = {"t": ahora, "pid": _jsx_pid_vivo[0] or None}
+                return False, "Photoshop sigue trabajando en esa acción (puede tener un diálogo abierto). No se vuelve a mandar: se hará una sola vez."
+            ok2, msg2, contesto2, en_curso2 = _jsx_por_powershell(envuelto, ruta_resultado=ruta_resultado)
             if ok2:
+                _jsx_en_curso.pop(huella, None)
                 return True, ""
             if contesto2:
+                _jsx_en_curso.pop(huella, None)
                 return False, msg2
+            if en_curso2:
+                # La llamada COM puede completar un segundo después de
+                # vencer su espera: tampoco se reenvía.
+                _jsx_en_curso[huella] = {"t": ahora, "pid": None}
+                return False, msg2
+            _jsx_en_curso.pop(huella, None)
             return False, "Photoshop no respondió. Por archivo: %s · Por el puente: %s" % (msg, msg2)
         finally:
             try:
@@ -1544,63 +2170,1396 @@ def _guid(hexs):
     ctypes.memmove(ctypes.byref(g), _u.UUID(hexs).bytes_le, 16)
     return g
 
-def _volumen_endpoint():
-    """IAudioEndpointVolume del altavoz por defecto, o None. Se crea en cada
-    llamada: el servidor es multihilo y COM funciona por apartamentos."""
+def _com_release(obj):
+    """Release (vtable 2) de un puntero COM, sin lanzar nunca."""
+    if not obj:
+        return
+    try:
+        fn = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)
+        _llama_vtbl(obj, 2, fn)(obj)
+    except Exception:
+        pass
+
+# Diagnóstico de audio (v6): cada lectura de audio que falla deja su
+# motivo en _fallo_audio (con el HRESULT de Windows cuando lo hay);
+# leer_audio lo anota en el registro de actividad (visible en el
+# editor) solo cuando el motivo cambia, para no inundar el registro
+# con el sondeo de cada 2 s. En Linux no se anota nada (todo es null
+# por diseño, no un fallo).
+_fallo_audio = {}
+_fallo_audio_anotado = {}
+
+def _falla_audio(clave, motivo):
+    """Guarda el motivo del último fallo de esa lectura."""
+    _fallo_audio[clave] = motivo
+
+def _anota_fallo_audio(clave, motivo=None):
+    """Anota el motivo en el registro solo si cambió desde la
+    última vez que se anotó (o si es la primera)."""
+    texto = motivo or _fallo_audio.get(clave) or "no se pudo leer"
+    if _fallo_audio_anotado.get(clave) != texto:
+        _fallo_audio_anotado[clave] = texto
+        anota("Audio: %s" % texto)
+
+def _motivo_endpoint():
+    """El motivo más concreto guardado del camino al endpoint
+    (Activate, dispositivo por defecto, enumerador), o uno genérico."""
+    for k in ("endpoint", "defecto", "enum"):
+        if _fallo_audio.get(k):
+            return _fallo_audio[k]
+    return "no se pudo abrir el endpoint de audio"
+
+def _mm_enumerador():
+    """IMMDeviceEnumerator (CoCreateInstance), o None. CoInitialize
+    por llamada, como hacía _volumen_endpoint: el servidor es
+    multihilo y COM funciona por apartamentos."""
     ole32 = ctypes.windll.ole32
     ole32.CoInitialize(None)
     enum = ctypes.c_void_p()
-    if ole32.CoCreateInstance(ctypes.byref(_guid("BCDE0395-E52F-467C-8E3D-C4579291692E")), None, 23,
+    rc = ole32.CoCreateInstance(ctypes.byref(_guid("BCDE0395-E52F-467C-8E3D-C4579291692E")), None, 23,
                               ctypes.byref(_guid("A95664D2-9614-4F35-A746-DE8DB63617E6")),
-                              ctypes.byref(enum)) != 0 or not enum:
+                              ctypes.byref(enum))
+    if rc != 0 or not enum:
+        _falla_audio("enum", "no se pudo crear el enumerador de audio (0x%08X)"
+                     % (rc & 0xFFFFFFFF))
         return None
+    _fallo_audio.pop("enum", None)
+    return enum
+
+def _dispositivo_por_defecto(enum, flujo=0):
+    """IMMDevice por defecto: flujo 0 = altavoz, 1 = micrófono, o None."""
     dev = ctypes.c_void_p()
-    vtbl = ctypes.cast(enum, ctypes.POINTER(ctypes.c_void_p))[0]
     fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
                             ctypes.POINTER(ctypes.c_void_p))
-    getdef = ctypes.cast(ctypes.cast(vtbl, ctypes.POINTER(ctypes.c_void_p))[4], fn)
-    if getdef(enum, 0, 0, ctypes.byref(dev)) != 0 or not dev:
+    rc = _llama_vtbl(enum, 4, fn)(enum, flujo, 0, ctypes.byref(dev))
+    if rc != 0 or not dev:
+        _falla_audio("defecto", "no hay dispositivo de audio por defecto "
+                     "(flujo %d, 0x%08X)" % (flujo, rc & 0xFFFFFFFF))
         return None
-    vol = ctypes.c_void_p()
-    vtbl2 = ctypes.cast(dev, ctypes.POINTER(ctypes.c_void_p))[0]
-    fn2 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong,
-                             ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))
-    act = ctypes.cast(ctypes.cast(vtbl2, ctypes.POINTER(ctypes.c_void_p))[3], fn2)
-    if act(dev, ctypes.byref(_guid("5CDF2C82-841E-4546-9722-0CF74078229A")), 23, None,
-           ctypes.byref(vol)) != 0 or not vol:
+    _fallo_audio.pop("defecto", None)
+    return dev
+
+def _volumen_endpoint(flujo=0):
+    """IAudioEndpointVolume del altavoz por defecto (flujo 0) o del
+    micrófono por defecto (flujo 1), o None. Se crea en cada
+    llamada: el servidor es multihilo y COM funciona por apartamentos.
+    Etapa 3: el flujo es parámetro nuevo; sin él sigue siendo el
+    altavoz, como siempre."""
+    if not ES_WINDOWS:
         return None
-    return vol
+    try:
+        enum = _mm_enumerador()
+        if not enum:
+            return None
+        dev = _dispositivo_por_defecto(enum, flujo)
+        if not dev:
+            return None
+        vol = ctypes.c_void_p()
+        fn2 = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong,
+                                 ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p))
+        act = _llama_vtbl(dev, 3, fn2)
+        rc = act(dev, ctypes.byref(_guid("5CDF2C82-841E-4546-9722-0CF74078229A")), 23, None,
+               ctypes.byref(vol))
+        if rc != 0 or not vol:
+            _falla_audio("endpoint", "no se pudo activar el volumen del "
+                         "dispositivo (0x%08X)" % (rc & 0xFFFFFFFF))
+            return None
+        _fallo_audio.pop("endpoint", None)
+        return vol
+    except Exception as e:
+        _falla_audio("endpoint", "error abriendo el endpoint de audio: %s" % e)
+        return None
+
+def _silencio_endpoint(vol):
+    """True si ese endpoint está silenciado, False si no, None si no se lee."""
+    try:
+        fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(wintypes.BOOL))
+        m = wintypes.BOOL()
+        rc = _llama_vtbl(vol, 15, fn)(vol, ctypes.byref(m))
+        if rc != 0:
+            _falla_audio("silencio", "el dispositivo no devolvió su silencio "
+                         "(0x%08X)" % (rc & 0xFFFFFFFF))
+            return None
+        return bool(m.value)
+    except Exception as e:
+        _falla_audio("silencio", "error leyendo el silencio: %s" % e)
+        return None
+
+def _fijar_silencio_endpoint(vol, valor):
+    """Silencia (True) o devuelve el sonido (False) en ese endpoint."""
+    try:
+        fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, wintypes.BOOL, ctypes.c_void_p)
+        return _llama_vtbl(vol, 14, fn)(vol, bool(valor), None) == 0
+    except Exception:
+        return False
+
+def _nivel_endpoint(vol):
+    """Volumen de ese endpoint (0-100), o None si no se lee."""
+    try:
+        fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_float))
+        nivel = ctypes.c_float()
+        rc = _llama_vtbl(vol, 9, fn)(vol, ctypes.byref(nivel))
+        if rc != 0:
+            _falla_audio("nivel", "el dispositivo no devolvió su volumen "
+                         "(0x%08X)" % (rc & 0xFFFFFFFF))
+            return None
+        return round(nivel.value * 100)
+    except Exception as e:
+        _falla_audio("nivel", "error leyendo el volumen: %s" % e)
+        return None
+
+def _fijar_nivel_endpoint(vol, v):
+    """Fija el volumen de ese endpoint (0-100)."""
+    try:
+        fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_float, ctypes.c_void_p)
+        return _llama_vtbl(vol, 7, fn)(vol, max(0.0, min(1.0, v / 100.0)), None) == 0
+    except Exception:
+        return False
+
+def valor_silencio():
+    """True si el sonido general está silenciado, False si no, None
+    si no se puede leer (etapa 3: IAudioEndpointVolume GetMute, 15)."""
+    if not ES_WINDOWS:
+        return None
+    vol = _volumen_endpoint()
+    if not vol:
+        _falla_audio("master_mute", _motivo_endpoint())
+        return None
+    v = _silencio_endpoint(vol)
+    if v is None:
+        _falla_audio("master_mute", _fallo_audio.get("silencio")
+                     or _motivo_endpoint())
+    else:
+        _fallo_audio.pop("master_mute", None)
+    return v
+
+def fijar_silencio(valor):
+    """Silencia (True) o devuelve el sonido general (False).
+    Etapa 3: IAudioEndpointVolume SetMute, 14."""
+    if not ES_WINDOWS:
+        return False
+    vol = _volumen_endpoint()
+    if not vol:
+        return False
+    return _fijar_silencio_endpoint(vol, valor)
+
+def valor_micro():
+    """Volumen del micrófono por defecto (0-100), o None si no se
+    puede leer (sin micrófono, o sin permiso). Es el endpoint de
+    captura (flujo 1), no el altavoz."""
+    if not ES_WINDOWS:
+        return None
+    vol = _volumen_endpoint(1)
+    if not vol:
+        _falla_audio("mic_vol", _motivo_endpoint())
+        return None
+    v = _nivel_endpoint(vol)
+    if v is None:
+        _falla_audio("mic_vol", _fallo_audio.get("nivel") or _motivo_endpoint())
+    else:
+        _fallo_audio.pop("mic_vol", None)
+    return v
+
+def fijar_micro(v):
+    """Fija el volumen del micrófono por defecto (0-100)."""
+    if not ES_WINDOWS:
+        return False
+    vol = _volumen_endpoint(1)
+    if not vol:
+        return False
+    return _fijar_nivel_endpoint(vol, v)
+
+def silencio_micro():
+    """True si el micrófono está silenciado, False si no, None si
+    no se puede leer."""
+    if not ES_WINDOWS:
+        return None
+    vol = _volumen_endpoint(1)
+    if not vol:
+        _falla_audio("mic_mute", _motivo_endpoint())
+        return None
+    v = _silencio_endpoint(vol)
+    if v is None:
+        _falla_audio("mic_mute", _fallo_audio.get("silencio")
+                     or _motivo_endpoint())
+    else:
+        _fallo_audio.pop("mic_mute", None)
+    return v
+
+def fijar_silencio_micro(valor):
+    """Silencia (True) o devuelve el micrófono (False)."""
+    if not ES_WINDOWS:
+        return False
+    vol = _volumen_endpoint(1)
+    if not vol:
+        return False
+    return _fijar_silencio_endpoint(vol, valor)
 
 def _llama_vtbl(obj, idx, prototipo):
     vtbl = ctypes.cast(obj, ctypes.POINTER(ctypes.c_void_p))[0]
     return ctypes.cast(ctypes.cast(vtbl, ctypes.POINTER(ctypes.c_void_p))[idx], prototipo)
 
-def valor_volumen():
-    """Volumen general real de Windows (0-100), o None si no se puede leer."""
+# ---------------------------- volumen general por winmm (respaldo, v6)
+# La vía clásica (waveOutGetVolume/waveOutSetVolume) cuando Core Audio
+# no responde: en Windows Vista y posteriores va al mismo volumen
+# general del dispositivo de salida. El primer dispositivo waveOut
+# que responde manda; si el predeterminado no es el primero, el valor
+# puede ser el de otro dispositivo (limitación conocida del respaldo).
+_winmm_declarado = None
+def _winmm():
+    global _winmm_declarado
+    if _winmm_declarado is None:
+        w = ctypes.WinDLL("winmm", use_last_error=True)
+        w.waveOutGetNumDevs.argtypes = []
+        w.waveOutGetNumDevs.restype = wintypes.UINT
+        w.waveOutGetVolume.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD)]
+        w.waveOutGetVolume.restype = wintypes.UINT
+        w.waveOutSetVolume.argtypes = [ctypes.c_void_p, wintypes.DWORD]
+        w.waveOutSetVolume.restype = wintypes.UINT
+        _winmm_declarado = w
+    return _winmm_declarado
+
+def _disp_winmm():
+    """El primer dispositivo waveOut que responde a waveOutGetVolume,
+    o None (sin dispositivos de salida)."""
     if not ES_WINDOWS:
         return None
     try:
-        vol = _volumen_endpoint()
-        if not vol:
-            return None
-        fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_float))
-        nivel = ctypes.c_float()
-        if _llama_vtbl(vol, 9, fn)(vol, ctypes.byref(nivel)) != 0:
-            return None
-        return round(nivel.value * 100)
+        w = _winmm()
+        for disp in range(max(0, w.waveOutGetNumDevs())):
+            vol = wintypes.DWORD()
+            if w.waveOutGetVolume(disp, ctypes.byref(vol)) == 0:
+                return disp
+        return None
     except Exception:
         return None
 
-def fijar_volumen(v):
-    """Fija el volumen general de Windows al valor exacto (0-100)."""
+def _volumen_winmm():
+    """Volumen general por winmm (0-100), o None si no se lee."""
+    if not ES_WINDOWS:
+        return None
     try:
-        vol = _volumen_endpoint()
-        if not vol:
+        disp = _disp_winmm()
+        if disp is None:
+            return None
+        w = _winmm()
+        vol = wintypes.DWORD()
+        if w.waveOutGetVolume(disp, ctypes.byref(vol)) != 0:
+            return None
+        return round((vol.value & 0xFFFF) * 100 / 0xFFFF)
+    except Exception:
+        return None
+
+def _fijar_volumen_winmm(v):
+    """Fija el volumen general por winmm (0-100)."""
+    if not ES_WINDOWS:
+        return False
+    try:
+        disp = _disp_winmm()
+        if disp is None:
             return False
-        fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_float, ctypes.c_void_p)
-        return _llama_vtbl(vol, 7, fn)(vol, max(0.0, min(1.0, v / 100.0)), None) == 0
+        w = _winmm()
+        n = max(0, min(0xFFFF, round(v * 0xFFFF / 100.0)))
+        return w.waveOutSetVolume(disp, n | (n << 16)) == 0
     except Exception:
         return False
+
+def valor_volumen():
+    """Volumen general real de Windows (0-100), o None si no se puede leer.
+    Primero Core Audio; si falla, el respaldo clásico winmm. El motivo
+    del fallo de Core Audio queda en _fallo_audio (lo anota leer_audio)
+    y, si winmm rescata, se anota una sola vez en el registro."""
+    if not ES_WINDOWS:
+        return None
+    motivo_com = None
+    try:
+        vol = _volumen_endpoint()
+        if vol:
+            fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_float))
+            nivel = ctypes.c_float()
+            rc = _llama_vtbl(vol, 9, fn)(vol, ctypes.byref(nivel))
+            if rc == 0:
+                _fallo_audio.pop("master_vol", None)
+                return round(nivel.value * 100)
+            motivo_com = ("el altavoz no devolvió su volumen (0x%08X)"
+                          % (rc & 0xFFFFFFFF))
+        else:
+            motivo_com = _motivo_endpoint()
+    except Exception as e:
+        motivo_com = "error leyendo el volumen: %s" % e
+    v = _volumen_winmm()
+    if v is not None:
+        _anota_fallo_audio("master_vol", "volumen general por winmm "
+                           "(Core Audio no respondió: %s)" % motivo_com)
+        return v
+    _falla_audio("master_vol", motivo_com or "no se pudo leer el volumen")
+    return None
+
+def fijar_volumen(v):
+    """Fija el volumen general de Windows al valor exacto (0-100).
+    Primero Core Audio; si falla, el respaldo clásico winmm."""
+    try:
+        vol = _volumen_endpoint()
+        if vol:
+            fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_float, ctypes.c_void_p)
+            if _llama_vtbl(vol, 7, fn)(vol, max(0.0, min(1.0, v / 100.0)), None) == 0:
+                return True
+    except Exception:
+        pass
+    if _fijar_volumen_winmm(v):
+        _anota_fallo_audio("master_vol", "volumen fijado por winmm "
+                           "(Core Audio no respondió)")
+        return True
+    return False
+
+# --------------------------------------------- audio real (etapa 3)
+# GET/POST /api/audio: volumen y silencio generales, volumen por
+# aplicación (mezclador), micrófono, dispositivos de salida,
+# brillo de la pantalla y No molestar. Solo librería estándar +
+# ctypes, como el resto del servidor. En Linux cada función
+# devuelve None/False sin tocar nada: GET contesta la forma
+# completa con nulls y POST contesta ok False («solo en Windows»).
+# Índices de vtable verificados contra la documentación pública
+# antes de escribirlos; los de la tarea que no cuadraban se
+# corrigieron (se anotan en cada sitio):
+# - IAudioEndpointVolume: SetMasterVolumeLevelScalar 7,
+#   GetMasterVolumeLevelScalar 9, SetMute 14, GetMute 15.
+# - IAudioSessionManager2 hereda de IAudioSessionManager
+#   (GetAudioSessionControl 3, GetSimpleAudioVolume 4) y su
+#   primer método propio es GetSessionEnumerator, 5 — NO 3.
+# - IAudioSessionEnumerator: GetCount 3, GetSession 4.
+# - IAudioSessionControl2: GetProcessId 14, IsSystemSoundsSession 15.
+# - ISimpleAudioVolume: SetMasterVolume 3, GetMasterVolume 4,
+#   SetMute 5, GetMute 6 — los pares Set/Get NO van al revés.
+# - IMMDevice: Activate 3, OpenPropertyStore 4, GetId 5, GetState 6
+#   (mmdeviceapi.idl; GetId NO es 3).
+# - IMMDeviceEnumerator: EnumAudioEndpoints 3, GetDefaultAudioEndpoint 4.
+# - IMMDeviceCollection: GetCount 3, Item 4.
+# - IPropertyStore: GetCount 3, GetAt 4, GetValue 5, SetValue 6.
+# - IPolicyConfig (sin documentar): hay DOS variantes y el hueco
+#   cambia con la variante (verificado en zenn.dev, medido en
+#   Windows 11 25H2): la de Windows 7 tiene ResetDeviceFormat en
+#   el 5 y SetDefaultEndpoint en el 13; la vieja que circula en
+#   otros ejemplos NO lo tiene y SetDefaultEndpoint es el 12.
+#   Por eso se prueban las dos PAREJAS (IID, hueco), nunca un IID
+#   con el hueco de la otra: {F8679F50-850A-41CF-9C72-430F290290C8}
+#   con 13 (PolicyConfig.h de los ejemplos del SDK / EarTrumpet)
+#   y {F8679F50-850A-4CF5-9C72-2EB5C9F1B0F4} con 12
+#   (AudioDeviceCmdlets y otros ejemplos). Mezclarlas llamaría a
+#   SetPropertyValue o a SetEndpointVisibility (escondería el
+#   altavoz) en vez de cambiar el dispositivo.
+# - WMI (MS-WMI, opnum = hueco de vtable): IWbemLocator
+#   ConnectServer 3; IWbemServices OpenNamespace 3, GetObject 6,
+#   ExecQuery 20, ExecMethod 24; IEnumWbemClassObject Next 4;
+#   IWbemClassObject Get 4, Put 5, SpawnInstance 15, GetMethod 19.
+# - No molestar: QUNS_QUIET_TIME es 6 — NO 5 (5 es
+#   QUNS_ACCEPTS_NOTIFICATIONS, o sea, No molestar APAGADO).
+
+_IID_SESION_MGR2 = "77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"
+_IID_SESION_ENUM = "E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"
+_IID_SESION_CTRL2 = "BFB7FF88-7239-4FC9-8FA2-07F1D9D1E5B1"
+_IID_VOL_SIMPLE = "87CE5498-68D6-44E5-9215-6DA47EF883D8"
+_APLICACIONES_AUDIO = {"photoshop.exe": "photoshop", "spotify.exe": "spotify",
+                       "chrome.exe": "chrome"}
+_NOMBRES_APP = {"photoshop": "Photoshop", "spotify": "Spotify",
+                "chrome": "Chrome", "sistema": "Sistema"}
+
+def _exe_de_pid(pid):
+    """Nombre del ejecutable de un PID (p. ej. «chrome.exe»), o ""."""
+    if not pid:
+        return ""
+    try:
+        kernel32 = _kernel32()
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # QUERY_LIMITED_INFORMATION
+        if not handle:
+            return ""
+        try:
+            buf = ctypes.create_unicode_buffer(1024)
+            tam = wintypes.DWORD(1024)
+            if kernel32.QueryFullProcessImageNameW(handle, 0, buf, ctypes.byref(tam)):
+                return os.path.basename(buf.value)
+        finally:
+            kernel32.CloseHandle(handle)
+    except Exception:
+        pass
+    return ""
+
+def _app_de_sesion(info):
+    """El canal fijo («photoshop»/«spotify»/«chrome»/«sistema»)
+    de una sesión, o None si es de otra aplicación."""
+    if info.get("sistema") or not info.get("pid"):
+        return "sistema"
+    return _APLICACIONES_AUDIO.get((info.get("exe") or "").lower())
+
+def _recorre_sesiones(visita):
+    """Llama a visita(info, sav) por cada sesión de audio del
+    altavoz por defecto. «info» lleva exe, pid, sistema, vol y
+    mute; «sav» es el ISimpleAudioVolume, válido solo durante la
+    llamada. visita devuelve True para parar. Devuelve True si
+    una visita paró, False si se recorrieron todas, None si no
+    se pudo ni abrir el mezclador."""
+    if not ES_WINDOWS:
+        return None
+    try:
+        enum = _mm_enumerador()
+        if not enum:
+            _falla_audio("sesiones", _motivo_endpoint())
+            return None
+        dev = _dispositivo_por_defecto(enum, 0)
+        if not dev:
+            _falla_audio("sesiones", _motivo_endpoint())
+            return None
+        mgr = ctypes.c_void_p()
+        fn_act = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                    ctypes.c_ulong, ctypes.c_void_p,
+                                    ctypes.POINTER(ctypes.c_void_p))
+        rc = _llama_vtbl(dev, 3, fn_act)(dev, ctypes.byref(_guid(_IID_SESION_MGR2)), 23,
+                                       None, ctypes.byref(mgr))
+        if rc != 0 or not mgr:
+            _falla_audio("sesiones", "no se pudo abrir el mezclador de audio "
+                         "(0x%08X)" % (rc & 0xFFFFFFFF))
+            return None
+        enumerador = ctypes.c_void_p()
+        fn_enum = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                     ctypes.POINTER(ctypes.c_void_p))
+        rc = _llama_vtbl(mgr, 5, fn_enum)(mgr, ctypes.byref(enumerador))
+        if rc != 0 or not enumerador:
+            _falla_audio("sesiones", "no se pudo enumerar las sesiones de audio "
+                         "(0x%08X)" % (rc & 0xFFFFFFFF))
+            return None
+        total = ctypes.c_int()
+        fn_count = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                      ctypes.POINTER(ctypes.c_int))
+        rc = _llama_vtbl(enumerador, 3, fn_count)(enumerador, ctypes.byref(total))
+        if rc != 0:
+            _falla_audio("sesiones", "no se pudo contar las sesiones de audio "
+                         "(0x%08X)" % (rc & 0xFFFFFFFF))
+            return None
+        fn_qi = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                   ctypes.POINTER(ctypes.c_void_p))
+        for i in range(max(0, total.value)):
+            sesion = ctypes.c_void_p()
+            fn_get = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_int,
+                                        ctypes.POINTER(ctypes.c_void_p))
+            if _llama_vtbl(enumerador, 4, fn_get)(enumerador, i, ctypes.byref(sesion)) != 0 \
+                    or not sesion:
+                continue
+            try:
+                ctrl2 = ctypes.c_void_p()
+                if _llama_vtbl(sesion, 0, fn_qi)(sesion, ctypes.byref(_guid(_IID_SESION_CTRL2)),
+                                                 ctypes.byref(ctrl2)) != 0 or not ctrl2:
+                    continue
+                try:
+                    pid = wintypes.DWORD()
+                    fn_pid = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                                ctypes.POINTER(wintypes.DWORD))
+                    if _llama_vtbl(ctrl2, 14, fn_pid)(ctrl2, ctypes.byref(pid)) != 0:
+                        continue
+                    es_sistema = wintypes.BOOL()
+                    fn_sis = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                                ctypes.POINTER(wintypes.BOOL))
+                    if _llama_vtbl(ctrl2, 15, fn_sis)(ctrl2, ctypes.byref(es_sistema)) != 0:
+                        es_sistema.value = False
+                finally:
+                    _com_release(ctrl2)
+                sav = ctypes.c_void_p()
+                if _llama_vtbl(sesion, 0, fn_qi)(sesion, ctypes.byref(_guid(_IID_VOL_SIMPLE)),
+                                                 ctypes.byref(sav)) != 0 or not sav:
+                    continue
+                try:
+                    vol = None
+                    nivel = ctypes.c_float()
+                    fn_gv = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                               ctypes.POINTER(ctypes.c_float))
+                    if _llama_vtbl(sav, 4, fn_gv)(sav, ctypes.byref(nivel)) == 0:
+                        vol = round(nivel.value * 100)
+                    mute = None
+                    m = wintypes.BOOL()
+                    fn_gm = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                               ctypes.POINTER(wintypes.BOOL))
+                    if _llama_vtbl(sav, 6, fn_gm)(sav, ctypes.byref(m)) == 0:
+                        mute = bool(m.value)
+                    info = {"exe": _exe_de_pid(pid.value), "pid": pid.value,
+                            "sistema": bool(es_sistema.value), "vol": vol, "mute": mute}
+                    if visita(info, sav):
+                        _fallo_audio.pop("sesiones", None)
+                        return True
+                finally:
+                    _com_release(sav)
+            finally:
+                _com_release(sesion)
+        _fallo_audio.pop("sesiones", None)
+        return False
+    except Exception as e:
+        _falla_audio("sesiones", "error recorriendo las sesiones de audio: %s" % e)
+        return None
+
+def _sesiones_audio():
+    """Los 4 canales fijos con su volumen y silencio reales, o
+    null si la aplicación no tiene sesión de audio ahora mismo."""
+    canales = {}
+    for app, exe, nombre in (("photoshop", "photoshop.exe", "Photoshop"),
+                             ("spotify", "spotify.exe", "Spotify"),
+                             ("chrome", "chrome.exe", "Chrome"),
+                             ("sistema", "", "Sistema")):
+        canales[app] = {"app": app, "exe": exe, "name": nombre,
+                        "vol": None, "mute": None}
+
+    def visita(info, _sav):
+        app = _app_de_sesion(info)
+        if app is None:
+            return False
+        canal = canales[app]
+        if canal["vol"] is None and info["vol"] is not None:
+            canal["vol"] = info["vol"]
+        if canal["mute"] is None and info["mute"] is not None:
+            canal["mute"] = info["mute"]
+        if info["exe"]:
+            canal["exe"] = info["exe"]
+        return False
+
+    _recorre_sesiones(visita)
+    return [canales[a] for a in ("photoshop", "spotify", "chrome", "sistema")]
+
+def _fijar_volumen_app(app, valor):
+    """(ok, mensaje): fija el volumen de un canal fijo (0-100)."""
+    if not ES_WINDOWS:
+        return False, "el volumen por aplicación solo funciona en Windows"
+    hecho = []
+
+    def visita(info, sav):
+        if _app_de_sesion(info) != app:
+            return False
+        fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_float,
+                                ctypes.c_void_p)
+        hecho.append(_llama_vtbl(sav, 3, fn)(sav, valor / 100.0, None) == 0)
+        return True
+
+    if _recorre_sesiones(visita) is None:
+        return False, "no se pudo leer el mezclador de Windows"
+    if not hecho:
+        return False, ("«%s» no tiene sesión de audio ahora mismo "
+                       "(no está sonando o no corre)" % _NOMBRES_APP.get(app, app))
+    if not hecho[0]:
+        return False, "Windows no dejó cambiar el volumen de %s" % _NOMBRES_APP.get(app, app)
+    return True, ""
+
+# ---------------------------- dispositivos de salida
+class _PROPERTYKEY(ctypes.Structure):
+    _fields_ = [("fmtid", ctypes.c_ubyte * 16),
+                ("pid", ctypes.c_ulong)]
+
+class _PROPVARIANT(ctypes.Structure):
+    _fields_ = [("vt", ctypes.c_ushort), ("r1", ctypes.c_ushort),
+                ("r2", ctypes.c_ushort), ("r3", ctypes.c_ushort),
+                ("p", ctypes.c_void_p)]
+
+def _pkey(guid_hex, pid):
+    """Una PROPERTYKEY por su GUID y su pid."""
+    import uuid as _u
+    k = _PROPERTYKEY()
+    ctypes.memmove(ctypes.addressof(k), _u.UUID(guid_hex).bytes_le, 16)
+    k.pid = pid
+    return k
+
+def _id_dispositivo(dev):
+    """El id de un IMMDevice (GetId, vtable 5), o None."""
+    try:
+        fn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                ctypes.POINTER(ctypes.c_void_p))
+        sal = ctypes.c_void_p()
+        if _llama_vtbl(dev, 5, fn)(dev, ctypes.byref(sal)) != 0 or not sal:
+            return None
+        try:
+            return ctypes.wstring_at(sal.value)
+        finally:
+            ctypes.windll.ole32.CoTaskMemFree(sal)
+    except Exception:
+        return None
+
+def _nombre_dispositivo(dev):
+    """El nombre visible de un IMMDevice por su almacén de
+    propiedades (PKEY_Device_FriendlyName, vt 31 = VT_LPWSTR), o None."""
+    try:
+        tienda = ctypes.c_void_p()
+        fn_abre = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint32,
+                                     ctypes.POINTER(ctypes.c_void_p))
+        if _llama_vtbl(dev, 4, fn_abre)(dev, 0, ctypes.byref(tienda)) != 0 or not tienda:
+            return None
+        try:
+            fn_valor = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                          ctypes.POINTER(_PROPERTYKEY),
+                                          ctypes.POINTER(_PROPVARIANT))
+            clave = _pkey("A45C254E-DF1C-4EFD-8020-67D146A850E0", 14)
+            pv = _PROPVARIANT()
+            if _llama_vtbl(tienda, 5, fn_valor)(tienda, ctypes.byref(clave),
+                                                ctypes.byref(pv)) != 0:
+                return None
+            try:
+                if pv.vt != 31 or not pv.p:
+                    return None
+                return ctypes.wstring_at(pv.p)
+            finally:
+                ctypes.windll.ole32.PropVariantClear(ctypes.byref(pv))
+        finally:
+            _com_release(tienda)
+    except Exception:
+        return None
+
+def _dispositivos_audio():
+    """(lista, id_por_defecto): los altavoces activos con su id,
+    su nombre y si es el de por defecto. ([], None) si no se lee."""
+    if not ES_WINDOWS:
+        return [], None
+    try:
+        enum = _mm_enumerador()
+        if not enum:
+            _falla_audio("devices", _motivo_endpoint())
+            return [], None
+        id_def = None
+        dev_def = _dispositivo_por_defecto(enum, 0)
+        if dev_def:
+            id_def = _id_dispositivo(dev_def)
+        coleccion = ctypes.c_void_p()
+        fn_enum = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_int,
+                                     ctypes.c_int, ctypes.POINTER(ctypes.c_void_p))
+        rc = _llama_vtbl(enum, 3, fn_enum)(enum, 0, 1, ctypes.byref(coleccion))
+        if rc != 0 or not coleccion:
+            _falla_audio("devices", "no se pudo listar los dispositivos de "
+                         "audio (0x%08X)" % (rc & 0xFFFFFFFF))
+            return [], id_def
+        total = ctypes.c_uint()
+        fn_count = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                      ctypes.POINTER(ctypes.c_uint))
+        rc = _llama_vtbl(coleccion, 3, fn_count)(coleccion, ctypes.byref(total))
+        if rc != 0:
+            _falla_audio("devices", "no se pudo contar los dispositivos de "
+                         "audio (0x%08X)" % (rc & 0xFFFFFFFF))
+            return [], id_def
+        lista = []
+        for i in range(total.value):
+            dev = ctypes.c_void_p()
+            fn_item = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_uint,
+                                         ctypes.POINTER(ctypes.c_void_p))
+            if _llama_vtbl(coleccion, 4, fn_item)(coleccion, i, ctypes.byref(dev)) != 0 \
+                    or not dev:
+                continue
+            try:
+                ident = _id_dispositivo(dev)
+                if not ident:
+                    continue
+                lista.append({"id": ident, "name": _nombre_dispositivo(dev) or ident,
+                              "default": ident == id_def})
+            finally:
+                _com_release(dev)
+        _fallo_audio.pop("devices", None)
+        return lista, id_def
+    except Exception as e:
+        _falla_audio("devices", "error listando los dispositivos de audio: %s" % e)
+        return [], None
+
+def _fijar_dispositivo_por_defecto(ident):
+    """Cambia el altavoz por defecto (los 3 roles: consola,
+    multimedia y comunicaciones). IPolicyConfig no está
+    documentada: se prueban sus dos variantes como PAREJAS
+    (IID, hueco) — 41CF con 13 y 4CF5 con 12 (ver la nota de
+    arriba); nunca un IID con el hueco de la otra variante."""
+    if not ES_WINDOWS:
+        return False
+    try:
+        ole32 = ctypes.windll.ole32
+        ole32.CoInitialize(None)
+        cliente = ctypes.c_void_p()
+        if ole32.CoCreateInstance(ctypes.byref(_guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9")),
+                                  None, 23,
+                                  ctypes.byref(_guid("00000000-0000-0000-C000-000000000046")),
+                                  ctypes.byref(cliente)) != 0 or not cliente:
+            return False
+        try:
+            fn_qi = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                       ctypes.POINTER(ctypes.c_void_p))
+            politica = None
+            hueco = 13
+            for iid, h in (("F8679F50-850A-41CF-9C72-430F290290C8", 13),
+                           ("F8679F50-850A-4CF5-9C72-2EB5C9F1B0F4", 12)):
+                cand = ctypes.c_void_p()
+                if _llama_vtbl(cliente, 0, fn_qi)(cliente, ctypes.byref(_guid(iid)),
+                                                  ctypes.byref(cand)) == 0 and cand:
+                    politica = cand
+                    hueco = h
+                    break
+            if not politica:
+                return False
+            try:
+                fn_set = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p,
+                                            ctypes.c_wchar_p, ctypes.c_int)
+                ok = True
+                for rol in (0, 1, 2):
+                    if _llama_vtbl(politica, hueco, fn_set)(politica, ident, rol) != 0:
+                        ok = False
+                return ok
+            finally:
+                _com_release(politica)
+        finally:
+            _com_release(cliente)
+    except Exception:
+        return False
+
+# ---------------------------- brillo por WMI (sin procesos extra)
+class _VARIANT(ctypes.Structure):
+    class _UNION(ctypes.Union):
+        _fields_ = [("bVal", ctypes.c_ubyte),
+                    ("ulVal", ctypes.c_ulong),
+                    ("bstrVal", ctypes.c_void_p)]
+    _fields_ = [("vt", ctypes.c_ushort),
+                ("r1", ctypes.c_ushort),
+                ("r2", ctypes.c_ushort),
+                ("r3", ctypes.c_ushort),
+                ("u", _UNION)]
+
+_oleaut32_declarado = None
+def _oleaut32():
+    global _oleaut32_declarado
+    if _oleaut32_declarado is None:
+        o = ctypes.windll.oleaut32
+        o.SysAllocString.argtypes = [ctypes.c_wchar_p]
+        o.SysAllocString.restype = ctypes.c_void_p
+        o.SysFreeString.argtypes = [ctypes.c_void_p]
+        o.SysFreeString.restype = None
+        o.VariantClear.argtypes = [ctypes.POINTER(_VARIANT)]
+        o.VariantClear.restype = ctypes.c_long
+        _oleaut32_declarado = o
+    return _oleaut32_declarado
+
+def _bstr(texto):
+    """Un BSTR (hay que liberarlo con _libera_bstr)."""
+    return _oleaut32().SysAllocString(texto)
+
+def _libera_bstr(b):
+    if b:
+        try:
+            _oleaut32().SysFreeString(b)
+        except Exception:
+            pass
+
+_seguridad_com = False
+def _seguridad_wmi():
+    """CoInitializeSecurity una sola vez por proceso (WMI local):
+    si otro componente ya la puso, devuelve RPC_E_TOO_LATE y no
+    pasa nada — se ignora."""
+    global _seguridad_com
+    if _seguridad_com:
+        return
+    _seguridad_com = True
+    try:
+        ole32 = ctypes.windll.ole32
+        ole32.CoInitializeSecurity(None, -1, None, None, 0, 3, None, 0, None)
+    except Exception:
+        pass
+
+def _wmi_servicio():
+    """IWbemServices de root\\WMI, o None."""
+    if not ES_WINDOWS:
+        return None
+    try:
+        ole32 = ctypes.windll.ole32
+        ole32.CoInitialize(None)
+        _seguridad_wmi()
+        locator = ctypes.c_void_p()
+        if ole32.CoCreateInstance(ctypes.byref(_guid("4590F811-1D3A-11D0-891F-00AA004B2E24")),
+                                  None, 23,
+                                  ctypes.byref(_guid("DC12A687-737F-11CF-884D-00AA004B2E24")),
+                                  ctypes.byref(locator)) != 0 or not locator:
+            return None
+        svc = ctypes.c_void_p()
+        fn_conn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                     ctypes.c_void_p, ctypes.c_void_p, ctypes.c_long,
+                                     ctypes.c_void_p, ctypes.c_void_p,
+                                     ctypes.POINTER(ctypes.c_void_p))
+        ns = _bstr("root\\WMI")
+        try:
+            if _llama_vtbl(locator, 3, fn_conn)(locator, ns, None, None, None, 0,
+                                                None, None, ctypes.byref(svc)) != 0 or not svc:
+                return None
+        finally:
+            _libera_bstr(ns)
+            _com_release(locator)
+        return svc
+    except Exception:
+        return None
+
+def _brillo_wmi():
+    """Brillo actual por WMI (0-100), o None si no se lee (sin
+    monitor WMI, o sin permiso). Primera instancia de
+    WmiMonitorBrightness. Solo existe en pantallas internas de
+    laptop: un monitor externo de escritorio nunca lo expone (v6:
+    para esos va DDC/CI, ver _brillo_dxva2)."""
+    if not ES_WINDOWS:
+        return None
+    svc = _wmi_servicio()
+    if not svc:
+        return None
+    try:
+        enum = ctypes.c_void_p()
+        fn_q = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                  ctypes.c_void_p, ctypes.c_long, ctypes.c_void_p,
+                                  ctypes.POINTER(ctypes.c_void_p))
+        ql = _bstr("WQL")
+        q = _bstr("SELECT CurrentBrightness FROM WmiMonitorBrightness")
+        try:
+            if _llama_vtbl(svc, 20, fn_q)(svc, ql, q, 0, None, ctypes.byref(enum)) != 0 \
+                    or not enum:
+                return None
+        finally:
+            _libera_bstr(ql)
+            _libera_bstr(q)
+        try:
+            obj = ctypes.c_void_p()
+            devueltos = ctypes.c_ulong()
+            fn_next = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_long,
+                                         ctypes.c_ulong, ctypes.POINTER(ctypes.c_void_p),
+                                         ctypes.POINTER(ctypes.c_ulong))
+            if _llama_vtbl(enum, 4, fn_next)(enum, -1, 1, ctypes.byref(obj),
+                                             ctypes.byref(devueltos)) != 0 \
+                    or not obj or not devueltos.value:
+                return None
+            try:
+                var = _VARIANT()
+                fn_get = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                            ctypes.c_long, ctypes.POINTER(_VARIANT),
+                                            ctypes.POINTER(ctypes.c_int),
+                                            ctypes.POINTER(ctypes.c_long))
+                nombre = _bstr("CurrentBrightness")
+                try:
+                    if _llama_vtbl(obj, 4, fn_get)(obj, nombre, 0, ctypes.byref(var),
+                                                   None, None) != 0:
+                        return None
+                    if var.vt != 17:  # VT_UI1
+                        return None
+                    return int(var.u.bVal)
+                finally:
+                    _libera_bstr(nombre)
+                    try:
+                        _oleaut32().VariantClear(ctypes.byref(var))
+                    except Exception:
+                        pass
+            finally:
+                _com_release(obj)
+        finally:
+            _com_release(enum)
+    except Exception:
+        return None
+    finally:
+        _com_release(svc)
+
+def _fijar_brillo_wmi(nivel):
+    """Fija el brillo (0-100) con WmiSetBrightness: se sigue el
+    ejemplo documentado de llamar a un método WMI (GetObject de
+    la clase → GetMethod → SpawnInstance → Put de Timeout=1 y
+    Brightness=nivel → ExecMethod con la ruta de la clase)."""
+    if not ES_WINDOWS:
+        return False
+    svc = _wmi_servicio()
+    if not svc:
+        return False
+    try:
+        clase = ctypes.c_void_p()
+        fn_getobj = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                       ctypes.c_long, ctypes.c_void_p,
+                                       ctypes.POINTER(ctypes.c_void_p),
+                                       ctypes.POINTER(ctypes.c_void_p))
+        ruta = _bstr("WmiMonitorBrightnessMethods")
+        try:
+            if _llama_vtbl(svc, 6, fn_getobj)(svc, ruta, 0, None, ctypes.byref(clase),
+                                              None) != 0 or not clase:
+                return False
+        finally:
+            _libera_bstr(ruta)
+        try:
+            firma_in = ctypes.c_void_p()
+            fn_metodo = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                           ctypes.c_long, ctypes.POINTER(ctypes.c_void_p),
+                                           ctypes.POINTER(ctypes.c_void_p))
+            nombre = _bstr("WmiSetBrightness")
+            try:
+                if _llama_vtbl(clase, 19, fn_metodo)(clase, nombre, 0, ctypes.byref(firma_in),
+                                                     None) != 0 or not firma_in:
+                    return False
+            finally:
+                _libera_bstr(nombre)
+            try:
+                inst = ctypes.c_void_p()
+                fn_spawn = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_long,
+                                              ctypes.POINTER(ctypes.c_void_p))
+                if _llama_vtbl(firma_in, 15, fn_spawn)(firma_in, 0,
+                                                       ctypes.byref(inst)) != 0 or not inst:
+                    return False
+                try:
+                    fn_put = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                                ctypes.c_long, ctypes.POINTER(_VARIANT),
+                                                ctypes.c_int)
+                    for prop, vt, val in (("Timeout", 19, 1), ("Brightness", 17, nivel)):
+                        var = _VARIANT()
+                        var.vt = vt
+                        if vt == 19:
+                            var.u.ulVal = val
+                        else:
+                            var.u.bVal = val
+                        n = _bstr(prop)
+                        try:
+                            if _llama_vtbl(inst, 5, fn_put)(inst, n, 0, ctypes.byref(var),
+                                                           0) != 0:
+                                return False
+                        finally:
+                            _libera_bstr(n)
+                    fn_exec = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p,
+                                                 ctypes.c_void_p, ctypes.c_long, ctypes.c_void_p,
+                                                 ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p),
+                                                 ctypes.POINTER(ctypes.c_void_p))
+                    ruta2 = _bstr("WmiMonitorBrightnessMethods")
+                    metodo = _bstr("WmiSetBrightness")
+                    try:
+                        return _llama_vtbl(svc, 24, fn_exec)(svc, ruta2, metodo, 0, None,
+                                                             inst, None, None) == 0
+                    finally:
+                        _libera_bstr(ruta2)
+                        _libera_bstr(metodo)
+                finally:
+                    _com_release(inst)
+            finally:
+                _com_release(firma_in)
+        finally:
+            _com_release(clase)
+    except Exception:
+        return False
+    finally:
+        _com_release(svc)
+
+# ---------------------------- brillo por DDC/CI (monitores físicos, v6)
+# WMI solo existe en pantallas internas de laptop: un monitor externo
+# de escritorio (el Dell 27" de Liesky) nunca expone
+# WmiMonitorBrightness, así que el brillo salía siempre en null y la
+# baldosa quedaba opaca. La vía para esos monitores es la API de
+# monitores físicos (dxva2.dll, DDC/CI): se enumeran las pantallas
+# con EnumDisplayMonitors, se abren sus monitores físicos y se lee
+# y se fija el brillo con Get/SetMonitorBrightness. El rango que da
+# cada monitor (mínimo..máximo) se normaliza a 0-100. Si ningún
+# monitor físico da brillo (no lo permite por DDC/CI), se cae a WMI.
+class _RECT(ctypes.Structure):
+    _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long),
+                ("right", ctypes.c_long), ("bottom", ctypes.c_long)]
+
+class _MONITOR_FISICO(ctypes.Structure):
+    """PHYSICAL_MONITOR: handle + descripción de 128 WCHAR."""
+    _fields_ = [("h", wintypes.HANDLE),
+                ("desc", wintypes.WCHAR * 128)]
+
+if ES_WINDOWS:
+    _MONITORENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HMONITOR,
+                                          wintypes.HDC, ctypes.POINTER(_RECT),
+                                          wintypes.LPARAM)
+else:
+    # En Linux no existe WINFUNCTYPE (stdcall es cosa de Windows);
+    # el tipo nunca se usa fuera de Windows, solo evita que la
+    # importación del módulo falle aquí.
+    _MONITORENUMPROC = ctypes.CFUNCTYPE(wintypes.BOOL, wintypes.HMONITOR,
+                                        wintypes.HDC, ctypes.POINTER(_RECT),
+                                        wintypes.LPARAM)
+
+_dxva2_declarado = None
+def _dxva2():
+    global _dxva2_declarado
+    if _dxva2_declarado is None:
+        d = ctypes.WinDLL("dxva2", use_last_error=True)
+        d.GetNumberOfPhysicalMonitorsFromHMONITOR.argtypes = [wintypes.HMONITOR,
+                                                              ctypes.POINTER(wintypes.DWORD)]
+        d.GetNumberOfPhysicalMonitorsFromHMONITOR.restype = wintypes.BOOL
+        d.GetPhysicalMonitorsFromHMONITOR.argtypes = [wintypes.HMONITOR, wintypes.DWORD,
+                                                      ctypes.POINTER(_MONITOR_FISICO)]
+        d.GetPhysicalMonitorsFromHMONITOR.restype = wintypes.BOOL
+        d.GetMonitorBrightness.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD),
+                                           ctypes.POINTER(wintypes.DWORD),
+                                           ctypes.POINTER(wintypes.DWORD)]
+        d.GetMonitorBrightness.restype = wintypes.BOOL
+        d.SetMonitorBrightness.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        d.SetMonitorBrightness.restype = wintypes.BOOL
+        d.DestroyPhysicalMonitors.argtypes = [wintypes.DWORD,
+                                              ctypes.POINTER(_MONITOR_FISICO)]
+        d.DestroyPhysicalMonitors.restype = wintypes.BOOL
+        _dxva2_declarado = d
+    return _dxva2_declarado
+
+def _abrir_monitores_fisicos():
+    """(arrays, handles): abre los monitores físicos de todas las
+    pantallas. Después hay que llamar a _cerrar_monitores_fisicos
+    con los arrays. Vacío si no hay ninguno o no se puede."""
+    if not ES_WINDOWS:
+        return [], []
+    try:
+        pantallas = []
+
+        def _enumera(hmon, _hdc, _rect, _dato):
+            pantallas.append(hmon)
+            return True
+
+        cb = _MONITORENUMPROC(_enumera)
+        if not _user32().EnumDisplayMonitors(None, None, cb, 0):
+            return [], []
+        d = _dxva2()
+        arrays, handles = [], []
+        for hmon in pantallas:
+            n = wintypes.DWORD()
+            if not d.GetNumberOfPhysicalMonitorsFromHMONITOR(hmon, ctypes.byref(n)) \
+                    or not n.value:
+                continue
+            arr = (_MONITOR_FISICO * n.value)()
+            if not d.GetPhysicalMonitorsFromHMONITOR(hmon, n.value, arr):
+                continue
+            arrays.append(arr)
+            for m in arr:
+                handles.append(m.h)
+        return arrays, handles
+    except Exception:
+        return [], []
+
+def _cerrar_monitores_fisicos(arrays):
+    """Cierra los monitores físicos abiertos por _abrir_monitores_fisicos."""
+    try:
+        d = _dxva2()
+        for arr in arrays:
+            d.DestroyPhysicalMonitors(len(arr), arr)
+    except Exception:
+        pass
+
+def _brillo_dxva2():
+    """Brillo actual (0-100) por DDC/CI del primer monitor físico
+    que lo dé, o None si ninguno lo permite."""
+    if not ES_WINDOWS:
+        return None
+    try:
+        arrays, handles = _abrir_monitores_fisicos()
+        if not handles:
+            return None
+        try:
+            d = _dxva2()
+            for h in handles:
+                mn, cur, mx = wintypes.DWORD(), wintypes.DWORD(), wintypes.DWORD()
+                if not d.GetMonitorBrightness(h, ctypes.byref(mn), ctypes.byref(cur),
+                                             ctypes.byref(mx)):
+                    continue
+                if mx.value > mn.value:
+                    return max(0, min(100, round((cur.value - mn.value) * 100.0
+                                                  / (mx.value - mn.value))))
+                if 0 <= cur.value <= 100:
+                    return int(cur.value)
+            return None
+        finally:
+            _cerrar_monitores_fisicos(arrays)
+    except Exception:
+        return None
+
+def _fijar_brillo_dxva2(nivel):
+    """Fija el brillo (0-100) por DDC/CI en todos los monitores
+    físicos que lo admitan. True si al menos uno cambió."""
+    if not ES_WINDOWS:
+        return False
+    try:
+        arrays, handles = _abrir_monitores_fisicos()
+        if not handles:
+            return False
+        try:
+            d = _dxva2()
+            cambiado = False
+            for h in handles:
+                mn, cur, mx = wintypes.DWORD(), wintypes.DWORD(), wintypes.DWORD()
+                if not d.GetMonitorBrightness(h, ctypes.byref(mn), ctypes.byref(cur),
+                                             ctypes.byref(mx)):
+                    continue
+                if mx.value > mn.value:
+                    valor = mn.value + round(nivel * (mx.value - mn.value) / 100.0)
+                else:
+                    valor = nivel
+                if d.SetMonitorBrightness(h, max(0, min(100, valor))):
+                    cambiado = True
+            return cambiado
+        finally:
+            _cerrar_monitores_fisicos(arrays)
+    except Exception:
+        return False
+
+def _brillo_actual():
+    """Brillo actual de la pantalla (0-100), o None si no se lee.
+    Primero DDC/CI (monitores externos de escritorio) y después
+    WMI (pantallas internas de laptop)."""
+    if not ES_WINDOWS:
+        return None
+    v = _brillo_dxva2()
+    if v is not None:
+        return v
+    return _brillo_wmi()
+
+def _fijar_brillo(nivel):
+    """Fija el brillo (0-100): primero DDC/CI y, si ningún monitor
+    lo admite, WMI."""
+    if not ES_WINDOWS:
+        return False
+    if _fijar_brillo_dxva2(nivel):
+        return True
+    return _fijar_brillo_wmi(nivel)
+
+# ---------------------------- No molestar
+class _WNF(ctypes.Structure):
+    """WNF_STATE_NAME: dos ULONG."""
+    _fields_ = [("d0", ctypes.c_ulong),
+                ("d1", ctypes.c_ulong)]
+
+def _no_molestar_estado():
+    """True si No molestar está activo, False si no, None si no
+    se puede leer. SHQueryUserNotificationState (documentado):
+    QUNS_QUIET_TIME es 6; 5 es «acepta notificaciones»."""
+    if not ES_WINDOWS:
+        return None
+    try:
+        shell32 = ctypes.windll.shell32
+        estado = ctypes.c_int()
+        if shell32.SHQueryUserNotificationState(ctypes.byref(estado)) != 0:
+            return None
+        return estado.value == 6
+    except Exception:
+        return None
+
+def _fijar_no_molestar(valor):
+    """Activa (True) o apaga (False) No molestar con ntdll
+    ZwUpdateWnfStateData sobre el estado WNF
+    WNF_SHEL_QUIET_MOMENT_SHELL_MODE_CHANGED
+    ({0xA3BF5075, 0xD83063EA}), buffer de 4 bytes (0x02 activar,
+    0x00 desactivar): se escribe 0x00 primero, se esperan ~50 ms
+    y luego el objetivo, como en la implementación pública en
+    Rust. MECANISMO NO DOCUMENTADO por Microsoft: activa el modo
+    que el usuario tenga configurado (solo prioridad o solo
+    alarmas; si los dos están apagados puede no tener efecto) y
+    puede cambiar en una actualización de Windows."""
+    if not ES_WINDOWS:
+        return False
+    try:
+        ntdll = ctypes.windll.ntdll
+        ntdll.ZwUpdateWnfStateData.argtypes = [ctypes.POINTER(_WNF), ctypes.c_void_p,
+                                               ctypes.c_ulong, ctypes.c_void_p,
+                                               ctypes.c_void_p, ctypes.c_ulonglong,
+                                               ctypes.c_ulong]
+        ntdll.ZwUpdateWnfStateData.restype = ctypes.c_long
+        nombre = _WNF(0xA3BF5075, 0xD83063EA)
+
+        def escribe(v):
+            buf = ctypes.create_string_buffer(4)
+            buf[0] = v
+            return ntdll.ZwUpdateWnfStateData(ctypes.byref(nombre), buf, 4,
+                                              None, None, 0, 0) == 0
+
+        if not escribe(0x00):
+            return False
+        time.sleep(0.05)
+        return escribe(0x02 if valor else 0x00)
+    except Exception:
+        return False
+
+def _alternar_no_molestar():
+    """(ok, mensaje): alterna No molestar según el estado actual
+    leído; si el estado no se lee, no alterna a ciegas."""
+    actual = _no_molestar_estado()
+    if actual is None:
+        return False, "no se pudo leer si No molestar está activo"
+    if _fijar_no_molestar(not actual):
+        anota("No molestar " + ("activado" if not actual else "desactivado"))
+        return True, ""
+    return False, "Windows no dejó cambiar No molestar"
+
+# ---------------------------- GET/POST /api/audio
+def leer_audio():
+    """El cuerpo de GET /api/audio. Cada lectura va en su propio
+    try: si una falla, esa va como null y las demás salen. Fuera
+    de Windows, todo null y devices []."""
+    v = {"ok": True, "master_vol": None, "master_mute": None,
+         "brightness": None, "dnd": None, "devices": [],
+         "sessions": [{"app": a, "exe": e, "name": n, "vol": None, "mute": None}
+                      for a, e, n in (("photoshop", "photoshop.exe", "Photoshop"),
+                                      ("spotify", "spotify.exe", "Spotify"),
+                                      ("chrome", "chrome.exe", "Chrome"),
+                                      ("sistema", "", "Sistema"))],
+         "mic_vol": None, "mic_mute": None}
+    try:
+        v["master_vol"] = valor_volumen()
+    except Exception:
+        pass
+    try:
+        v["master_mute"] = valor_silencio()
+    except Exception:
+        pass
+    try:
+        v["brightness"] = _brillo_actual()
+    except Exception:
+        pass
+    try:
+        v["dnd"] = _no_molestar_estado()
+    except Exception:
+        pass
+    try:
+        v["devices"] = _dispositivos_audio()[0]
+    except Exception:
+        pass
+    try:
+        v["sessions"] = _sesiones_audio()
+    except Exception:
+        pass
+    try:
+        v["mic_vol"] = valor_micro()
+    except Exception:
+        pass
+    try:
+        v["mic_mute"] = silencio_micro()
+    except Exception:
+        pass
+    if ES_WINDOWS:
+        # v6: cada lectura de audio que quedó en null anota su motivo
+        # en el registro de actividad (visible en el editor), solo
+        # cuando el motivo cambia. En Linux no se anota nada: los
+        # nulls son por diseño, no un fallo. Las sesiones con vol
+        # null son normales (la app no suena ahora); solo se anota
+        # si no se pudo ni abrir el mezclador (hay motivo guardado).
+        for clave in ("master_vol", "master_mute", "mic_vol", "mic_mute"):
+            if v[clave] is None and _fallo_audio.get(clave):
+                _anota_fallo_audio(clave)
+        if _fallo_audio.get("devices"):
+            _anota_fallo_audio("devices")
+        if _fallo_audio.get("sesiones"):
+            _anota_fallo_audio("sesiones")
+    return v
+
+def _entero_0_100(v):
+    """int 0-100, o None si no lo es (los bool no valen)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    if v < 0 or v > 100:
+        return None
+    return int(round(v))
+
+def _audio_accion(datos):
+    """Valida y ejecuta una acción de POST /api/audio. Devuelve
+    (código_http, cuerpo). La validación va antes que la puerta
+    de Windows: una acción desconocida o un valor malo es 400 en
+    cualquier plataforma (también un id de dispositivo que no
+    existe, que fuera de Windows es cualquiera, porque no hay
+    ninguno); una acción válida fuera de Windows es 200 con
+    ok False. Si aplica, el cuerpo lleva el estado fresco de
+    leer_audio()."""
+    accion = datos.get("accion")
+    conocidas = ("volumen", "silencio", "app", "micro", "dispositivo",
+                 "brillo", "nomolestar", "tecla")
+    if accion not in conocidas:
+        return 400, {"ok": False, "msg": "acción de audio no válida"}
+    disp_lista = None
+    if accion == "volumen":
+        valor = _entero_0_100(datos.get("valor"))
+        if valor is None:
+            return 400, {"ok": False, "msg": "el volumen tiene que ser un número de 0 a 100"}
+    elif accion == "silencio":
+        if "valor" in datos and not isinstance(datos.get("valor"), bool):
+            return 400, {"ok": False, "msg": "«silencio» tiene que ser verdadero o falso"}
+    elif accion == "app":
+        if datos.get("app") not in ("photoshop", "spotify", "chrome", "sistema"):
+            return 400, {"ok": False, "msg": "aplicación de audio no válida"}
+        valor = _entero_0_100(datos.get("valor"))
+        if valor is None:
+            return 400, {"ok": False, "msg": "el volumen tiene que ser un número de 0 a 100"}
+    elif accion == "micro":
+        if "valor" not in datos and "silencio" not in datos:
+            return 400, {"ok": False, "msg": "«micro» necesita un volumen o un silencio"}
+        if "valor" in datos and _entero_0_100(datos.get("valor")) is None:
+            return 400, {"ok": False, "msg": "el volumen del micrófono tiene que ser un número de 0 a 100"}
+        if "silencio" in datos and not isinstance(datos.get("silencio"), bool):
+            return 400, {"ok": False, "msg": "el silencio del micrófono tiene que ser verdadero o falso"}
+    elif accion == "dispositivo":
+        if not isinstance(datos.get("id"), str) or not datos.get("id"):
+            return 400, {"ok": False, "msg": "falta el identificador del dispositivo"}
+        disp_lista = _dispositivos_audio()[0]
+        if datos.get("id") not in [d["id"] for d in disp_lista]:
+            return 400, {"ok": False, "msg": "ese dispositivo de sonido no existe"}
+    elif accion == "brillo":
+        valor = _entero_0_100(datos.get("valor"))
+        if valor is None:
+            return 400, {"ok": False, "msg": "el brillo tiene que ser un número de 0 a 100"}
+    elif accion == "nomolestar":
+        if "valor" in datos and not isinstance(datos.get("valor"), bool):
+            return 400, {"ok": False, "msg": "«nomolestar» tiene que ser verdadero o falso"}
+    elif accion == "tecla":
+        if datos.get("key") not in ("playpause", "prev", "next", "mute"):
+            return 400, {"ok": False, "msg": "tecla multimedia no válida"}
+    if not ES_WINDOWS:
+        return 200, {"ok": False,
+                     "msg": "el audio, el brillo y No molestar solo funcionan en Windows"}
+    msg = ""
+    if accion == "volumen":
+        if not fijar_volumen(valor):
+            motivo = _fallo_audio.get("master_vol")
+            return 200, {"ok": False, "msg": "Windows no dejó cambiar el volumen"
+                         + (" (%s)" % motivo if motivo else "")}
+        msg = "Volumen al %d%%" % valor
+    elif accion == "silencio":
+        objetivo = datos.get("valor")
+        if objetivo is None:
+            actual = valor_silencio()
+            if actual is None:
+                return 200, {"ok": False, "msg": "no se pudo leer si el sonido está silenciado"}
+            objetivo = not actual
+        if not fijar_silencio(objetivo):
+            return 200, {"ok": False, "msg": "Windows no dejó cambiar el silencio"}
+        msg = "Sonido silenciado" if objetivo else "Sonido con volumen"
+    elif accion == "app":
+        ok, m = _fijar_volumen_app(datos.get("app"), valor)
+        if not ok:
+            return 200, {"ok": False, "msg": m}
+        msg = "Volumen de %s al %d%%" % (_NOMBRES_APP.get(datos.get("app")), valor)
+    elif accion == "micro":
+        if "valor" in datos:
+            if not fijar_micro(_entero_0_100(datos.get("valor"))):
+                return 200, {"ok": False,
+                             "msg": "no se pudo cambiar el volumen del micrófono (¿hay micrófono?)"}
+        if "silencio" in datos:
+            if not fijar_silencio_micro(datos.get("silencio")):
+                return 200, {"ok": False,
+                             "msg": "no se pudo cambiar el silencio del micrófono"}
+        msg = "Micrófono actualizado"
+    elif accion == "dispositivo":
+        if not _fijar_dispositivo_por_defecto(datos.get("id")):
+            return 200, {"ok": False, "msg": "Windows no dejó cambiar el dispositivo de salida"}
+        nombre = ""
+        for d in (disp_lista or []):
+            if d["id"] == datos.get("id"):
+                nombre = d["name"]
+        msg = "Sonido por «%s»" % (nombre or datos.get("id"))
+    elif accion == "brillo":
+        if not _fijar_brillo(valor):
+            return 200, {"ok": False,
+                         "msg": "no se pudo cambiar el brillo (¿la pantalla lo permite por DDC/CI o WMI?)"}
+        msg = "Brillo al %d%%" % valor
+    elif accion == "nomolestar":
+        objetivo = datos.get("valor")
+        if objetivo is None:
+            actual = _no_molestar_estado()
+            if actual is None:
+                return 200, {"ok": False, "msg": "no se pudo leer si No molestar está activo"}
+            objetivo = not actual
+        if not _fijar_no_molestar(objetivo):
+            return 200, {"ok": False, "msg": "Windows no dejó cambiar No molestar"}
+        msg = "No molestar activado" if objetivo else "No molestar desactivado"
+    elif accion == "tecla":
+        ok, m = enviar_tecla_media(datos.get("key"))
+        if not ok:
+            return 200, {"ok": False, "msg": m}
+        msg = ""
+    cuerpo = {"ok": True, "msg": msg}
+    cuerpo.update(leer_audio())
+    return 200, cuerpo
 
 def ejecutar_raton(btn, mods=""):
     """Clics y rueda del ratón donde esté el puntero (nuevo en la v1.6).
@@ -1934,6 +3893,389 @@ def lista_aplicaciones(forzar=False):
     _cache_apps.update({"t": ahora, "lista": lista})
     return lista, ""
 
+# ------------------------------------------- expulsar USB (etapa 3)
+# SetupDi + cfgmgr32 por ctypes, sin procesos extra. El camino:
+# unidad extraíble (GetLogicalDrives + GetDriveTypeW) → GUID del
+# volumen (GetVolumeNameForVolumeMountPointW) → devinst del
+# volumen (SetupDi con GUID_DEVINTERFACE_VOLUME, casando por el
+# GUID que lleva la ruta de la interfaz) → subir con CM_Get_Parent
+# hasta el dispositivo USB → CM_Request_Device_EjectW.
+# SP_DEVICE_INTERFACE_DETAIL_DATA: cbSize es 8 en 64 bits y 6 en
+# 32 bits, y la ruta empieza 4 bytes después de cbSize (la
+# confusión clásica de SetupDi, documentada por Simon Mourier y
+# en OSHI). Nunca se expulsa un disco que no sea USB extraíble:
+# solo se expulsa el primer antepasado USBSTOR\ o USB\ del volumen.
+class _SP_DEVINFO_DATA(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint32),
+                ("ClassGuid", ctypes.c_ubyte * 16),
+                ("DevInst", ctypes.c_uint32),
+                ("Reserved", ctypes.c_void_p)]
+
+class _SP_DEVICE_INTERFACE_DATA(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint32),
+                ("InterfaceClassGuid", ctypes.c_ubyte * 16),
+                ("Flags", ctypes.c_uint32),
+                ("Reserved", ctypes.c_void_p)]
+
+_setupapi_c = None
+def _setupapi():
+    global _setupapi_c
+    if _setupapi_c is None:
+        s = ctypes.WinDLL("setupapi", use_last_error=True)
+        s.SetupDiGetClassDevsW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR,
+                                           ctypes.c_void_p, wintypes.DWORD]
+        s.SetupDiGetClassDevsW.restype = ctypes.c_void_p
+        s.SetupDiEnumDeviceInterfaces.argtypes = [ctypes.c_void_p, ctypes.c_void_p,
+                                                  ctypes.c_void_p, wintypes.DWORD,
+                                                  ctypes.POINTER(_SP_DEVICE_INTERFACE_DATA)]
+        s.SetupDiEnumDeviceInterfaces.restype = wintypes.BOOL
+        s.SetupDiGetDeviceInterfaceDetailW.argtypes = [ctypes.c_void_p,
+                                                       ctypes.POINTER(_SP_DEVICE_INTERFACE_DATA),
+                                                       ctypes.c_void_p, wintypes.DWORD,
+                                                       ctypes.POINTER(wintypes.DWORD),
+                                                       ctypes.POINTER(_SP_DEVINFO_DATA)]
+        s.SetupDiGetDeviceInterfaceDetailW.restype = wintypes.BOOL
+        s.SetupDiDestroyDeviceInfoList.argtypes = [ctypes.c_void_p]
+        s.SetupDiDestroyDeviceInfoList.restype = wintypes.BOOL
+        _setupapi_c = s
+    return _setupapi_c
+
+_cfgmgr32_c = None
+def _cfgmgr32():
+    global _cfgmgr32_c
+    if _cfgmgr32_c is None:
+        c = ctypes.WinDLL("cfgmgr32", use_last_error=True)
+        c.CM_Get_Device_IDW.argtypes = [wintypes.DWORD, wintypes.LPWSTR,
+                                        wintypes.ULONG, wintypes.ULONG]
+        c.CM_Get_Device_IDW.restype = wintypes.ULONG
+        c.CM_Get_Parent.argtypes = [ctypes.POINTER(wintypes.DWORD), wintypes.DWORD,
+                                    wintypes.ULONG]
+        c.CM_Get_Parent.restype = wintypes.ULONG
+        c.CM_Request_Device_EjectW.argtypes = [wintypes.DWORD, ctypes.POINTER(wintypes.DWORD),
+                                               wintypes.LPWSTR, wintypes.ULONG, wintypes.ULONG]
+        c.CM_Request_Device_EjectW.restype = wintypes.ULONG
+        _cfgmgr32_c = c
+    return _cfgmgr32_c
+
+# PNP_VETO_TYPE (cfgmgr32.h): el motivo por el que Windows veta una expulsión.
+_VETOS_USB = {0: "motivo desconocido",
+              1: "un dispositivo heredado lo impide",
+              2: "una aplicación tiene archivos abiertos",
+              3: "una aplicación de Windows lo está usando",
+              4: "un servicio de Windows lo está usando",
+              5: "hay archivos abiertos en el USB",
+              6: "el propio dispositivo lo impide",
+              7: "el controlador lo impide",
+              8: "la petición no es válida",
+              9: "hay poca energía",
+              10: "el dispositivo no se puede desactivar",
+              11: "un controlador heredado lo impide",
+              12: "faltan permisos para expulsarlo"}
+
+def _id_dispositivo_nodo(devinst):
+    """El id de dispositivo («USBSTOR\\DISK&...») de un devinst, o None."""
+    try:
+        cfg = _cfgmgr32()
+        buf = ctypes.create_unicode_buffer(256)
+        if cfg.CM_Get_Device_IDW(devinst, buf, 256, 0) != 0:
+            return None
+        return buf.value
+    except Exception:
+        return None
+
+def _padre_nodo(devinst):
+    """El devinst padre, o None."""
+    try:
+        cfg = _cfgmgr32()
+        padre = wintypes.DWORD()
+        if cfg.CM_Get_Parent(ctypes.byref(padre), devinst, 0) != 0:
+            return None
+        return padre.value
+    except Exception:
+        return None
+
+def _devinst_de_volumen(guid_volumen):
+    """El devinst del volumen con ese GUID (de
+    GetVolumeNameForVolumeMountPointW), o None. Se enumeran las
+    interfaces de volumen y se casa por el GUID que lleva la ruta
+    de la interfaz (\\\\?\\STORAGE#Volume#{GUID}#...)."""
+    try:
+        setup = _setupapi()
+        guid_iface = _guid("53F5630D-B6BF-11D0-94F2-00A0C91EFB8B")  # GUID_DEVINTERFACE_VOLUME
+        h = setup.SetupDiGetClassDevsW(ctypes.byref(guid_iface), None, None, 0x12)
+        if not h or h == ctypes.c_void_p(-1).value:
+            return None
+        try:
+            buscado = guid_volumen.strip("{}").lower()
+            i = 0
+            while True:
+                datos = _SP_DEVICE_INTERFACE_DATA()
+                datos.cbSize = ctypes.sizeof(_SP_DEVICE_INTERFACE_DATA)
+                if not setup.SetupDiEnumDeviceInterfaces(h, None, ctypes.byref(guid_iface),
+                                                         i, ctypes.byref(datos)):
+                    break
+                i += 1
+                tam = wintypes.DWORD()
+                info = _SP_DEVINFO_DATA()
+                info.cbSize = ctypes.sizeof(_SP_DEVINFO_DATA)
+                setup.SetupDiGetDeviceInterfaceDetailW(h, ctypes.byref(datos), None, 0,
+                                                       ctypes.byref(tam), ctypes.byref(info))
+                if not tam.value:
+                    continue
+                buf = ctypes.create_string_buffer(tam.value)
+                ctypes.cast(buf, ctypes.POINTER(ctypes.c_uint32)).contents.value = \
+                    8 if ctypes.sizeof(ctypes.c_void_p) == 8 else 6
+                info2 = _SP_DEVINFO_DATA()
+                info2.cbSize = ctypes.sizeof(_SP_DEVINFO_DATA)
+                if not setup.SetupDiGetDeviceInterfaceDetailW(h, ctypes.byref(datos), buf,
+                                                              tam.value, None,
+                                                              ctypes.byref(info2)):
+                    continue
+                ruta = ctypes.wstring_at(ctypes.addressof(buf) + 4)
+                if buscado and buscado in ruta.lower():
+                    return info2.DevInst
+        finally:
+            setup.SetupDiDestroyDeviceInfoList(h)
+    except Exception:
+        pass
+    return None
+
+def _unidades_candidatas():
+    """[(letra, tipo)] de las unidades presentes: primero las
+    extraíbles (DRIVE_REMOVABLE) y luego las fijas (DRIVE_FIXED).
+    Las fijas importan porque algunas memorias USB se ven como
+    disco fijo; la cadena de padres decide si es USB o no."""
+    if not ES_WINDOWS:
+        return []
+    try:
+        kernel32 = _kernel32()
+        unidades = kernel32.GetLogicalDrives()
+        extraibles, fijas = [], []
+        for i in range(26):
+            if unidades & (1 << i):
+                letra = chr(ord("A") + i)
+                try:
+                    tipo = kernel32.GetDriveTypeW(letra + ":\\")
+                except Exception:
+                    continue
+                if tipo == 2:  # DRIVE_REMOVABLE
+                    extraibles.append(letra)
+                elif tipo == 3:  # DRIVE_FIXED
+                    fijas.append(letra)
+        return [(l, 2) for l in extraibles] + [(l, 3) for l in fijas]
+    except Exception:
+        return []
+
+def _bus_tipo(letra):
+    """El tipo de bus (STORAGE_BUS_TYPE) del disco de esa letra, o None
+    si no se puede saber. Vía principal (1.9.9): IOCTL_STORAGE_QUERY_PROPERTY
+    (0x2D1400, StorageDeviceProperty) sobre el volumen (\\\\.\\X:), que no
+    depende del árbol de dispositivos: la cadena de padres de la v6 no
+    veía la memoria de Liesky aunque estaba puesta. BusTypeUsb = 7. Sin
+    medio (lector de tarjetas vacío) la apertura o la consulta fallan y
+    se devuelve None sin hacer ruido. Solo se llama con ES_WINDOWS."""
+    if not ES_WINDOWS:
+        return None
+    try:
+        kernel32 = _kernel32()
+        h = kernel32.CreateFileW("\\\\.\\%s:" % letra, 0,
+                                 0x00000001 | 0x00000002, None, 3, 0, None)
+        if not h or h == ctypes.c_void_p(-1).value:
+            return None
+        try:
+            # STORAGE_PROPERTY_QUERY: PropertyId=0 (StorageDeviceProperty),
+            # QueryType=0 (PropertyStandardQuery).
+            entrada = (ctypes.c_uint32 * 2)(0, 0)
+            salida = ctypes.create_string_buffer(1024)
+            devueltos = wintypes.DWORD()
+            ok = kernel32.DeviceIoControl(h, 0x2D1400, entrada, ctypes.sizeof(entrada),
+                                          salida, 1024, ctypes.byref(devueltos), None)
+            if not ok or devueltos.value < 32:
+                return None
+            # STORAGE_DEVICE_DESCRIPTOR: BusType es un DWORD en el
+            # desplazamiento 28 (tras Version, Size, 4 bytes y 4 offsets).
+            return ctypes.cast(salida, ctypes.POINTER(ctypes.c_uint32))[7]
+        finally:
+            kernel32.CloseHandle(h)
+    except Exception:
+        return None
+
+def _usb_de_letra(letra, tipo=2):
+    """El devinst del dispositivo USB de esa letra, o None (sin
+    medio, sin volumen o no es USB). Las letras sin medio
+    (lector de tarjetas vacío) se saltan sin hacer ruido.
+    1.9.9: la vía principal es el tipo de bus (_bus_tipo, BusTypeUsb = 7),
+    que no depende del árbol de dispositivos; la cadena de padres de la
+    v6 queda como respaldo cuando el bus no se puede leer. Si el bus dice
+    USB pero la cadena no llega al antepasado USB (el fallo de su PC),
+    se expulsa el disco (padre del volumen). Cada letra deja su
+    diagnóstico en el registro del servidor, para saber por qué falló
+    si vuelve a pasar."""
+    try:
+        kernel32 = _kernel32()
+        bus = _bus_tipo(letra)
+        if bus is not None and bus != 7:
+            anota("USB %s (%s): bus %d, no es USB" % (letra, "extraíble" if tipo == 2 else "fija", bus))
+            return None
+        nombre = ctypes.create_unicode_buffer(256)
+        if not kernel32.GetVolumeNameForVolumeMountPointW(letra + ":\\", nombre, 256):
+            anota("USB %s: sin volumen (sin medio)" % letra)
+            return None
+        devinst = _devinst_de_volumen(nombre.value)
+        if devinst is None:
+            anota("USB %s: bus %s, no se encontró el volumen en SetupDi" % (letra, "USB" if bus == 7 else "desconocido"))
+            return None
+        # Sube hasta el dispositivo USB: el padre del volumen es
+        # el disco, su padre el USBSTOR y, encima, el USB.
+        visto = set()
+        actual = devinst
+        disco = None
+        for _ in range(10):
+            if actual in visto:
+                break
+            visto.add(actual)
+            ident = _id_dispositivo_nodo(actual)
+            if ident and ident.upper().startswith(("USBSTOR\\", "USB\\")):
+                return actual
+            padre = _padre_nodo(actual)
+            if padre is None:
+                break
+            if disco is None:
+                disco = padre  # el primer padre del volumen es el disco
+            actual = padre
+        # 1.9.9: el bus dice USB pero la cadena no llegó al antepasado
+        # USB (el fallo de su PC): se expulsa el disco mismo.
+        if bus == 7 and disco is not None:
+            anota("USB %s: bus USB, la cadena no llegó al antepasado USB; se expulsa el disco" % letra)
+            return disco
+        anota("USB %s: bus %s, sin antepasado USB" % (letra, "USB" if bus == 7 else "desconocido"))
+        return None
+    except Exception:
+        return None
+
+def _expulsar_usb():
+    """(ok, mensaje): expulsa de verdad la primera memoria USB
+    (extraíble primero, luego fija que sea USB, por letra, la más
+    baja primero) y dice qué letra fue. Si no hay ninguna memoria
+    USB puesta (lector vacío o nada conectado), lo dice así, sin el
+    mensaje confuso de antes; si Windows veta la expulsión, dice el
+    motivo (y quién lo veta, si Windows lo dice). 1.9.9: si una letra
+    es USB se sabe por su tipo de bus (IOCTL, BusTypeUsb = 7), no
+    solo por la cadena de padres; lo que se encontró por letra queda
+    en el registro del servidor."""
+    if not ES_WINDOWS:
+        return False, "expulsar USB solo funciona en Windows"
+    try:
+        for letra, _tipo in _unidades_candidatas():
+            objetivo = _usb_de_letra(letra, _tipo)
+            if objetivo is None:
+                continue
+            veto = wintypes.DWORD()
+            nombre_veto = ctypes.create_unicode_buffer(256)
+            rc = _cfgmgr32().CM_Request_Device_EjectW(objetivo, ctypes.byref(veto),
+                                                      nombre_veto, 256, 0)
+            if rc == 0:
+                anota("USB %s: expulsado" % letra)
+                return True, "USB %s: expulsado, ya se puede quitar" % letra
+            motivo = _VETOS_USB.get(veto.value, "motivo desconocido")
+            quien = nombre_veto.value or ""
+            detalle = (" (%s)" % quien) if quien else ""
+            anota("USB %s: no se pudo expulsar (%s)" % (letra, motivo))
+            return False, ("Windows no dejó expulsar el USB %s: %s%s"
+                           % (letra, motivo, detalle))
+        return False, "No hay ninguna memoria USB puesta"
+    except Exception:
+        return False, "no se pudo expulsar el USB"
+
+def _ejecutar_sistema(cmd):
+    """Una orden del sistema en Windows (etapa 1, v200): lock,
+    screenshot y explorer (de siempre) más suspend, shutdown,
+    restart, monitoroff, emptyrecycle, taskmgr, ejectusb y
+    donotdisturb (botones nuevos de Sistema). Solo se llama con
+    ES_WINDOWS verdadero: fuera de Windows, ejecutar() y
+    _ejecutar_multi() simulan sin llegar aquí, así que ni ctypes
+    ni subprocess tocan nada en Linux. Devuelve (ok, mensaje) y
+    anota cada orden en el registro. Solo librería estándar +
+    ctypes/subprocess, con los patrones que ya usa el archivo
+    (ctypes.windll, subprocess, enviar_atajo, os.startfile).
+    OJO: estas órdenes actúan sobre la PC REAL (apagan, suspenden,
+    reinician): no se prueban en Windows sin avisar a Liesky.
+    - suspend: rundll32 powrprof SetSuspendState, con Popen para
+      no dejar el hilo esperando a que la PC despierte.
+    - shutdown / restart: shutdown.exe /s|/r /t 0.
+    - monitoroff: SendMessage(HWND_BROADCAST, WM_SYSCOMMAND,
+      SC_MONITORPOWER, 2) — apaga la pantalla, no el equipo.
+    - emptyrecycle: SHEmptyRecycleBinW con 0x7 (sin confirmación,
+      sin progreso, sin sonido): con 0, Windows abriría el diálogo
+      de confirmación en la PC y el botón del teléfono parecería
+      no hacer nada.
+    - taskmgr: Popen de taskmgr.exe.
+    - ejectusb: eyección de verdad (etapa 3, _expulsar_usb):
+      enumera las unidades extraíbles, localiza su dispositivo
+      USB (SetupDi + CM_Get_Parent) y lo expulsa con
+      CM_Request_Device_EjectW. Expulsa la primera por letra e
+      informa qué letra fue; si no hay ninguna, lo dice; si
+      Windows veta la expulsión, dice el motivo. Nunca expulsa
+      un disco que no sea USB extraíble.
+    - donotdisturb: alterna No molestar de verdad (etapa 3,
+      _alternar_no_molestar): lee el estado con
+      SHQueryUserNotificationState (QUNS_QUIET_TIME = 6) y lo
+      escribe con ntdll ZwUpdateWnfStateData sobre el estado WNF
+      WNF_SHEL_QUIET_MOMENT_SHELL_MODE_CHANGED. Ese mecanismo
+      NO está documentado por Microsoft: activa el modo que el
+      usuario tenga configurado (solo prioridad o solo alarmas;
+      si los dos están apagados puede no tener efecto) y puede
+      cambiar en una actualización de Windows. Si la escritura
+      falla, devuelve el error — ya no abre Configuración.
+    Volumen, brillo y «Cambiar sonido» NO se tocan aquí: van por
+    GET/POST /api/audio (etapa 3) y los botones del panel siguen
+    con acción «none» hasta que el panel se escriba contra él."""
+    if cmd == "lock":
+        ctypes.windll.user32.LockWorkStation()
+        anota("PC bloqueada")
+        return True, ""
+    if cmd == "screenshot":
+        ok, msg = enviar_atajo("Win+Shift+S")
+        anota("Captura de pantalla" if ok else ("Fallo: " + msg))
+        return ok, msg
+    if cmd == "explorer":
+        ok, msg = enviar_atajo("Win+E")
+        anota("Explorador abierto" if ok else ("Fallo: " + msg))
+        return ok, msg
+    if cmd == "suspend":
+        subprocess.Popen(["rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0"],
+                         creationflags=SIN_VENTANA)
+        anota("PC suspendida")
+        return True, ""
+    if cmd == "shutdown":
+        subprocess.run(["shutdown.exe", "/s", "/t", "0"], creationflags=SIN_VENTANA)
+        anota("PC apagándose")
+        return True, ""
+    if cmd == "restart":
+        subprocess.run(["shutdown.exe", "/r", "/t", "0"], creationflags=SIN_VENTANA)
+        anota("PC reiniciándose")
+        return True, ""
+    if cmd == "monitoroff":
+        ctypes.windll.user32.SendMessageW(0xFFFF, 0x0112, 0xF170, 2)
+        anota("Pantalla apagada")
+        return True, ""
+    if cmd == "emptyrecycle":
+        ctypes.windll.shell32.SHEmptyRecycleBinW(None, None, 0x7)
+        anota("Papelera vaciada")
+        return True, ""
+    if cmd == "taskmgr":
+        subprocess.Popen(["taskmgr.exe"], creationflags=SIN_VENTANA)
+        anota("Administrador de tareas abierto")
+        return True, ""
+    if cmd == "ejectusb":
+        # Etapa 3: expulsión de verdad (ver _expulsar_usb).
+        return _expulsar_usb()
+    if cmd == "donotdisturb":
+        # Etapa 3: alterna No molestar de verdad (ver el docstring
+        # y _alternar_no_molestar); ya no abre Configuración.
+        return _alternar_no_molestar()
+    return False, "orden del sistema no válida"
+
 def _ejecutar_multi(accion):
     # 1.9.1 (punto 5 de la revisión): cada paso se despacha por
     # LA MISMA lógica que un botón suelto — antes solo salían la
@@ -1954,17 +4296,21 @@ def _ejecutar_multi(accion):
         if not isinstance(paso, dict):
             return False, ("un paso de la secuencia no se reconoce: "
                            "«%s»" % (paso,))
-        if "delay" in paso:
+        # Etapa 1 (v200): un paso puede ser también una espera con la
+        # palabra del editor nuevo («espera»: N) o con su tipo
+        # ({"type": "espera", "ms": N}); la forma vieja («delay»: N)
+        # sigue valiendo. En los tres casos se acota a 0–5 000 ms.
+        if "delay" in paso or "espera" in paso or paso.get("type") == "espera":
             # 1.7.9 (auditoría C1): la espera se convierte con red
             # de seguridad y se acota entre 0 y 5 000 ms. Antes,
             # una espera no numérica o negativa lanzaba un error
             # dentro del manejador y la petición moría sin
             # respuesta: el teléfono enseñaba un fallo sin mensaje.
             try:
-                espera = int(paso["delay"])
+                espera = int(paso.get("delay", paso.get("espera", paso.get("ms", 0))))
             except (TypeError, ValueError):
                 return False, ("un paso de la secuencia lleva una "
-                               "espera no válida: «%s»" % (paso.get("delay"),))
+                               "espera no válida: «%s»" % (paso.get("delay", paso.get("espera", paso.get("ms"))),))
             time.sleep(max(0, min(espera, 5000)) / 1000.0)
             continue
         ptipo = paso.get("type") or ("hotkey" if paso.get("keys") else "")
@@ -2003,22 +4349,17 @@ def _ejecutar_multi(accion):
                 anota(("Abrir " + paso.get("target", "")) if ok else ("Fallo: " + msg))
         elif ptipo == "system":
             # La rama «system» de ejecutar() vive tras la guarda
-            # de simulación, así que llamarla desde aquí en un
-            # no-Windows devolvería el «ok» simulado sin tocar
-            # nada: se reproduce su despacho a mano (en Windows
-            # es literalmente lo mismo que hace su rama).
+            # de simulación, así que en un no-Windows se simula
+            # aquí sin tocar nada (cualquier cmd, como hace la
+            # guarda con un botón suelto); en Windows se despacha
+            # por _ejecutar_sistema(), la misma función que usa
+            # ejecutar() para un botón suelto.
             cmd_s = paso.get("cmd", "")
-            if cmd_s == "lock":
-                if ES_WINDOWS:
-                    ctypes.windll.user32.LockWorkStation()
-                anota("PC bloqueada")
+            if not ES_WINDOWS:
+                anota("SIMULADO (paso del sistema: %s)" % cmd_s)
                 ok, msg = True, ""
-            elif cmd_s == "screenshot":
-                ok, msg = enviar_atajo("Win+Shift+S")
-            elif cmd_s == "explorer":
-                ok, msg = enviar_atajo("Win+E")
             else:
-                ok, msg = False, "orden del sistema no válida"
+                ok, msg = _ejecutar_sistema(cmd_s)
         elif ptipo == "multi":
             ok, msg = ejecutar(paso)
         elif ptipo == "page":
@@ -2074,12 +4415,11 @@ def ejecutar(accion):
         anota(("Abrir " + accion.get("target", "")) if ok else ("Fallo: " + msg))
         return ok, msg
     if tipo == "system":
-        cmd = accion.get("cmd", "")
-        if cmd == "lock":
-            ctypes.windll.user32.LockWorkStation(); anota("PC bloqueada"); return True, ""
-        if cmd == "screenshot": return enviar_atajo("Win+Shift+S")
-        if cmd == "explorer": return enviar_atajo("Win+E")
-        return False, "orden del sistema no válida"
+        # Etapa 1 (v200): las órdenes nuevas de Sistema
+        # (suspend, shutdown, restart, monitoroff, emptyrecycle,
+        # taskmgr, ejectusb, donotdisturb) se despachan en
+        # _ejecutar_sistema(), que también usa _ejecutar_multi().
+        return _ejecutar_sistema(accion.get("cmd", ""))
     return False, "tipo de acción no válido"
 
 # ------------------------------------- acción por referencia (1.9.3, punto 1)
@@ -2092,8 +4432,10 @@ MSG_TAP_VERSION = ("Este teléfono tiene una versión anterior de iMandro: "
 
 def accion_por_referencia(datos):
     """Busca la acción de un botón en la configuración GUARDADA del
-    servidor a partir de la referencia {pagina, boton} y el _rev que
-    el teléfono usó al enseñar ese botón. Devuelve (accion, None) o
+    servidor a partir de la referencia {pagina, sub, boton} (etapa 1,
+    v200) y el _rev que el teléfono usó al enseñar ese botón. La
+    referencia vieja {pagina, boton} sigue valiendo: se busca en
+    todas las subs de la página. Devuelve (accion, None) o
     (None, (codigo_http, cuerpo)). Si el _rev no coincide con el de
     la configuración actual, no se devuelve acción alguna: 409, y el
     panel refresca su configuración sin ejecutar nada. La misma
@@ -2117,7 +4459,28 @@ def accion_por_referencia(datos):
         return None, (404, {"ok": False,
                             "msg": "Esa página ya no está en la "
                                    "configuración de la PC"})
-    for b in pagina.get("buttons", []):
+    # Etapa 1 (v200): la referencia nueva trae {pagina, sub, boton}.
+    # La vieja {pagina, boton} sigue valiendo: se busca en todas las
+    # subs de la página. Una página plana vieja (sin subs) se lee
+    # igual que antes, por compatibilidad.
+    subs = pagina.get("subs")
+    if datos.get("sub") and subs:
+        botones = None
+        for s in subs:
+            if s.get("id") == datos.get("sub"):
+                botones = s.get("buttons", [])
+                break
+        if botones is None:
+            return None, (404, {"ok": False,
+                                "msg": "Esa subpágina ya no está en la "
+                                       "configuración de la PC"})
+    elif subs:
+        botones = []
+        for s in subs:
+            botones.extend(s.get("buttons", []))
+    else:
+        botones = pagina.get("buttons", [])
+    for b in botones:
         if b.get("id") and b.get("id") == datos.get("boton"):
             return b.get("action") or {"type": "none"}, None
     return None, (404, {"ok": False,
@@ -2611,6 +4974,25 @@ class Manejador(BaseHTTPRequestHandler):
             if not self._es_editor():
                 return self._sin_permiso()
             return self._envia_json(200, estado_bandeja())
+        if ruta == "/api/stats":
+            # Etapa 2: estadísticas en vivo de la PC para los widgets de
+            # Estado en vivo del panel (CPU, GPU, RAM, red, disco, batería,
+            # reloj). Mismo control de token que /api/estado: el panel lo
+            # pide con su token y el editor, con el suyo. Caché de 2 s en
+            # el servidor; lo que no se puede leer va como null, nunca
+            # inventado.
+            if not self._autorizado():
+                return self._sin_permiso()
+            return self._envia_json(200, leer_stats())
+        if ruta == "/api/audio":
+            # Etapa 3: estado de audio, brillo y No molestar para los
+            # widgets de Mezcla y los deslizadores del panel. Mismo
+            # control de token que /api/stats. Lo que no se puede
+            # leer va como null, nunca inventado; fuera de Windows,
+            # todo null y devices [].
+            if not self._autorizado():
+                return self._sin_permiso()
+            return self._envia_json(200, leer_audio())
         if ruta == "/api/estado":
             # Sondeo ligero del panel (1.7.7): solo la versión, la
             # revisión de la configuración y el programa en primer
@@ -2622,6 +5004,12 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._sin_permiso()
             return self._envia_json(200, {"ok": True, "version": VERSION,
                                           "protocolo": PROTOCOLO,
+                                          # v6: versión del panel que
+                                          # sirve este servidor (ver
+                                          # PANEL_VERSION arriba); el
+                                          # panel del teléfono la
+                                          # compara con la suya.
+                                          "panel": PANEL_VERSION,
                                           "_rev": int(CONFIG.get("_rev", 1)),
                                           "_fg": programa_en_primer_plano(),
                                           # 1.9.1: True si ese programa
@@ -2836,6 +5224,12 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._envia_json(error[0], error[1])
             ok, msg = ejecutar(accion)
             return self._envia_json(200, {"ok": ok, "msg": msg})
+        if ruta == "/api/audio":
+            # Etapa 3: acciones de audio, brillo y No molestar (ver
+            # _audio_accion). La autorización ya se comprobó arriba,
+            # como en /api/tap: vale cualquier token autorizado.
+            codigo, cuerpo = _audio_accion(datos)
+            return self._envia_json(codigo, cuerpo)
         if ruta == "/api/abrir-editor":
             # 1.9.3 (punto 1): «Editar en la PC» del menú del teléfono.
             # La orden no lleva ninguna acción: el servidor abre SU
@@ -3014,14 +5408,34 @@ def autoinicio_estado():
     ruta = _ruta_acceso_inicio()
     return bool(ruta and os.path.isfile(ruta))
 
+def _acceso_inicio_apunta_servidor():
+    """True si el acceso directo de Inicio existe y aún apunta a
+    servidor.py (el de antes de la 1.9.8): hay que reescribirlo para
+    que el arranque de Windows abra la ventana propia
+    (aplicacion.py). Se mira el .lnk como bytes: el destino va en
+    UTF-16LE. Nunca lanza."""
+    ruta = _ruta_acceso_inicio()
+    if not ruta or not os.path.isfile(ruta):
+        return False
+    try:
+        with open(ruta, "rb") as f:
+            texto = f.read().decode("utf-16-le", errors="ignore")
+        return "servidor.py" in texto and "aplicacion.py" not in texto
+    except Exception:
+        return False
+
 def autoinicio_fijar(activo):
     """Crea o quita el acceso directo de la carpeta de Inicio: lanza
-    «pythonw.exe servidor.py» de ESTA instalación, para que el
-    servidor arranque con Windows sin abrir ninguna ventana. El .lnk
-    se crea con PowerShell por su ruta completa y el script en
-    Base64, como el resto del proyecto (WScript.Shell). Devuelve
-    (hecho, mensaje). Fuera de Windows es un no-op seguro que
-    contesta el estado como apagado."""
+    «pythonw.exe aplicacion.py --inicio-windows» de ESTA instalación,
+    para que iMandro se abra SOLO en su ventana propia al arrancar
+    Windows, nada de navegador (1.9.8: antes apuntaba a servidor.py,
+    que no abre nada y dejaba al usuario escribiendo la dirección a
+    mano en el navegador). Con «Iniciar minimizado» activado,
+    aplicacion.py no abre la ventana y el servidor queda en la
+    bandeja. El .lnk se crea con PowerShell por su ruta completa y el
+    script en Base64, como el resto del proyecto (WScript.Shell).
+    Devuelve (hecho, mensaje). Fuera de Windows es un no-op seguro
+    que contesta el estado como apagado."""
     if not ES_WINDOWS:
         return False, "solo funciona en Windows"
     ruta = _ruta_acceso_inicio()
@@ -3034,12 +5448,15 @@ def autoinicio_fijar(activo):
         pythonw = os.path.join(BASE, "python", "pythonw.exe")
         if not os.path.isfile(pythonw):
             pythonw = sys.executable
-        servidor = os.path.join(BASE, "servidor.py")
+        # 1.9.8: el acceso directo apunta a la ventana propia
+        # (aplicacion.py), nunca a servidor.py: la aplicación debe
+        # abrirse SOLA en su ventana al arrancar Windows.
+        aplicacion = os.path.join(BASE, "aplicacion.py")
 
         def esc(s):
             return s.replace("'", "''")
         # 1.9.3: el acceso directo trae la marca «--inicio-windows»
-        # en los argumentos: es como el servidor distingue, al
+        # en los argumentos: es como aplicacion.py distingue, al
         # arrancar, que viene del arranque de Windows y no de un
         # doble clic a mano (para «Iniciar minimizado»).
         script = ("$s = New-Object -ComObject WScript.Shell; "
@@ -3047,8 +5464,8 @@ def autoinicio_fijar(activo):
                   "$l.TargetPath = '%s'; "
                   "$l.Arguments = '\"%s\" --inicio-windows'; "
                   "$l.WorkingDirectory = '%s'; "
-                  "$l.Description = 'iMandro - servidor (arranque con Windows)'; "
-                  "$l.Save()") % (esc(ruta), esc(pythonw), esc(servidor), esc(BASE))
+                  "$l.Description = 'iMandro (arranque con Windows)'; "
+                  "$l.Save()") % (esc(ruta), esc(pythonw), esc(aplicacion), esc(BASE))
         codificado = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
         r = subprocess.run([_ruta_powershell(), "-NoProfile", "-EncodedCommand", codificado],
                            capture_output=True, timeout=20, creationflags=SIN_VENTANA)
@@ -3188,6 +5605,14 @@ def main():
     cargar_config()
     cargar_dispositivos()
     cargar_arranque()
+    # 1.9.8: el autoinicio ya no apunta a servidor.py (que no abre
+    # nada) sino a la ventana propia (aplicacion.py). Si el acceso
+    # directo es de antes y aún apunta al servidor, se reescribe una
+    # sola vez para que el arranque de Windows abra la ventana.
+    if ES_WINDOWS and autoinicio_estado() and _acceso_inicio_apunta_servidor():
+        hecho, msg = autoinicio_fijar(True)
+        registra_servidor("Autoinicio migrado a la ventana propia: %s"
+                          % ("sí" if hecho else "no (%s)" % msg))
     threading.Thread(target=hilo_descubrimiento, daemon=True).start()
     threading.Thread(target=hilo_bluetooth, daemon=True).start()
     threading.Thread(target=hilo_usb, daemon=True).start()

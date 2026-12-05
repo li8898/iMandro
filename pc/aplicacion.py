@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""iMandro 1.9.4 — ventana propia de la aplicación de PC.
+"""iMandro 1.9.9 — ventana propia de la aplicación de PC.
 
 Abre el editor de iMandro en su propia ventana de escritorio (con su
 icono y su título, sin navegador), como un programa aparte. Por dentro
@@ -13,6 +13,10 @@ Reglas fijadas con Liesky:
   iMandro del todo se usa «Cerrar iMandro» en el menú de la bandeja.
 - Si ya hay una ventana de iMandro abierta, no abre otra: la trae
   al frente.
+- Arranque con Windows («--inicio-windows» del acceso directo de
+  Inicio, 1.9.9): la aplicación se abre SOLA en su ventana propia,
+  nada de navegador; solo con «Iniciar minimizado» activado no se
+  abre la ventana y el servidor queda en la bandeja.
 - Si la ventana no puede abrirse (falta el runtime de WebView2 o lo
   que sea), se abre el navegador de siempre y el fallo queda escrito,
   con fecha y motivo, en «ventana.log», junto a la configuración.
@@ -23,6 +27,7 @@ está, el camino de reserva es el navegador.
 
 Creador: Liesky Vázquez.
 """
+import json
 import os
 import subprocess
 import sys
@@ -99,11 +104,29 @@ def enfoca_ventana_existente():
     return False
 
 
+def arranque_minimizado():
+    """El ajuste «Iniciar minimizado» (imandro-arranque.json, junto a
+    la configuración): True solo si el usuario lo activó en el editor.
+    Sin archivo o dañado, False (se abre la ventana). Nunca lanza."""
+    try:
+        with open(os.path.join(BASE, "imandro-arranque.json"), encoding="utf-8") as f:
+            return bool(json.load(f).get("minimizado"))
+    except Exception:
+        return False
+
+
 def main():
     if enfoca_ventana_existente():
         return
     if not servidor_activo():
         arranca_servidor()
+    # 1.9.8: arranque con Windows («--inicio-windows» del acceso
+    # directo de Inicio): con «Iniciar minimizado» activado, el
+    # servidor queda en la bandeja y NO se abre la ventana (ni el
+    # navegador). Sin él, la ventana se abre como siempre.
+    if "--inicio-windows" in sys.argv and arranque_minimizado():
+        registra("arranque con Windows con «Iniciar minimizado»: sin ventana, el servidor queda en la bandeja")
+        return
     try:
         import webview
         try:

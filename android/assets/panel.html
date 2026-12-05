@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iMandro</title>
 <style>
-:root{--fondo:#111318;--panel:rgba(21,23,29,.72);--panel2:rgba(255,255,255,.05);--tarjeta:rgba(32,36,48,.62);--tarjeta2:rgba(52,58,78,.62);--borde:rgba(178,154,255,.20);--borde2:rgba(178,154,255,.34);--texto:#F4F2FF;--suave:#A79FD1;--tenue:#8B84B8;--ambar:#f6b73c;--verde:#3ddc97;--rojo:#ff7a7a;--acento:#895CFF;--aurora1:rgba(137,92,255,.34);--aurora2:rgba(85,185,233,.20);--aurora3:rgba(236,72,153,.13);--sombra:0 22px 55px rgba(0,0,0,.50);--sombra-suave:0 10px 28px rgba(0,0,0,.35);--sombra-tile:0 6px 16px rgba(0,0,0,.22);--ic:30px;--fs:12px}
-[data-tema="claro"]{--fondo:#F2F0FA;--panel:rgba(250,248,254,.78);--panel2:rgba(90,70,160,.05);--tarjeta:rgba(255,255,255,.75);--tarjeta2:rgba(233,229,248,.85);--borde:rgba(90,70,160,.18);--borde2:rgba(90,70,160,.30);--texto:#221D33;--suave:#6E6790;--tenue:#8A84A8;--aurora1:rgba(137,92,255,.20);--aurora2:rgba(85,185,233,.16);--aurora3:rgba(236,72,153,.10);--sombra:0 22px 55px rgba(74,62,130,.22);--sombra-suave:0 10px 28px rgba(74,62,130,.14);--sombra-tile:0 6px 16px rgba(74,62,130,.12)}
+:root{--fondo:#111318;--panel:rgba(21,23,29,.42);--panel2:rgba(255,255,255,.05);--tarjeta:rgba(32,36,48,.34);--tarjeta2:rgba(52,58,78,.34);--borde:rgba(178,154,255,.20);--borde2:rgba(178,154,255,.34);--texto:#F4F2FF;--suave:#A79FD1;--tenue:#8B84B8;--ambar:#f6b73c;--verde:#3ddc97;--rojo:#ff7a7a;--acento:#895CFF;--aurora1:rgba(63,169,245,.34);--aurora2:rgba(85,185,233,.20);--aurora3:rgba(99,102,241,.13);--sombra:0 22px 55px rgba(0,0,0,.50);--sombra-suave:0 10px 28px rgba(0,0,0,.35);--sombra-tile:0 6px 16px rgba(0,0,0,.22);--ic:30px;--fs:12px}
+[data-tema="claro"]{--fondo:#F2F0FA;--panel:rgba(250,248,254,.48);--panel2:rgba(90,70,160,.05);--tarjeta:rgba(255,255,255,.46);--tarjeta2:rgba(233,229,248,.46);--borde:rgba(90,70,160,.18);--borde2:rgba(90,70,160,.30);--texto:#221D33;--suave:#6E6790;--tenue:#8A84A8;--aurora1:rgba(63,169,245,.20);--aurora2:rgba(85,185,233,.16);--aurora3:rgba(99,102,241,.10);--sombra:0 22px 55px rgba(74,62,130,.22);--sombra-suave:0 10px 28px rgba(74,62,130,.14);--sombra-tile:0 6px 16px rgba(74,62,130,.12)}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:radial-gradient(720px 480px at 12% -6%,var(--aurora1),transparent 62%),radial-gradient(820px 560px at 96% 8%,var(--aurora2),transparent 60%),radial-gradient(700px 520px at 55% 112%,var(--aurora3),transparent 60%),var(--fondo);color:var(--texto);overflow:hidden}
@@ -16,30 +16,39 @@ body{background:radial-gradient(720px 480px at 12% -6%,var(--aurora1),transparen
 .logo svg{width:37px;height:37px}
 .nombre{font-size:19px;font-weight:800;line-height:1.1}
 .sub{font-size:11.5px;color:var(--suave)}
-.pill{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:6px 11px 6px 9px;flex:none;max-width:46%;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:var(--sombra-suave)}
+.pill{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:6px 11px 6px 9px;flex:none;max-width:46%;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--sombra-suave)}
 .pill svg{width:14px;height:14px;color:#4cc3ff;flex:none}
 .pill .t1{font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill .t2{font-size:9px;color:var(--suave);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 7px var(--verde);flex:none}
 .dot.mal{background:var(--rojo);box-shadow:0 0 7px var(--rojo)}
-.tabs{display:flex;gap:2px;background:var(--panel);border:1px solid var(--borde);border-radius:24px;padding:6px;margin-top:auto;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:var(--sombra-suave)}
+.tabs{display:flex;gap:2px;background:var(--panel);border:1px solid var(--borde);border-radius:24px;padding:6px;margin-top:auto;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--sombra-suave)}
 .tabs.arriba{padding:6px;margin:2px 0 4px}
 .tf{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--suave);padding:6px 2px;cursor:pointer;text-align:center;min-width:0;border-radius:16px}
 .tf span{line-height:1.2;overflow-wrap:break-word;max-width:100%}
-.tf svg{width:21px;height:21px}
-.tf.on{color:var(--texto);background:color-mix(in srgb,var(--acento) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acento) 40%,transparent)}
-.tf.on svg{stroke:#CDBFFF}
-[data-tema="claro"] .tf.on svg{stroke:#5B2BE0}
+.tf svg{width:21px;height:21px;transition:transform .2s ease}
+.tf.on{color:var(--texto)}
+.tf.on svg{stroke:var(--acento);transform:scale(1.12)}
+[data-tema="claro"] .tf.on svg{stroke:var(--acento)}
 .titulo{display:flex;align-items:center;margin:12px 2px 2px}
 .titulo h2{font-size:22px;font-weight:800}
 .dots{margin-left:auto;display:flex;gap:6px}
 .dots i{width:7px;height:7px;border-radius:99px;background:var(--borde2);cursor:pointer}
 .dots i.on{width:20px;background:var(--acento)}
-.grid{display:grid;gap:10px;margin-top:12px;perspective:1100px}
-.tile{position:relative;height:104px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 6px;cursor:pointer;border:1px solid var(--borde);background:linear-gradient(180deg,var(--tarjeta2),var(--tarjeta));text-align:center;user-select:none;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);box-shadow:var(--sombra-tile)}
+.grid{display:grid;gap:10px;margin-top:12px;grid-auto-rows:104px;grid-auto-flow:dense}
+.tile{position:relative;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 6px;cursor:pointer;border:1px solid var(--borde);background:linear-gradient(180deg,var(--tarjeta2),var(--tarjeta));text-align:center;user-select:none;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--sombra-tile)}
 .tile>svg{width:calc(var(--ic)*var(--f,1));height:calc(var(--ic)*var(--f,1))}
 .tile>img.icimg{width:calc(var(--ic)*var(--f,1));height:calc(var(--ic)*var(--f,1));object-fit:contain}
 .tile>span{font-size:calc(var(--fs)*var(--f,1));font-weight:600;line-height:1.18;color:var(--texto)}
+/* Vista previa del editor: el botón seleccionado se marca igual que en
+   el editor («● Editando» encima de la baldosa) y el destello de
+   «Probar ahora» es un borde violeta breve. */
+.tile.sel-prev{outline:2px solid #895CFF;outline-offset:2px}
+.tile.sel-prev::after{content:"● Editando";position:absolute;top:-9px;left:50%;transform:translateX(-50%);color:#cdb9ff;font-size:11px;font-weight:600;white-space:nowrap;z-index:5;pointer-events:none}
+.tile.flash-prev{animation:flashPrev .7s ease}
+@keyframes flashPrev{0%,100%{box-shadow:var(--sombra-tile)}30%{box-shadow:0 0 0 3px #895CFF, var(--sombra-tile)}}
+.tile.arrastrando{opacity:.45}
+.tile.soltar{outline:2px dashed #895CFF;outline-offset:2px}
 .tile:active{transform:scale(.96)}
 .tile .bdg{position:absolute;top:7px;right:7px;width:17px;height:17px;border-radius:50%;background:var(--tarjeta2);display:flex;align-items:center;justify-content:center}
 .tile .bdg svg{width:10px;height:10px}
@@ -52,8 +61,25 @@ body{background:radial-gradient(720px 480px at 12% -6%,var(--aurora1),transparen
 .tile.brillante span,.tile.plano span{color:#f2f6fb;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 body.tam-grande{--ic:40px;--fs:14px}
 body.tam-muygrande{--ic:48px;--fs:16px}
-body.vista-relleno .grid{flex:1 1 auto;grid-auto-rows:1fr}
-body.vista-relleno .tile{height:auto;min-height:104px;gap:calc(7px*var(--f,1))}
+/* Vista-relleno: el grid llena el alto disponible (flex 1 1 0 con
+   min-height:0 le da altura DEFINIDA) para que las filas 1fr repartan
+   ese alto en vez de crecer con el contenido. Antes era flex:1 1 auto
+   y la baldosa llevaba min-height:104px: con texto grande el contenido
+   mínimo superaba el alto disponible, el grid crecía, ajustarProporcion
+   medía la baldosa ya crecida y subía --f, que agrandaba iconos y
+   letras y volvía a crecer la baldosa — las filas se estiraban hasta
+   ~195 px en el teléfono. Con altura definida y min-height:auto en la
+   baldosa (el mínimo automático es su contenido, no 104 px) las filas
+   son alto-disponible/6 cuando el contenido cabe, y --f ya no se
+   realimenta; si el texto es tan grande que no cabe, la fila crece lo
+   justo y el grid se desplaza, sin desbordar el contenido. */
+body.vista-relleno .grid{flex:1 1 0;min-height:0;grid-auto-rows:1fr}
+body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
+/* Baldojas especiales de Sistema (Volumen 2x2, Brillo 2x1): el contenido
+   va pegado arriba y junto (título, deslizador y Silencio), no centrado
+   con huecos grandes arriba y abajo. */
+.tile.sys{justify-content:flex-start;align-items:stretch;gap:6px}
+.tile.sys .sys-mute{min-height:40px}
 .tile.brillante .bdg,.tile.plano .bdg{background:rgba(10,19,34,.55)}
 /* Glass Tech y 3D Soft (1.9): los dos estilos nuevos rinden el color
    de cada botón A PLENA saturación — no tiñen sobre oscuro como
@@ -113,7 +139,6 @@ body.vista-relleno .tile{height:auto;min-height:104px;gap:calc(7px*var(--f,1))}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .tile:active{transform:none}
-  .volteo-capa{display:none!important}
 }
 @media (orientation: landscape) and (max-height: 500px){
   .app{padding-top:8px}
@@ -122,8 +147,8 @@ body.vista-relleno .tile{height:auto;min-height:104px;gap:calc(7px*var(--f,1))}
   .nombre{font-size:16px}
   .titulo{margin-top:6px}
   .titulo h2{font-size:19px}
-  .grid{gap:8px;margin-top:8px}
-  .tile{height:74px;border-radius:14px;padding:6px}
+  .grid{gap:8px;margin-top:8px;grid-auto-rows:74px}
+  .tile{border-radius:14px;padding:6px}
   body{--ic:23px}
   body.tam-grande{--ic:30px;--fs:12.5px}
   body.tam-muygrande{--ic:34px;--fs:13.5px}
@@ -136,8 +161,12 @@ body.vista-relleno .tile{height:auto;min-height:104px;gap:calc(7px*var(--f,1))}
 }
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#231600;color:#ffd97a;background:var(--ambar);color:#231600;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;z-index:50}
 .toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Aviso de panel desactualizado (v6): franja ámbar persistente sobre
+   la rejilla cuando el panel del teléfono es más viejo que el del
+   servidor (APK sin actualizar). No bloquea nada: solo avisa. */
+.aviso-panel-viejo{background:var(--ambar);color:#231600;font-weight:700;font-size:13px;text-align:center;padding:8px 10px}
 /* conexión y ajustes */
-.tarjeta{background:var(--panel);border:1px solid var(--borde);border-radius:22px;padding:15px;margin-top:12px;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:var(--sombra-suave)}
+.tarjeta{background:var(--panel);border:1px solid var(--borde);border-radius:22px;padding:15px;margin-top:12px;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--sombra-suave)}
 #contenido>.tarjeta{flex:none}
 .tarjeta h3{font-size:15px;margin-bottom:5px}
 .tarjeta p{font-size:12.5px;color:var(--suave);line-height:1.55}
@@ -157,6 +186,38 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .seg button.on{background:var(--acento);color:#fff}
 .etq{font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--tenue);margin-top:14px}
 .oculto{display:none!important}
+/* ---------- Candado OTP (1.9.8-etapa1) ---------- */
+/* La tarjeta de emparejamiento con el candado: 6 ruedas que giran
+   al escribir, el grillete se levanta en verde con el código bueno
+   y sacudida roja con el malo. El resultado lo decide el servidor;
+   aquí no hay ningún código fijo ni botones de demo. Estilo de la
+   casa iMandro (fondo oscuro, violeta, hueso), como la maqueta. */
+.otp-lock{display:flex;flex-direction:column;align-items:center;padding:8px 0 2px}
+.otp-shackle{width:180px;height:56px;margin-bottom:-10px;transition:transform .5s cubic-bezier(.3,1.4,.4,1);transform-origin:69% 100%}
+.otp-shackle path{fill:none;stroke:var(--acento);stroke-width:8;stroke-linecap:round;transition:stroke .3s}
+.otp-lock.open .otp-shackle{transform:translateY(-15px) rotate(-11deg)}
+.otp-lock.open .otp-shackle path{stroke:var(--verde)}
+.otp-body{width:100%;background:rgba(137,92,255,.09);border:1px solid rgba(137,92,255,.45);border-radius:18px;padding:14px 12px 12px;transition:border-color .3s}
+.otp-lock.open .otp-body{border-color:rgba(61,220,151,.6)}
+.otp-lock.error .otp-body{border-color:rgba(251,113,133,.75)}
+.otp-lock.error{animation:otp-shake .45s ease}
+@keyframes otp-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.otp-wheels{display:flex;gap:6px}
+.otp-wheel{position:relative;flex:1;min-width:0;height:54px;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--borde)}
+.otp-wheel:focus-within{border-color:var(--acento);box-shadow:0 0 0 3px rgba(137,92,255,.25)}
+.otp-strip{position:absolute;left:0;right:0;top:0;transition:transform .55s cubic-bezier(.25,.7,.25,1);will-change:transform}
+.otp-strip span{display:block;height:54px;line-height:54px;text-align:center;font-size:28px;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--texto);font-variant-numeric:tabular-nums}
+.otp-wheel input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;text-align:center;cursor:pointer}
+.otp-keyhole{display:flex;justify-content:center;margin-top:10px}
+.otp-keyhole svg{width:20px;height:26px}
+.otp-keyhole .kh{fill:var(--acento);transition:fill .3s}
+.otp-lock.open .otp-keyhole .kh{fill:var(--verde)}
+.otp-lock.error .otp-keyhole .kh{fill:#fb7185}
+.otp-status{margin:10px 0 0;font-size:13px;color:var(--suave);text-align:center;min-height:18px}
+.otp-error{display:none;text-align:center;padding:10px;margin-top:10px;border-radius:12px;background:rgba(251,113,133,.10);border:1px solid rgba(251,113,133,.45);color:#fda4af;font-size:13px;font-weight:700;line-height:1.4}
+.otp-error.show{display:block}
+.offline-ok{display:none;text-align:center;padding:10px;margin-top:10px;border-radius:12px;background:rgba(61,220,151,.10);border:1px solid rgba(61,220,151,.4);color:#7deec0;font-size:13px;font-weight:700}
+.offline-ok.show{display:block}
 .menuCtx{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:22px}
 .menuCtx .tarjeta{margin-top:0;width:100%;max-width:420px;max-height:86%;overflow-y:auto}
 /* 1.7.4: la pantalla de conexión SÍ se desplaza. Antes .centro-v no
@@ -170,16 +231,110 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .centro-v>*:first-child{margin-top:auto}
 .centro-v>*:last-child{margin-bottom:auto}
 .menuCtx .tarjeta{box-shadow:var(--sombra)}
-/* Volteo al cambiar de página (piel «Signature»): la capa saliente es
-   una copia fija sobre la rejilla vieja y la entrante es la rejilla
-   nueva ya pintada; los tiempos y las curvas viven en iniciarVolteo(),
-   calcados de la referencia aprobada. La rejilla lleva perspective
-   (regla .grid) y la capa la suya. Con el movimiento reducido del
-   sistema no hay volteo: el cambio es instantáneo, como los efectos
-   al tocar (pedirVolteo lo mira en el código). */
-.volteo-capa{position:fixed;z-index:40;pointer-events:none;display:grid;perspective:1100px}
-.volteo-capa .tile{pointer-events:none;margin:0}
-#contenido .grid.volteando .tile{will-change:transform,opacity,filter}
+/* Entrada «saltito corto» (etapa 1): el contenido entra deslizando
+   52 px con fundido en 0,32 s. El círculo violeta detrás del icono
+   activo salta solo al cambiar de principal (420 ms, sube 8 px,
+   aplastamiento 1.07/.94 al aterrizar); el icono activo crece 1.12. */
+#contenido.entra-r{animation:entraR .32s cubic-bezier(.22,.9,.28,1)}
+#contenido.entra-l{animation:entraL .32s cubic-bezier(.22,.9,.28,1)}
+@keyframes entraR{from{transform:translateX(52px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes entraL{from{transform:translateX(-52px);opacity:.3}to{transform:none;opacity:1}}
+.tabs{position:relative}
+.tf{position:relative;z-index:1}
+.circulo-tab{position:absolute;z-index:0;pointer-events:none;width:54px;height:54px;border-radius:50%;background:rgba(137,92,255,.16);border:1.5px solid rgba(137,92,255,.5);transition:left .38s cubic-bezier(.22,.9,.28,1),top .38s cubic-bezier(.22,.9,.28,1)}
+.circulo-tab.salto{animation:saltoCirculo .42s ease-out}
+@keyframes saltoCirculo{0%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-8px) scale(1.03,.97)}70%{transform:translateY(0) scale(1.07,.94)}100%{transform:translateY(0) scale(1,1)}}
+.titulo .subt{font-size:13px;font-weight:500;color:var(--tenue);margin-left:2px}
+/* Tamaños mezclados (etapa 1): 2x1 ocupa dos columnas, 2x2 dos y dos. */
+.tile.w2{grid-column:span 2}
+.tile.tall2{grid-row:span 2}
+.tile.big{grid-column:span 2;grid-row:span 2}
+/* Pasos de una secuencia (multi) debajo del nombre del botón. */
+.tile .pasos{display:flex;flex-direction:column;gap:1px;max-width:100%;font-size:10.5px;line-height:1.3;color:var(--suave)}
+.tile .pasos i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Widgets especiales (etapa 1): datos simulados; las lecturas reales
+   llegan en la etapa 2 (stats) y el audio real en la etapa 3. */
+.tile.widget{cursor:default;align-items:stretch;justify-content:flex-start;text-align:left;padding:12px;gap:8px}
+.tile.widget .w-tit{font-size:13px;font-weight:700}
+.tile.widget .w-fila{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--suave)}
+.tile.widget .w-fila b{color:var(--texto);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile.widget .bar{height:8px;border-radius:99px;background:rgba(128,120,160,.22);overflow:hidden}
+.tile.widget .bar i{display:block;height:100%;border-radius:99px;background:var(--acento)}
+.tile.widget .bar.mini{height:5px}
+.tile.widget .w-mini-nom{font-size:10.5px;font-weight:700;white-space:nowrap}
+.tile.widget .w-mini-val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile.widget .w-mini-val small{font-size:11px;color:var(--suave);font-weight:500}
+.tile.widget .w-mini-sub{font-size:10.5px;color:var(--suave);white-space:nowrap}
+.tile.widget.mini{padding:9px 8px}
+.tile.widget.mini .w-mini-nom{font-size:10px}
+.tile.widget.mini .w-mini-sub{font-size:10px}
+/* Las baldosas son celdas de la rejilla: sin min-width:0, el texto sin
+   corte de las minis (nombres, fecha) ensancha su columna y la última
+   se sale de la pantalla. Con esto las 4 columnas quedan iguales y el
+   texto largo se corta con puntos suspensivos dentro de su baldosa. */
+.tile{min-width:0}
+.tile.widget{overflow:hidden}
+.tile.widget .w-mini-nom,.tile.widget .w-mini-sub{overflow:hidden;text-overflow:ellipsis}
+.tile.widget .w-fila b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* Nombre de baldosa (etapa 1, defecto 3): el nombre no se sale de su
+   baldosa ni se pisa con la vecina. La letra crece con la baldosa
+   solo hasta 1,05×: más arriba, una palabra larga como «Photoshop»
+   (79 px a 15 px en una baldosa de 71 px útiles) se partía a mitad
+   de palabra («Photosh op»). Si aun así no cabe, se corta con
+   puntos suspensivos en dos líneas como mucho. */
+.tile>span.nom{max-width:100%;overflow:hidden;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:min(calc(var(--fs)*var(--f,1)),calc(var(--fs)*1.05))}
+/* Estadísticas como en la maqueta (etapa 1, defecto 7): el widget
+   «stats» se dibuja como CUATRO baldosas 2x2 (Procesador, Gráfica,
+   Memoria RAM, Red Wi-Fi), cada una con su modelo, su valor y su
+   barra; no como una sola baldosa con 4 filas. */
+.tile.widget.stat{justify-content:center;gap:9px;padding:14px}
+.tile.widget.stat .s-head{display:flex;align-items:baseline;gap:6px;min-width:0}
+.tile.widget.stat .s-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.widget.stat .s-model{margin-left:auto;font-size:11px;color:var(--suave);white-space:nowrap;flex:none}
+.tile.widget.stat .s-value{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+.tile.widget.stat .s-value small{font-size:15px;color:var(--suave);font-weight:700}
+.tile.widget.stat .s-sub{font-size:12px;color:var(--suave);line-height:1.35}
+.nota-sim{text-align:center;font-size:11px;color:var(--tenue);padding:9px 4px 2px}
+.mix-row{display:grid;grid-template-columns:74px 1fr 38px;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--borde)}
+.mix-row:last-of-type{border-bottom:none}
+.mix-row .m-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mix-row .m-val{font-size:12px;color:var(--suave);text-align:right;font-variant-numeric:tabular-nums}
+.mix-trans{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}
+.mix-trans button{min-height:44px;border-radius:12px;border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:11.5px;font-weight:700;cursor:pointer;padding:6px 2px}
+.mix-trans button.prin{background:color-mix(in srgb,var(--acento) 26%,transparent);border-color:color-mix(in srgb,var(--acento) 45%,transparent)}
+.mix-trans button.on{border-color:var(--ambar);color:var(--ambar)}
+/* Etapa 3: baldosas especiales de Sistema (Volumen y Brillo) y hoja de
+   dispositivos. Reutilizan el estilo de las filas de Mezcla. */
+.sys-fila{display:grid;grid-template-columns:1fr 38px;align-items:center;gap:8px;padding:4px 0;width:100%}
+.sys-fila .m-val{font-size:12px;color:var(--suave);text-align:right;font-variant-numeric:tabular-nums}
+.sys-tit{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.sys-tit svg{width:20px;height:20px;flex:none}
+.sys-tit img{width:20px;height:20px;flex:none;object-fit:contain}
+.sys-ind{display:block;font-size:10.5px;font-weight:700;color:var(--suave);margin-top:2px}
+.sys-ind.on{color:var(--verde)}
+.sys-mute{min-height:34px;border-radius:10px;border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:11px;font-weight:700;cursor:pointer;padding:4px 10px}
+.sys-mute.on{border-color:var(--ambar);color:var(--ambar)}
+.sys-mute:disabled{opacity:.45;cursor:default}
+.menuCtx .btn.sel{border-color:var(--acento);color:var(--acento)}
+.w-now{display:flex;gap:10px;align-items:center}
+.w-cover{width:52px;height:52px;flex:none;border-radius:12px;background:#3a2a6e;display:flex;align-items:center;justify-content:center}
+.w-cover svg{width:24px;height:24px}
+.w-now .n-title{font-size:14px;font-weight:700}
+.w-now .n-sub{font-size:11.5px;color:var(--suave);margin:2px 0 6px}
+.w-now .progress{height:6px;border-radius:99px;background:rgba(128,120,160,.25);overflow:hidden}
+.w-now .progress i{display:block;height:100%;width:38%;background:var(--acento);border-radius:99px}
+.w-next h4{margin:2px 0;font-size:12px;color:var(--suave);font-weight:700}
+.w-next .nr{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-bottom:1px solid var(--borde);font-size:12px}
+.w-next .nr:last-child{border-bottom:none}
+.w-next .nr b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-next .nr span{color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--acento) var(--fill,50%),rgba(128,120,160,.25) var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;margin-top:-6px;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(128,120,160,.25)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--acento)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -212,9 +367,23 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
         <h3>Emparejar este teléfono</h3>
         <p id="empDesc">Es la primera vez que este teléfono se conecta a esa PC.</p>
         <p style="margin-top:7px">Abre el editor de iMandro en la PC: a la izquierda, la tarjeta <b>«Emparejamiento»</b> enseña un código de 6 dígitos. Escríbelo aquí: solo hay que hacerlo <b>una vez</b>.</p>
-        <div style="height:8px"></div>
-        <input type="text" id="codigoEmp" placeholder="Código de 6 dígitos" inputmode="numeric" maxlength="6">
+        <!-- Candado OTP (1.9.8-etapa1): 6 ruedas que giran al escribir;
+             el grillete se levanta en verde con el código bueno y hay
+             sacudida roja con el malo. El resultado lo decide el
+             servidor (/api/emparejar o Bluetooth): aquí no hay ningún
+             código bueno fijo ni botones de demo. Las ruedas se pintan
+             por JS en #codeBoxes. -->
+        <div class="otp-lock" id="otpLock">
+          <svg class="otp-shackle" viewBox="0 0 180 56" aria-hidden="true"><path d="M55 56 V35 a35 35 0 0 1 70 0 V56"/></svg>
+          <div class="otp-body">
+            <div class="otp-wheels" id="codeBoxes"></div>
+            <div class="otp-keyhole" aria-hidden="true"><svg viewBox="0 0 20 26"><circle class="kh" cx="10" cy="9" r="5.5"/><path class="kh" d="M10 13 L7 24 h6 Z"/></svg></div>
+          </div>
+          <p class="otp-status" id="otpStatus">Toca una rueda y escribe el código</p>
+        </div>
         <a class="btn prim" id="btnEmparejar">Emparejar</a>
+        <div class="offline-ok" id="pairOk">¡Teléfono emparejado! Conectando…</div>
+        <div class="otp-error" id="pairErr" role="alert">Código incorrecto. Revisa el código que muestra la PC e inténtalo de nuevo.</div>
       </div>
       <div class="tarjeta oculto" id="tarjetaConfirmarPC">
         <h3>¿Es esta tu PC?</h3>
@@ -224,7 +393,7 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
       </div>
       <div class="tarjeta oculto" id="tarjetaVersion">
         <h3>Hay que actualizar iMandro</h3>
-        <p>Esta PC tiene una versión de iMandro que no coincide con la del teléfono: actualiza las dos a la 1.9.4 (la PC y el teléfono) y vuelve a tocar «Conectar».</p>
+        <p>Esta PC tiene una versión de iMandro que no coincide con la del teléfono: actualiza las dos a la 1.9.9 (la PC y el teléfono) y vuelve a tocar «Conectar».</p>
       </div>
       <div class="tarjeta">
         <h3>Escribir la dirección a mano</h3>
@@ -242,8 +411,9 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
     <div class="cab">
       <div class="logo"><svg viewBox="0 0 96 96"><circle cx="29" cy="25" r="8" fill="#f5a623"/><rect x="21" y="41" width="16" height="39" rx="8" fill="#17203a"/><path d="M49 80V41l13 18 13-18v39" fill="none" stroke="#17203a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M71 23l7-8M83 29l8-4" stroke="#3ddc97" stroke-width="6" stroke-linecap="round"/></svg></div>
       <div><div class="nombre">iMandro</div><div class="sub" id="subPanel">Panel de control</div></div>
-      <div class="pill"><span class="dot" id="puntoConexion"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10a13 13 0 0 1 18 0M6 13.5a8.5 8.5 0 0 1 12 0M8.8 17a4.5 4.5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></svg><div><div class="t1" id="tipoConexion">Wi-Fi</div><div class="t2" id="nombrePC">PC</div></div></div>
+      <div class="pill"><span class="dot" id="puntoConexion"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10a13 13 0 0 1 18 0M6 13.5a8.5 8.5 0 0 1 12 0M8.8 17a4.5 4.5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></svg><div><div class="t1" id="tipoConexion">Wi-Fi</div><div class="t2" id="nombrePC">PC de Liesky</div></div></div>
     </div>
+    <div class="aviso-panel-viejo oculto" id="avisoPanelViejo" role="alert">El panel del teléfono está desactualizado: instala el APK nuevo</div>
     <nav class="tabs oculto" id="tabsArriba" role="tablist" aria-label="Páginas"></nav>
     <div id="contenido" style="flex:1;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y"></div>
     <nav class="tabs oculto" id="tabsAbajo" role="tablist" aria-label="Páginas"></nav>
@@ -264,10 +434,87 @@ function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replac
 // /api/ping y en el «auth» de Bluetooth; si no coincide (PC 1.6.2 o
 // anterior, que ni lo trae, o una PC de otra versión), el panel enseña la
 // tarjeta «Hay que actualizar iMandro» en vez de fallar en silencio.
+
+// Iconos y colores nuevos (etapa 1, defecto 2): la configuración usa
+// claves de icono en inglés (undo, save, skin…) y nombres de color
+// (neutral, amber…), pero icons.js solo conoce claves en español y
+// colores hex. Esta tabla ES la del editor (ICONS/COLORS de
+// editor.html, mismos trazos y mismos hex), para que el teléfono
+// enseñe lo mismo que la PC. No se inventó ningún icono nuevo.
+const ICONOS_NUEVOS = {
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  heal:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/>',
+  clone:'<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5v-3a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 5.5v7A2.5 2.5 0 0 0 6 15h2.5"/>',
+  brush:'<path d="m14.5 12.5-8 8a2.1 2.1 0 0 1-3-3l8-8"/><path d="m13 7 4-4 4 4-4 4z"/><path d="M16 6l2 2"/>',
+  liquify:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 16c3-3 6 3 9 0s6 3 9 0"/>',
+  skin:'<circle cx="12" cy="10" r="6"/><path d="M8.5 20c.8-1.8 2-2.7 3.5-2.7s2.7.9 3.5 2.7"/><path d="M9.5 10h.01M14.5 10h.01"/>',
+  eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/>',
+  teeth:'<path d="M7 4.5C4.8 4.5 3.5 6 3.5 8c0 3 1.2 4.5 1.8 7 .4 1.8.7 4.5 2.2 4.5 1.3 0 1.4-2 3-2s1.7 2 3 2c1.5 0 1.8-2.7 2.2-4.5.6-2.5 1.8-4 1.8-7 0-2-1.3-3.5-3.5-3.5-1.7 0-2.3 1-5.5 1S8.7 4.5 7 4.5Z"/>',
+  shine:'<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>',
+  freq:'<path d="M3 7h18M3 12h18M3 17h18"/><path d="M7 4v3M12 9v3M17 14v3" stroke-width="2.4"/>',
+  light:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/>',
+  crop:'<path d="M6 2.5V18a2 2 0 0 0 2 2h13.5"/><path d="M2.5 6H18a2 2 0 0 1 2 2v13.5"/>',
+  save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  export:'<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M4 15v4.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 15h.01"/>',
+  volume:'<path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>',
+  ps:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16.5v-9h3a2.8 2.8 0 0 1 0 5.6H8M15.5 16.8c.8.5 2.3.6 3-.3.6-.8.2-1.9-.8-2.3-1-.4-1.7-.7-1.6-1.4 0-.8 1-1.2 1.9-.9"/>',
+  gauge:'<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2.5 19h19"/>',
+  mic:'<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  key:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5V7Z"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5z"/>',
+  blank:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 9v6M9 12h6"/>',
+  drive:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8" cy="12" r="1.6"/><path d="M13 12h5"/>',
+  battery:'<rect x="2" y="8" width="17" height="8" rx="2"/><path d="M22 11v2"/><path d="M6 11v2M9 11v2"/>',
+  thermo:'<path d="M10 4a2 2 0 0 1 4 0v9.3a4.5 4.5 0 1 1-4 0z"/><path d="M12 9v6"/>',
+  belloff:'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/><path d="m4 4 16 16"/>',
+  monitoroff:'<rect x="2.5" y="4" width="19" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="m5 5 14 14"/>',
+  trash:'<path d="M4 7h16M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7M6.5 7l1 13h9l1-13"/>',
+  tasks:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  eject:'<path d="m12 4 6 7H6z"/><path d="M5 20h14"/>',
+  seq:'<path d="m7 4 13 8-13 8z"/><path d="M4 20h16"/>',
+  app:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  monitor:'<rect x="2.5" y="4" width="19" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  grip:'<circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"/>',
+  pencil:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87c.26.6.86 1 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/>',
+  mouse:'<rect x="7" y="2.5" width="10" height="19" rx="5"/><path d="M12 6.5v3.5"/>',
+  arrow:'<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
+  star:'<path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7L12 3Z"/>'
+};
+const COLORES_NUEVOS = {violet:'#895CFF',amber:'#f6b73c',teal:'#2dd4bf',rose:'#fb7185',sky:'#38bdf8',lime:'#a3e635',neutral:'#9895ad'};
+function colorHex(c){ return (c && COLORES_NUEVOS[c]) || c || '#4cc3ff'; }
+function svgIconoNuevo(id, color, fondo){
+  // Primero el juego nuevo (inglés); si no está, el viejo de icons.js.
+  const inner = ICONOS_NUEVOS[id];
+  if(inner){
+    const s = fondo ? inner.replaceAll('#171f30', fondo) : inner;
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + s + '</svg>';
+  }
+  return svgIcono(id, color, fondo);
+}
 const PROTOCOLO = 2;
+// Versión de este panel (v6): el servidor devuelve la suya en
+// /api/estado («panel»); si la del servidor es mayor, este panel es
+// viejo (APK sin actualizar) y se avisa sin bloquear nada. El panel
+// de la PC siempre va en sync (lo sirve el servidor). Sube con cada
+// versión del panel, a la par que PANEL_VERSION en servidor.py.
+const PANEL_VERSION = 39;
 // Estrella dibujada (SVG, sin emoji) de los botones favoritos.
 const ESTRELLA_PANEL = '<svg viewBox="0 0 24 24" fill="#f6b73c" stroke="#f6b73c" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7L8 13.4 3.8 9.5l5.7-.7L12 3.6Z"/></svg>';
 function mostrarAvisoVersion(){ mostrarConexion(); $('#tarjetaVersion').classList.remove('oculto'); }
+// Guardia de versión del panel (v6): franja ámbar persistente sobre
+// la rejilla cuando este panel es más viejo que el del servidor.
+// No bloquea nada: todo sigue funcionando, solo avisa de que hay
+// que instalar el APK nuevo.
+function mostrarAvisoPanelViejo(){ const a = $('#avisoPanelViejo'); if(a) a.classList.remove('oculto'); }
+function ocultarAvisoPanelViejo(){ const a = $('#avisoPanelViejo'); if(a) a.classList.add('oculto'); }
 // ---- emparejamiento (1.7): cada teléfono guarda el token de su PC y lo
 // envía en cada petición. El token se guarda en localStorage y, en la app
 // de Android, también en las preferencias de la app (puente AndroPC).
@@ -289,9 +536,30 @@ let pendEmp = null; // emparejamiento pendiente: {tipo:'http', base, nombre} o {
 let macBT = '';
 let servidor = localStorage.getItem('imandro_server') || '';
 let cfg = null, paginaActual = null, subpagina = 0, pollTimer = null, ultimoFg = null;
+const ULTIMAS_SUB = {}; // página -> última subpágina visitada (etapa 1)
+let entradaDir = 0; // dirección de la animación de entrada de la próxima pintura (0 = sin animación)
+const PARAMS_URL = new URLSearchParams(location.search);
+const SIM_PROGRAMA = (PARAMS_URL.get('programa') || '').toLowerCase() || null; // simulación ?programa=photoshop|spotify|explorador (etapa 1)
+const SIM_CONEXION = (PARAMS_URL.get('conexion') || '').toLowerCase() || null; // simulación ?conexion= (etapa 1, solo demostración)
+// Vista previa del editor (4 dic 2026): el editor incrusta este mismo
+// panel en un iframe y lo reduce con escala uniforme, así la vista
+// previa ES el teléfono de verdad, en la misma posición y todo. En
+// este modo los toques no ejecutan nada: seleccionan el botón para
+// editarlo, y el editor manda la página, el programa simulado y la
+// configuración (también sin guardar) por postMessage.
+const VISTA_EDITOR = PARAMS_URL.get('vista') === 'editor';
+let SIM_PROG_MSG = null; // programa activo que manda el editor ('' = ninguno); null = aún no lo ha dicho
+let selVistaId = null; // botón marcado como «Editando» en la vista previa
+let vistaInicioAplicada = false;
+function fgEfectivo(fuente){
+  // Vista previa del editor: manda el programa simulado que dice el
+  // editor ('' = ninguno, se ven todas); el de verdad no pinta nada.
+  if(VISTA_EDITOR) return SIM_PROG_MSG !== null ? SIM_PROG_MSG : (SIM_PROGRAMA || '');
+  return SIM_PROGRAMA || (((fuente || cfg) || {})._fg || '');
+}
 let tema = localStorage.getItem('imandro_tema') || 'oscuro';
 let barra = localStorage.getItem('imandro_barra') || 'abajo';
-let vista = localStorage.getItem('imandro_vista') || 'clasica';
+let vista = localStorage.getItem('imandro_vista') || 'relleno';
 const encontradas = {}; // ip -> {ip, port, name}
 let btActivo = false;
 const btPend = {};
@@ -328,12 +596,24 @@ function aplicaVista(){
 }
 function ajustarProporcion(){
   if(vista !== 'relleno'){ document.documentElement.style.setProperty('--f', '1'); return; }
-  const t = document.querySelector('#contenido .tile');
+  // Se mide una baldosa 1x1 si la hay; si todas son grandes, su alto es
+  // el de dos filas (más el hueco) y se divide entre dos.
+  const t = document.querySelector('#contenido .tile:not(.w2):not(.big):not(.tall2)') || document.querySelector('#contenido .tile');
   if(!t) return;
-  const h = t.getBoundingClientRect().height;
+  // La medida se hace con --f en 1 y se restaura después: si se mide con
+  // el --f ya subido, el icono y la letra (que escalan con --f) inflan la
+  // baldosa y el --f siguiente sale mayor todavía — el bucle que estiraba
+  // las filas en el teléfono con texto grande. Al medir siempre desde 1,
+  // --f es estable y depende solo del alto real de la fila.
+  const raiz = document.documentElement;
+  const fAntes = raiz.style.getPropertyValue('--f') || '1';
+  raiz.style.setProperty('--f', '1');
+  let h = t.getBoundingClientRect().height;
+  raiz.style.setProperty('--f', fAntes);
   if(!h) return;
+  if(t.classList.contains('big') || t.classList.contains('tall2')) h = (h - 10) / 2;
   let f = h / 104; if(f < 1) f = 1; if(f > 1.9) f = 1.9;
-  document.documentElement.style.setProperty('--f', f.toFixed(3));
+  raiz.style.setProperty('--f', f.toFixed(3));
 }
 let wakeLock = null;
 async function pedirWakeLock(){
@@ -346,7 +626,7 @@ function aplicaPantalla(){
   else if(wakeLock){ try { wakeLock.release(); } catch(e){} wakeLock = null; }
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && pantalla === 'si') pedirWakeLock(); });
-window.__irPagina = function(id){ paginaActual = id; subpagina = 0; pintarPanel(); };
+window.__irPagina = function(id){ if(id === paginaActual) return; pedirEntrada(1); ULTIMAS_SUB[paginaActual] = subpagina; paginaActual = id; subpagina = ULTIMAS_SUB[id] || 0; pintarPanel(); };
 
 function aplicaTema(){
   let t = tema;
@@ -470,7 +750,16 @@ async function sondeo(){
     else if(est === 'error') entrarReconexion();
     return;
   }
+  // Guardia de versión del panel (v6): si este panel es más viejo
+  // que el del servidor (APK sin actualizar), franja ámbar
+  // persistente sin bloquear nada. Sin «panel» en la respuesta
+  // (servidor viejo) no se comprueba nada.
+  if(typeof e.panel === 'number'){
+    if(e.panel > PANEL_VERSION) mostrarAvisoPanelViejo();
+    else ocultarAvisoPanelViejo();
+  }
   marcarConexion('ok');
+  if(VISTA_EDITOR){ arrancarSondeo(); return; } // la vista previa solo sondea la conexión: la configuración y el programa los manda el editor
   if(!cfg || e._rev !== cfg._rev){
     const est = await cargarConfig(false);
     if(est === 'error'){ entrarReconexion(); return; }
@@ -573,18 +862,22 @@ async function conectar(base){
   // protocolo (1.6.2 o anterior, o una futura distinta), aviso claro en
   // vez de conectar a medias y fallar después en silencio.
   if((ping.protocolo || 1) !== PROTOCOLO){ mostrarAvisoVersion(); return; }
-  // Por cable (127.0.0.1) se intenta primero el token automático de la PC.
-  // Desde la 1.7.9 el servidor ya no lo entrega a orígenes «null» (el de
-  // este panel dentro de la aplicación), porque una página web hostil se
-  // presenta exactamente igual y no hay forma fiable de distinguirlos:
-  // si el token no llega, el flujo sigue y la pantalla de emparejar pide
-  // el código, como por Wi-Fi (y queda guardado, no se repite).
-  if(base.includes('127.0.0.1') && !tokenDe(base)){
+  // Bucle local (127.0.0.1 o localhost): se intenta primero el token
+  // automático de la PC. Desde la 1.7.9 el servidor ya no lo entrega
+  // a orígenes «null» (el de este panel dentro de la aplicación),
+  // porque una página web hostil se presenta exactamente igual y no
+  // hay forma fiable de distinguirlos: si el token no llega, el flujo
+  // sigue y la pantalla de emparejar pide el código, como por Wi-Fi
+  // (y queda guardado, no se repite). El servidor admite localhost y
+  // 127.0.0.1 por igual en /api/token-local; antes solo se pedía con
+  // 127.0.0.1 y abrir el editor en localhost dejaba la vista previa
+  // sin token (401 y pantalla de emparejar en vez de la rejilla).
+  if((base.includes('127.0.0.1') || base.includes('localhost')) && !tokenDe(base)){
     try { const rt = await fetchT(base + '/api/token-local'); const jt = await rt.json(); if(jt && jt.ok && jt.token) guardaToken(base, jt.token); } catch(e){}
   }
   servidor = base; localStorage.setItem('imandro_server', base);
   btActivo = false;
-  tipoReal = base.includes('127.0.0.1') ? 'Cable USB' : 'Wi-Fi';
+  tipoReal = base.includes('127.0.0.1') ? 'Cable USB' : (base.includes('localhost') ? 'Esta PC' : 'Wi-Fi');
   $('#nombrePC').textContent = ping.pcName || 'Mi PC';
   $('#tipoConexion').textContent = tipoReal;
   const estado = await cargarConfig(true);
@@ -600,7 +893,7 @@ function mostrarEmparejar(pend){
   $('#empDesc').textContent = pend.tipo === 'bt'
     ? 'Es la primera vez que este teléfono se conecta a esa PC por Bluetooth (o se le quitó el permiso).'
     : 'Es la primera vez que este teléfono se conecta a ' + (pend.nombre || 'esa PC') + ' (o se le quitó el permiso).';
-  $('#codigoEmp').value = '';
+  otpReset();
 }
 function ocultarEmparejar(){ pendEmp = null; $('#tarjetaEmparejar').classList.add('oculto'); $('#tarjetaConfirmarPC').classList.add('oculto'); }
 function alPerderPermiso(){
@@ -618,10 +911,140 @@ const MSG_EMPAREJAR_PAUSADO = 'El emparejamiento está pausado. Ábrelo desde el
 // de enviar el código a una PC encontrada en la red, el panel enseña
 // su nombre y su dirección y Liesky confirma que es la suya.
 let baseConfirmada = '';
+// Candado OTP (1.9.8-etapa1): las 6 ruedas giran al escribir; el
+// grillete se levanta solo cuando el SERVIDOR acepta el código
+// (otpExito) y hay sacudida roja cuando lo rechaza (otpError).
+// Aquí no hay ningún código bueno fijo ni atajo de simulación: el
+// código es solo lo que el usuario escribe y lo que el servidor
+// contesta en enviarCodigo(). El botón «Emparejar» es el único que
+// envía; escribir el 6º dígito no envía solo, para poder corregir
+// antes de gastar un intento (el freno de la 1.7.9 pausa a los
+// 10 fallos seguidos).
+var ALTURA_FILA_OTP = 54; /* px por fila de la rueda */
+var otpLock = document.getElementById('otpLock');
+var otpStatus = document.getElementById('otpStatus');
+var pairErr = document.getElementById('pairErr');
+var pairOk = document.getElementById('pairOk');
+var btnEmparejarEl = document.getElementById('btnEmparejar');
+var ruedasOtp = [];
+var otpEnviando = false;
+function girarRuedaOtp(rueda, digito){
+  var strip = rueda.strip;
+  if(digito === null){
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0px)';
+    rueda.pos = 0;
+    return;
+  }
+  var actual = rueda.pos;
+  var delta = ((digito + 1 - actual) % 10 + 10) % 10;
+  var objetivo = actual + delta + 10;
+  strip.style.transition = '';
+  strip.style.transform = 'translateY(' + (-objetivo * ALTURA_FILA_OTP) + 'px)';
+  rueda.pos = objetivo;
+  setTimeout(function(){
+    var norm = ((objetivo - 1) % 10) + 1;
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(' + (-norm * ALTURA_FILA_OTP) + 'px)';
+    rueda.pos = norm;
+  }, 600);
+}
+function codigoOtpActual(){
+  return ruedasOtp.map(function(r){ return r.input.value; }).join('');
+}
+function otpLimpiarEstado(){
+  otpLock.classList.remove('error');
+  pairErr.classList.remove('show');
+}
+function otpLimpiarRuedas(){
+  ruedasOtp.forEach(function(r){ r.input.value = ''; girarRuedaOtp(r, null); });
+}
+function otpReset(){
+  otpEnviando = false;
+  if(btnEmparejarEl){ btnEmparejarEl.style.opacity = ''; btnEmparejarEl.style.pointerEvents = ''; }
+  otpLock.classList.remove('open');
+  otpLimpiarEstado();
+  pairOk.classList.remove('show');
+  otpStatus.textContent = 'Toca una rueda y escribe el código';
+  otpLimpiarRuedas();
+}
+/* Éxito decidido por el servidor: grillete verde levantado +
+   «¡Teléfono emparejado!» y a los 1,2 s sigue el comportamiento
+   actual de éxito (guardar el token y abrir el panel). */
+function otpExito(continuar){
+  otpLock.classList.remove('error');
+  otpLock.classList.add('open');
+  otpStatus.textContent = 'Código correcto';
+  pairOk.classList.add('show');
+  setTimeout(continuar, 1200);
+}
+/* Rechazo decidido por el servidor (o sin conexión): sacudida roja
+   + mensaje y a los ~2 s las ruedas se vacían para reintentar. */
+function otpError(texto, titulo){
+  otpLock.classList.remove('open');
+  otpLock.classList.add('error');
+  pairErr.textContent = texto;
+  pairErr.classList.add('show');
+  otpStatus.textContent = titulo || 'Código incorrecto';
+  otpEnviando = false;
+  if(btnEmparejarEl){ btnEmparejarEl.style.opacity = ''; btnEmparejarEl.style.pointerEvents = ''; }
+  setTimeout(function(){
+    otpLock.classList.remove('error');
+    otpLimpiarRuedas();
+    pairErr.classList.remove('show');
+    otpStatus.textContent = 'Toca una rueda y escribe el código';
+    if(ruedasOtp[0]) ruedasOtp[0].input.focus();
+  }, 2000);
+}
+(function construirRuedasOtp(){
+  var cont = document.getElementById('codeBoxes');
+  if(!cont) return;
+  for(var i = 0; i < 6; i++){
+    (function(i){
+      var w = document.createElement('div');
+      w.className = 'otp-wheel';
+      var strip = document.createElement('div');
+      strip.className = 'otp-strip';
+      var filas = [''];
+      for(var k = 0; k < 3; k++)
+        for(var d = 0; d < 10; d++) filas.push(String(d));
+      filas.forEach(function(d){
+        var s = document.createElement('span');
+        s.textContent = d;
+        strip.appendChild(s);
+      });
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.inputMode = 'numeric'; inp.maxLength = 1;
+      inp.setAttribute('aria-label', 'Dígito ' + (i + 1) + ' del código');
+      w.appendChild(strip); w.appendChild(inp);
+      cont.appendChild(w);
+      var rueda = { el: w, strip: strip, input: inp, pos: 0 };
+      ruedasOtp.push(rueda);
+      inp.addEventListener('input', function(){
+        inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
+        if(inp.value){
+          girarRuedaOtp(rueda, parseInt(inp.value, 10));
+          if(i < 5) ruedasOtp[i + 1].input.focus();
+        } else {
+          girarRuedaOtp(rueda, null);
+        }
+      });
+      inp.addEventListener('keydown', function(e){
+        if(e.key === 'Backspace' && !inp.value && i > 0){
+          ruedasOtp[i - 1].input.focus();
+          ruedasOtp[i - 1].input.value = '';
+          girarRuedaOtp(ruedasOtp[i - 1], null);
+        }
+      });
+      inp.addEventListener('focus', otpLimpiarEstado);
+    })(i);
+  }
+})();
 async function emparejarConCodigo(){
-  const codigo = ($('#codigoEmp').value || '').trim();
+  const codigo = codigoOtpActual();
   if(!pendEmp){ toast('Primero escoge tu PC en la lista'); return; }
-  if(codigo.length < 6){ toast('Escribe el código de 6 dígitos'); return; }
+  if(codigo.length < 6){ toast('Escribe el código de 6 dígitos'); if(ruedasOtp[codigo.length]) ruedasOtp[codigo.length].input.focus(); return; }
+  if(otpEnviando) return;
   if(pendEmp.tipo === 'http' && baseConfirmada !== pendEmp.base){
     mostrarConfirmarPC(codigo);
     return;
@@ -636,24 +1059,38 @@ function mostrarConfirmarPC(codigo){
   $('#btnConfPCNo').onclick = () => { $('#tarjetaConfirmarPC').classList.add('oculto'); };
 }
 async function enviarCodigo(codigo){
+  if(otpEnviando) return;
+  otpEnviando = true;
+  if(btnEmparejarEl){ btnEmparejarEl.style.opacity = '.55'; btnEmparejarEl.style.pointerEvents = 'none'; }
+  otpLimpiarEstado();
   try {
     if(pendEmp.tipo === 'bt'){
       const r = await solicitudBT('emparejar', {codigo, nombre: nombreEquipo()});
-      if(r && r.ok && r.token){ guardaToken('bt:' + pendEmp.mac, r.token); ocultarEmparejar(); toast('Teléfono emparejado'); entrarPorBT(); }
-      else if(r && r.pausado) toast(MSG_EMPAREJAR_PAUSADO);
-      else toast((r && r.msg) || 'Código incorrecto');
+      if(r && r.ok && r.token){ otpExito(function(){ guardaToken('bt:' + pendEmp.mac, r.token); ocultarEmparejar(); toast('Teléfono emparejado'); entrarPorBT(); }); }
+      else if(r && r.pausado) otpError(MSG_EMPAREJAR_PAUSADO, 'Emparejamiento pausado');
+      else otpError((r && r.msg) || 'Código incorrecto. Revisa el código que muestra la PC e inténtalo de nuevo.');
       return;
     }
     const r = await fetchT(pendEmp.base + '/api/emparejar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({codigo, nombre: nombreEquipo()})}, 6000);
     const j = await r.json();
     if(j && j.ok && j.token){
-      guardaToken(pendEmp.base, j.token);
-      const base = pendEmp.base; ocultarEmparejar();
-      toast('Teléfono emparejado');
-      conectar(base);
-    } else if(j && j.pausado) toast(MSG_EMPAREJAR_PAUSADO);
-    else toast((j && j.msg) || 'Código incorrecto');
-  } catch(e){ toast('No se pudo emparejar: revisa la conexión'); }
+      otpExito(function(){
+        guardaToken(pendEmp.base, j.token);
+        const base = pendEmp.base; ocultarEmparejar();
+        toast('Teléfono emparejado');
+        conectar(base);
+      });
+    } else if(j && j.pausado) otpError(MSG_EMPAREJAR_PAUSADO, 'Emparejamiento pausado');
+    else {
+      // El freno de intentos (1.7.9) manda su propio aviso («demasiados
+      // intentos: espera…»): se enseña tal cual; el código malo de
+      // siempre lleva el texto amistoso de la maqueta.
+      const msg = (j && j.msg) || '';
+      otpError(msg.indexOf('demasiados intentos') === 0
+        ? 'Código incorrecto: ' + msg + '.'
+        : 'Código incorrecto. Revisa el código que muestra la PC e inténtalo de nuevo.');
+    }
+  } catch(e){ otpError('No se pudo emparejar: revisa la conexión', 'Sin conexión'); }
 }
 // 1.7.7: la comparación página ↔ programa en primer plano es tolerante:
 // no distingue mayúsculas y vale con o sin la extensión «.exe». Así, una
@@ -667,13 +1104,13 @@ function aplicarConfig(nueva, forzar){
   marcarConexion('ok');
   // Perfiles por programa: si el programa abierto en la PC cambió y alguna
   // página está vinculada a él, el panel salta solo a esa página.
-  const fg = (nueva && nueva._fg) || '';
+  const fg = fgEfectivo(nueva);
   let saltar = false;
-  if(fg !== ultimoFg){
+  if(!VISTA_EDITOR && fg !== ultimoFg){
     ultimoFg = fg;
     if(fg){
       const p = (nueva.pages || []).find(p => appCasa(p.app, fg));
-      if(p && p.id !== paginaActual){ paginaActual = p.id; subpagina = 0; saltar = true; }
+      if(p && p.id !== paginaActual){ paginaActual = p.id; subpagina = ULTIMAS_SUB[p.id] || 0; saltar = true; }
     }
   }
   if(forzar || saltar || !cfg || nueva._rev !== cfg._rev){
@@ -681,26 +1118,40 @@ function aplicarConfig(nueva, forzar){
     const vis = paginasVisibles();
     window.__primeraPagina = vis[0].id;
     if(!paginaActual || !cfg.pages.find(p => p.id === paginaActual)) paginaActual = vis[0].id;
-    if(paginaActual !== '__ajustes' && !vis.find(p => p.id === paginaActual)){ paginaActual = vis[0].id; subpagina = 0; }
+    if(!VISTA_EDITOR && paginaActual !== '__ajustes' && !vis.find(p => p.id === paginaActual)){ paginaActual = vis[0].id; subpagina = ULTIMAS_SUB[vis[0].id] || 0; }
+    // Primera pintura en la vista previa: respeta la página y la
+    // subpágina pedidas en la URL (?pagina=&sub=), para no parpadear.
+    if(VISTA_EDITOR && !vistaInicioAplicada){
+      vistaInicioAplicada = true;
+      const pgId = PARAMS_URL.get('pagina');
+      if(pgId && cfg.pages.find(p => p.id === pgId)){
+        paginaActual = pgId;
+        const subsIni = subsPaginadas(cfg.pages.find(p => p.id === pgId));
+        const sbIni = parseInt(PARAMS_URL.get('sub') || '0', 10);
+        subpagina = Math.max(0, Math.min(isNaN(sbIni) ? 0 : sbIni, subsIni.length - 1));
+      }
+    }
     pintarPanel();
   }
 }
 function aplicarSoloFg(fgNuevo){
+  if(VISTA_EDITOR) return; // en la vista previa manda el programa simulado del editor, no el de verdad
   // Solo cambió el programa en primer plano (sondeo ligero, 1.7.7):
   // se actualiza el dato y se reevalúa qué páginas se ven y si toca
   // saltar de página, SIN bajar la configuración. Es el mismo salto
   // que hace aplicarConfig cuando llega una configuración nueva.
   cfg._fg = fgNuevo;
+  if(SIM_PROGRAMA) return; // la simulación ?programa= manda sobre _fg
   if(fgNuevo !== ultimoFg){
     ultimoFg = fgNuevo;
     if(fgNuevo){
       const p = cfg.pages.find(p => appCasa(p.app, fgNuevo));
-      if(p && p.id !== paginaActual){ paginaActual = p.id; subpagina = 0; }
+      if(p && p.id !== paginaActual){ paginaActual = p.id; subpagina = ULTIMAS_SUB[p.id] || 0; }
     }
   }
   const vis = paginasVisibles();
   window.__primeraPagina = vis[0].id;
-  if(paginaActual !== '__ajustes' && !vis.find(p => p.id === paginaActual)){ paginaActual = vis[0].id; subpagina = 0; }
+  if(paginaActual !== '__ajustes' && !vis.find(p => p.id === paginaActual)){ paginaActual = vis[0].id; subpagina = ULTIMAS_SUB[vis[0].id] || 0; }
   pintarPanel();
 }
 async function cargarConfig(forzar){
@@ -778,209 +1229,571 @@ function iconoHTML(b, colorIcono){
     const pk = PACK_ICONOS[b.icon.slice(5)];
     if(pk) return '<img class="icimg" src="' + esc(pk.d) + '" alt="">';
   }
-  return svgIcono(b.icon || 'pagina', colorIcono || b.color || '#4cc3ff', '#171f30');
+  return svgIconoNuevo(b.icon || 'pagina', colorIcono || colorHex(b.color), '#171f30');
 }
 function paginasVisibles(){
-  // Desde la v1.6: si el programa abierto en la PC tiene páginas vinculadas,
-  // se enseñan solo esas y las páginas sin programa (las generales). Si ese
-  // programa no tiene ninguna página, se enseñan todas: nunca queda vacío.
-  // La comparación es la tolerante de la 1.7.7 (appCasa).
-  const fg = (cfg && cfg._fg) || '';
+  // Regla CORREGIDA (etapa 1, orden del 3 dic 2026): manda el programa al
+  // frente (_fg de /api/estado, o ?programa= en simulación). Si tiene
+  // página vinculada sale SOLO esa; si no tiene, salen TODAS. Las páginas
+  // nacen sin programa. La comparación es la tolerante de la 1.7.7 (appCasa).
+  const fg = fgEfectivo(cfg);
   if(!fg) return cfg.pages;
-  if(!cfg.pages.some(p => appCasa(p.app, fg))) return cfg.pages;
-  return cfg.pages.filter(p => !(p.app || '') || appCasa(p.app, fg));
+  const vinculadas = cfg.pages.filter(p => appCasa(p.app, fg));
+  return vinculadas.length ? vinculadas : cfg.pages;
 }
 function paginasConAjustes(){
-  return [...paginasVisibles(), {id:'__ajustes', name:'Ajustes', icon:'engranaje'}];
+  // Ajustes es la 4ª principal, sin programa como todas: sale cuando
+  // salen todas y no sale cuando el programa al frente tiene su propia
+  // página (misma regla que la PC).
+  const vis = paginasVisibles();
+  if(vis.length < (cfg.pages || []).length) return vis;
+  // La configuración ya trae su página «Ajustes» (vacía por diseño:
+  // sus controles los dibuja el panel): no se añade otra pestaña
+  // «Ajustes» más. Solo si una configuración vieja no la trae se
+  // añade la pantalla de ajustes sintética (__ajustes).
+  if(vis.some(p => p.id === 'ajustes')) return vis;
+  return [...vis, {id:'__ajustes', name:'Ajustes', icon:'engranaje'}];
 }
+let ultimoMainPintado = null;
 function pintarTabs(){
-  const html = paginasConAjustes().map(p =>
+  const lista = paginasConAjustes();
+  const html = '<span class="circulo-tab" aria-hidden="true"></span>' + lista.map(p =>
     '<div class="tf' + (p.id === paginaActual ? ' on' : '') + '" data-p="' + esc(p.id) + '" role="tab" aria-selected="' + (p.id === paginaActual ? 'true' : 'false') + '" aria-label="' + esc(p.name) + '">' +
-    svgIcono(p.icon || 'pagina', p.id === paginaActual ? '#f6b73c' : 'currentColor') + '<span>' + esc(p.name) + '</span></div>').join('');
+    svgIconoNuevo(p.icon || 'pagina', p.id === paginaActual ? '#895CFF' : 'currentColor') + '<span>' + esc(p.name) + '</span></div>').join('');
   const arriba = $('#tabsArriba'), abajo = $('#tabsAbajo');
   arriba.innerHTML = html; abajo.innerHTML = html;
   arriba.classList.toggle('oculto', barra !== 'arriba');
   abajo.classList.toggle('oculto', barra !== 'abajo');
   arriba.classList.toggle('arriba', true);
-  document.querySelectorAll('.tf').forEach(t => t.onclick = () => { pedirVolteo(); paginaActual = t.dataset.p; subpagina = 0; pintarPanel(); });
+  document.querySelectorAll('.tf').forEach(t => t.onclick = () => {
+    if(t.dataset.p === paginaActual) return;
+    const lista2 = paginasConAjustes();
+    const antes = lista2.findIndex(p => p.id === paginaActual);
+    const despues = lista2.findIndex(p => p.id === t.dataset.p);
+    pedirEntrada(despues > antes ? 1 : -1);
+    ULTIMAS_SUB[paginaActual] = subpagina;
+    paginaActual = t.dataset.p; subpagina = ULTIMAS_SUB[paginaActual] || 0; pintarPanel();
+  });
   document.querySelectorAll('.tf svg').forEach(s => { s.setAttribute('width','21'); s.setAttribute('height','21'); });
+  requestAnimationFrame(posicionarCirculos);
 }
-/* ---- Volteo al cambiar de página (piel «Signature») ----
-   Al cambiar de página por un gesto del usuario (toque en una
-   pestaña, botón de tipo «page» o gesto de deslizar), las tarjetas
-   salientes giran rotateY hasta 88° con un escalonado de 22 ms por
-   tarjeta y un fundido de brillo y opacidad, y las entrantes parten
-   de rotateY(−88°) con 185 ms de desplazamiento y el mismo
-   escalonado, hasta quedar planas: los tiempos y las curvas son los
-   de la referencia aprobada (animaciones.html, modo «volteo»).
-   Solo rejilla → rejilla: si el origen o el destino es «__ajustes»,
-   el cambio sigue siendo instantáneo. Y solo a petición del usuario:
-   la bandera «volteoPedido» la ponen únicamente esos tres caminos
-   (pintarTabs, el tipo «page» de tocar y cambiarPaginaDeslizando);
-   pintarPanel la consume al entrar. Un refresco de configuración
-   (cargarConfig, sondeo, reconexión) jamás la pone: repinta sin
-   animación aunque cambie la página visible, y de paso cancela el
-   volteo en curso. Cada volteo lleva su número de secuencia: al
-   empezar uno nuevo (o al repintar sin él) el anterior se cancela
-   entero — capa fuera, estilos limpiados — y al final siempre queda
-   visible y completa la última página pedida. Con el movimiento
-   reducido del sistema no hay volteo, con el mismo criterio que los
-   efectos al tocar (MOVIMIENTO_REDUCIDO). */
-let volteoPedido = false;
-let volteoSeq = 0;
-let volteoActivo = null;
-let ultimaPaginaPintada = null;
-const clampVolteo = (v, a, b) => v < a ? a : v > b ? b : v;
-const easeInCubVolteo = x => x * x * x;
-const easeOutCubVolteo = x => 1 - Math.pow(1 - x, 3);
-function pedirVolteo(){ if(!MOVIMIENTO_REDUCIDO) volteoPedido = true; }
-function limpiarTilesVolteo(tiles){ (tiles || []).forEach(t => { t.style.transform = ''; t.style.opacity = ''; t.style.filter = ''; }); }
-function cancelarVolteo(){
-  volteoSeq++;
-  if(!volteoActivo) return;
-  const v = volteoActivo; volteoActivo = null;
-  if(v.raf) cancelAnimationFrame(v.raf);
-  if(v.timer) clearTimeout(v.timer);
-  if(v.capa) v.capa.remove();
-  if(v.grid) v.grid.classList.remove('volteando');
-  limpiarTilesVolteo(v.tiles);
+function posicionarCirculos(){
+  // El círculo violeta se coloca detrás del icono activo de cada barra
+  // (arriba o abajo, la que se vea). Lo mueve la transición de left/top.
+  document.querySelectorAll('.tabs').forEach(nav => {
+    const circ = nav.querySelector('.circulo-tab'); if(!circ) return;
+    const activo = nav.querySelector('.tf.on');
+    if(!activo){ circ.style.display = 'none'; return; }
+    circ.style.display = '';
+    const tam = 54;
+    circ.style.left = (activo.offsetLeft + (activo.offsetWidth - tam) / 2) + 'px';
+    circ.style.top = (activo.offsetTop + (activo.offsetHeight - tam) / 2) + 'px';
+  });
 }
-function iniciarVolteo(cap, gridNueva){
-  const entrantes = Array.from(gridNueva.querySelectorAll('.tile'));
-  if(!entrantes.length || !cap.clones.length || !window.requestAnimationFrame) return;
-  const capa = document.createElement('div');
-  capa.className = 'volteo-capa';
-  capa.setAttribute('aria-hidden', 'true');
-  capa.style.left = cap.left + 'px';
-  capa.style.top = cap.top + 'px';
-  capa.style.width = cap.width + 'px';
-  capa.style.gridTemplateColumns = cap.cols;
-  capa.style.gap = cap.gap;
-  cap.clones.forEach((c, i) => { c.style.height = cap.alturas[i] + 'px'; capa.appendChild(c); });
-  document.body.appendChild(capa);
-  gridNueva.classList.add('volteando');
-  // Las entrantes nacen ya giradas y ocultas, antes del primer pintado:
-  // la página nueva nunca se ve plana ni un instante antes de voltear.
-  entrantes.forEach(t => { t.style.transform = 'rotateY(-88deg)'; t.style.opacity = '0'; });
-  const salientes = cap.clones;
-  const total = Math.max((salientes.length - 1) * 22 + 210, (entrantes.length - 1) * 22 + 185 + 235);
-  const seq = ++volteoSeq;
-  const estado = {raf: 0, timer: 0, capa: capa, grid: gridNueva, tiles: entrantes, seq: seq};
-  volteoActivo = estado;
-  const terminar = () => {
-    if(volteoActivo !== estado || seq !== volteoSeq) return;
-    volteoActivo = null;
-    if(estado.timer) clearTimeout(estado.timer);
-    capa.remove();
-    gridNueva.classList.remove('volteando');
-    limpiarTilesVolteo(entrantes);
+// ---- Animación de entrada «saltito corto» (etapa 1) ----
+// El contenido entra deslizando 52 px con fundido en 0,32 s (clases
+// .entra-r/.entra-l en #contenido). El círculo violeta detrás del
+// icono activo salta solo al cambiar de principal (420 ms, sube 8 px,
+// aplastamiento 1.07/.94 al aterrizar); el icono activo crece 1.12.
+// Solo la pide el usuario (pestaña, botón de página, deslizar,
+// __irPagina): un refresco de configuración repinta sin animación.
+function pedirEntrada(dir){ if(!MOVIMIENTO_REDUCIDO) entradaDir = dir || 0; }
+function saltarCirculo(){
+  document.querySelectorAll('.circulo-tab').forEach(c => {
+    c.classList.remove('salto'); void c.offsetWidth; c.classList.add('salto');
+  });
+}
+// ---- Subpáginas con nombre (modelo v200, etapa 1) ----
+// Una página v200 trae `subs: [{id, name, buttons}]`; una página vieja
+// trae `buttons` plano y se envuelve en una sola subpágina sintética
+// (id null) con el nombre de la página. TODO el dibujado pasa por
+// subsDePagina(): fuera de este envoltorio no se lee `p.buttons` plano.
+function subsDePagina(p){
+  if(p && Array.isArray(p.subs) && p.subs.length)
+    return p.subs.map(s => ({id: s.id || null, name: s.name || p.name, buttons: Array.isArray(s.buttons) ? s.buttons : []}));
+  return [{id: null, name: p ? p.name : '', buttons: (p && Array.isArray(p.buttons)) ? p.buttons : []}];
+}
+function celdasDeBoton(b){
+  const s = (b && b.size) || '1x1';
+  if(s === '2x2') return 4;
+  if(s === '2x1' || s === '1x2') return 2;
+  return 1;
+}
+const MAX_CELDAS_SUB = 24;
+function paginarSub(sub){
+  // Si la subpágina mezcla widgets con botones no se parte (como la
+  // «Estado en vivo» de la maqueta). Si supera 24 celdas se parte en
+  // «Nombre», «Nombre · 2», «Nombre · 3»… en orden.
+  const bs = sub.buttons || [];
+  if(bs.some(b => b && b.widget)) return [sub];
+  const total = bs.reduce((a, b) => a + celdasDeBoton(b), 0);
+  if(total <= MAX_CELDAS_SUB) return [sub];
+  const trozos = [[]]; let acc = 0;
+  bs.forEach(b => {
+    const c = celdasDeBoton(b);
+    if(acc + c > MAX_CELDAS_SUB && trozos[trozos.length - 1].length){ trozos.push([]); acc = 0; }
+    trozos[trozos.length - 1].push(b); acc += c;
+  });
+  return trozos.map((ts, i) => ({id: sub.id, name: i === 0 ? sub.name : sub.name + ' · ' + (i + 1), buttons: ts}));
+}
+function subsPaginadas(p){
+  let out = [];
+  subsDePagina(p).forEach(s => { out = out.concat(paginarSub(s)); });
+  return out.length ? out : [{id: null, name: p ? p.name : '', buttons: []}];
+}
+function botonPorIndicePlano(paginaClon, idxPlano){
+  // Busca el botón por su índice plano dentro de un clon de la
+  // configuración (vale con `subs` y con `buttons` plano: el envoltorio
+  // devuelve en ambos casos las mismas matrices de botones del clon).
+  let n = 0;
+  const subs = subsDePagina(paginaClon);
+  for(let i = 0; i < subs.length; i++){
+    const bs = subs[i].buttons || [];
+    if(idxPlano < n + bs.length) return bs[idxPlano - n];
+    n += bs.length;
+  }
+  return null;
+}
+function posicionPlana(paginaClon, idxPlano){
+  let n = 0;
+  const subs = subsDePagina(paginaClon);
+  for(let i = 0; i < subs.length; i++){
+    const bs = subs[i].buttons || [];
+    if(idxPlano < n + bs.length) return {sub: subs[i], pos: idxPlano - n};
+    n += bs.length;
+  }
+  return null;
+}
+function claseTamBoton(b, defecto){
+  const tam = (b && b.size) || defecto || '1x1';
+  if(tam === '2x2') return ' big';
+  if(tam === '2x1') return ' w2';
+  if(tam === '1x2') return ' tall2';
+  return '';
+}
+// Texto legible de un paso de secuencia (multi): los pasos son como los
+// del servidor (`_ejecutar_multi`): {type, ...} o {delay} para la espera.
+function textoPaso(s){
+  if(!s || typeof s !== 'object') return String(s == null ? '' : s);
+  if('delay' in s) return 'Esperar ' + (s.delay || 0) + ' ms';
+  switch(s.type){
+    case 'hotkey': return s.keys || 'Atajo';
+    case 'psaction': return 'Acción: ' + (s.name || '');
+    case 'pstool': return 'Herramienta: ' + (s.tool || '');
+    case 'open': return 'Abrir: ' + (s.target || '');
+    case 'system': return 'Sistema: ' + (s.cmd || '');
+    case 'media': return 'Multimedia: ' + (s.key || '');
+    case 'psscript': return 'Script de Photoshop';
+    case 'mouse': return 'Ratón: ' + (s.btn || 'left');
+    case 'multi': return 'Secuencia';
+    case 'page': return 'Ir a otra página';
+    default: return s.keys ? s.keys : 'Paso';
+  }
+}
+// ---- Widgets especiales (etapa 1, datos SIMULADOS) ----
+// stats en vivo (etapa 2): lecturas reales del servidor (GET /api/stats
+// cada 2 s). Lo que el servidor no puede leer viene como null y se enseña
+// «—», nunca inventado. La latencia es el viaje de ida y vuelta de la
+// propia petición (teléfono ↔ PC por Wi-Fi). En la vista previa del editor
+// no se sondea: el editor empuja las lecturas por postMessage.
+let ULTIMAS_STATS = null;
+function fmtNum(n, d){ return n.toFixed(d).replace('.', ','); }
+function fmtTB(gb){
+  if(gb == null) return '—';
+  if(gb >= 1000) return fmtNum(gb / 1000, 1) + ' TB';
+  return String(Math.round(gb)) + ' GB';
+}
+function aplicarStats(s){
+  if(!s) return;
+  ULTIMAS_STATS = s;
+  const pon = (sel, txt) => document.querySelectorAll(sel).forEach(el => { el.textContent = txt; });
+  const ponAncho = (sel, pct) => document.querySelectorAll(sel).forEach(el => { el.style.width = Math.max(0, Math.min(100, pct)) + '%'; });
+  const val = (v, f) => (v == null ? '—' : f(v));
+  pon('[data-stat="cpu"]', val(s.cpu_pct, v => String(Math.round(v))));
+  ponAncho('[data-stat-bar="cpu"]', s.cpu_pct || 0);
+  pon('[data-stat="hilos"]', s.cpu_hilos == null ? '—' : String(s.cpu_hilos));
+  pon('[data-stat="gpu"]', val(s.gpu_pct, v => String(Math.round(v))));
+  ponAncho('[data-stat-bar="gpu"]', s.gpu_pct || 0);
+  pon('[data-stat="gputemp"]', val(s.gpu_temp_c, v => String(Math.round(v))));
+  pon('[data-stat="gpumem"]', val(s.gpu_mem_total_gb, v => String(Math.round(v))));
+  pon('[data-stat="ram"]', val(s.ram_used_gb, v => fmtNum(v, 1)));
+  ponAncho('[data-stat-bar="ram"]', (s.ram_used_gb != null && s.ram_total_gb) ? s.ram_used_gb / s.ram_total_gb * 100 : 0);
+  pon('[data-stat="ramlibre"]', val((s.ram_total_gb != null && s.ram_used_gb != null) ? s.ram_total_gb - s.ram_used_gb : null, v => fmtNum(v, 1)));
+  pon('[data-stat="red"]', val(s.net_down_mbps, v => String(Math.round(v))));
+  ponAncho('[data-stat-bar="red"]', s.net_down_mbps == null ? 0 : 55 + Math.min(s.net_down_mbps, 480) / 480 * 45);
+  pon('[data-stat="subida"]', val(s.net_up_mbps, v => String(Math.round(v))));
+  pon('[data-stat="disk"]', val(s.disk_free_gb, v => String(Math.round(v))));
+  ponAncho('[data-stat-bar="disk"]', (s.disk_free_gb != null && s.disk_total_gb) ? (s.disk_total_gb - s.disk_free_gb) / s.disk_total_gb * 100 : 0);
+  pon('[data-stat="disktotal"]', s.disk_total_gb == null ? '—' : fmtTB(s.disk_total_gb) + ' en total');
+  pon('[data-stat="bateria"]', val(s.battery_pct, v => String(Math.round(v))));
+  ponAncho('[data-stat-bar="bateria"]', s.battery_pct || 0);
+  pon('[data-stat="batsub"]', s.battery_pct == null ? 'Sin batería' : (s.battery_charging ? 'Cargando' : (s.battery_ac ? 'Con corriente' : 'Con batería')));
+  pon('[data-stat="temp"]', val(s.gpu_temp_c, v => String(Math.round(v))));
+  ponAncho('[data-stat-bar="temp"]', s.gpu_temp_c == null ? 0 : s.gpu_temp_c / 83 * 100);
+  const f = s.time ? new Date(s.time.replace(' ', 'T')) : new Date();
+  if(!isNaN(f)){
+    pon('[data-stat="reloj"]', f.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit', hour12: false}));
+    pon('[data-stat="fecha"]', f.toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short'}));
+  }
+}
+async function actualizarStats(){
+  if(VISTA_EDITOR || !servidor || btActivo) return;
+  const t0 = performance.now();
+  try {
+    const r = await fetchT(servidor + '/api/stats', {headers: cabToken(servidor)}, 6000);
+    if(r.status === 401){ return; } // el sondeo ya gestiona el permiso
+    const j = await r.json();
+    if(j && j.ok){
+      aplicarStats(j);
+      const ms = Math.round(performance.now() - t0);
+      document.querySelectorAll('[data-stat="ping"]').forEach(el => { el.textContent = String(ms); });
+    }
+  } catch(e){ /* sin respuesta: se queda el último valor; el sondeo manda */ }
+}
+// ---- Audio real (etapa 3): GET /api/audio cada 2 s, como stats ----
+// El servidor contesta {ok, master_vol, master_mute, brightness, dnd,
+// devices, sessions[{app, vol, mute}], mic_vol, mic_mute}. Todo valor
+// que no se puede leer viene como null y se enseña «—», nunca un número
+// inventado. En la vista previa del editor el panel NO sondea (no tiene
+// token propio): el editor le empuja el estado por postMessage
+// («imandro:audio») y el panel lo aplica con aplicarAudio(). Por
+// Bluetooth tampoco se sondea: el puente no tiene ruta de audio.
+let ULTIMO_AUDIO = null;
+let arrastrandoAudio = {}; // canal -> true mientras el dedo arrastra su deslizador (no repintar esa fila)
+async function actualizarAudio(){
+  if(VISTA_EDITOR || !servidor || btActivo) return;
+  try {
+    const r = await fetchT(servidor + '/api/audio', {headers: cabToken(servidor)}, 6000);
+    if(r.status === 401){ return; } // el sondeo ya gestiona el permiso
+    if(!r.ok) return; // 404: el servidor aún no trae /api/audio; se queda en «—»
+    const j = await r.json();
+    if(j && j.ok) aplicarAudio(j);
+  } catch(e){ /* sin respuesta: se queda el último valor; el sondeo manda */ }
+}
+async function postAudio(cuerpo){
+  // POST /api/audio. Devuelve el cuerpo del servidor ({ok, msg, ...estado
+  // fresco}) o {ok:false, msg} si no se pudo. null solo si se perdió el
+  // permiso (401): ahí alPerderPermiso ya avisó.
+  if(VISTA_EDITOR || btActivo || !servidor) return {ok: false, msg: 'Sin conexión con la PC'};
+  try {
+    const r = await fetchT(servidor + '/api/audio', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, cabToken(servidor)), body: JSON.stringify(cuerpo)}, 6000);
+    if(r.status === 401){ alPerderPermiso(); return null; }
+    if(r.status === 404) return {ok: false, msg: 'Esta versión del servidor aún no tiene audio real'};
+    let j = null;
+    try { j = await r.json(); } catch(e){ return {ok: false, msg: 'El servidor no contestó bien'}; }
+    return j || {ok: false, msg: 'El servidor no contestó bien'};
+  } catch(e){ return {ok: false, msg: 'Sin conexión con la PC'}; }
+}
+function pintarDeslizadorAudio(r, valEl, v){
+  // Pinta UN deslizador con su valor real: null -> «—» y deshabilitado.
+  if(!r) return;
+  if(v == null){
+    r.disabled = true; r.value = 0; r.style.setProperty('--fill', '0%');
+    if(valEl) valEl.textContent = '—';
+  } else {
+    r.disabled = false; r.value = v; r.style.setProperty('--fill', v + '%');
+    if(valEl) valEl.textContent = v + '%';
+  }
+}
+function volSesion(a, app){
+  const s = (a && a.sessions) || [];
+  const f = s.find(x => x.app === app);
+  return f ? f.vol : null;
+}
+function aplicarAudio(a){
+  if(!a) return;
+  ULTIMO_AUDIO = a;
+  // Mezcla: cada fila sigue su sesión (app -> fila) y el micrófono su mic_vol.
+  document.querySelectorAll('.mix-row[data-canal]').forEach(fila => {
+    const canal = fila.dataset.canal;
+    if(arrastrandoAudio[canal]) return; // no pelear con el dedo
+    const v = canal === 'micro' ? a.mic_vol : volSesion(a, canal);
+    pintarDeslizadorAudio(fila.querySelector('input[type=range]'), fila.querySelector('.m-val'), v);
+  });
+  // Baldosa «Volumen» de Sistema (deslizador general + silencio).
+  if(!arrastrandoAudio.master){
+    pintarDeslizadorAudio(document.querySelector('[data-audio="master"]'), document.querySelector('[data-audio="master-val"]'), a.master_vol);
+  }
+  document.querySelectorAll('[data-audio="master-mute"]').forEach(btn => {
+    btn.disabled = a.master_vol == null;
+    btn.classList.toggle('on', !!a.master_mute);
+    btn.textContent = a.master_mute ? 'Silenciado' : 'Silencio';
+  });
+  // Baldosa «Brillo de la pantalla» de Sistema.
+  if(!arrastrandoAudio.brillo){
+    pintarDeslizadorAudio(document.querySelector('[data-audio="brillo"]'), document.querySelector('[data-audio="brillo-val"]'), a.brightness);
+  }
+  // «No molestar»: indicador Activo/Inactivo; sin indicador si dnd es null.
+  document.querySelectorAll('[data-audio="dnd"]').forEach(el => {
+    if(a.dnd == null){ el.style.display = 'none'; }
+    else { el.style.display = ''; el.textContent = a.dnd ? 'Activo' : 'Inactivo'; el.classList.toggle('on', !!a.dnd); }
+  });
+}
+function cablearDeslizadorAudio(fila, canal, enviar){
+  // «enviar» es async (valor) -> respuesta de POST /api/audio, o null
+  // en la vista previa (ahí el deslizador solo se mueve en local).
+  const r = fila.querySelector('input[type=range]'); if(!r) return;
+  const val = fila.querySelector('.m-val');
+  const sync = () => { r.style.setProperty('--fill', r.value + '%'); if(val) val.textContent = r.disabled ? '—' : r.value + '%'; };
+  r.addEventListener('input', () => { arrastrandoAudio[canal] = true; sync(); });
+  r.addEventListener('change', async () => {
+    arrastrandoAudio[canal] = false;
+    if(VISTA_EDITOR || !enviar) return; // en la vista previa, sin POST
+    const j = await enviar(+r.value);
+    if(j && j.ok){ aplicarAudio(j); }
+    else {
+      if(j) toast(j.msg || 'No se pudo cambiar el volumen');
+      if(ULTIMO_AUDIO) aplicarAudio(ULTIMO_AUDIO); // la fila vuelve a su valor anterior
+    }
+  });
+  sync();
+}
+function crearTransporte(){
+  // Transporte REAL (etapa 3): los botones mandan la tecla o el silencio
+  // al servidor (POST /api/audio). El texto Pausa/Play sigue siendo
+  // local: el servidor no dice si la música suena. En la vista previa
+  // del editor no se manda nada (sin token propio): solo cambia en local.
+  const d = document.createElement('div'); d.className = 'mix-trans';
+  d.innerHTML = '<button type="button" data-tr="prev">Anterior</button>' +
+    '<button type="button" data-tr="play" class="prin">Pausa</button>' +
+    '<button type="button" data-tr="next">Siguiente</button>' +
+    '<button type="button" data-tr="mute">Silencio</button>';
+  let sonando = true;
+  const mandarTecla = async key => {
+    if(VISTA_EDITOR) return;
+    const j = await postAudio({accion: 'tecla', key});
+    if(j && !j.ok) toast(j.msg || 'No se pudo mandar la tecla');
   };
-  estado.fin = terminar;
-  let inicio = null;
-  const paso = ahora => {
-    if(volteoActivo !== estado || seq !== volteoSeq) return;
-    if(inicio === null) inicio = ahora;
-    const ms = ahora - inicio;
-    salientes.forEach((tl, i) => {
-      const q = clampVolteo((ms - i * 22) / 210, 0, 1);
-      tl.style.transform = 'rotateY(' + (88 * easeInCubVolteo(q)).toFixed(1) + 'deg)';
-      tl.style.opacity = (1 - .85 * q).toFixed(3);
-      tl.style.filter = 'brightness(' + (1 - .3 * Math.sin(q * Math.PI)).toFixed(3) + ')';
-    });
-    entrantes.forEach((tl, i) => {
-      const q = clampVolteo((ms - i * 22 - 185) / 235, 0, 1);
-      if(q <= 0){ tl.style.opacity = '0'; tl.style.transform = 'rotateY(-88deg)'; }
-      else {
-        tl.style.transform = 'rotateY(' + (-88 * (1 - easeOutCubVolteo(q))).toFixed(1) + 'deg)';
-        tl.style.opacity = Math.min(1, q * 2.4).toFixed(3);
-        tl.style.filter = 'brightness(' + (1 - .3 * Math.sin(q * Math.PI)).toFixed(3) + ')';
-      }
-    });
-    if(ms < total) estado.raf = requestAnimationFrame(paso);
-    else terminar();
+  d.querySelector('[data-tr="play"]').onclick = ev => {
+    sonando = !sonando;
+    ev.currentTarget.textContent = sonando ? 'Pausa' : 'Play';
+    mandarTecla('playpause');
   };
-  estado.raf = requestAnimationFrame(paso);
-  // Red de seguridad: si los cuadros se paran (pestaña en segundo
-  // plano), el volteo se cierra igual y la página queda limpia.
-  estado.timer = setTimeout(terminar, total + 400);
+  d.querySelector('[data-tr="mute"]').onclick = async ev => {
+    // Guardar el botón antes del await: tras el await, el evento ya no
+    // está en curso y ev.currentTarget es null.
+    const btn = ev.currentTarget;
+    btn.classList.toggle('on');
+    if(VISTA_EDITOR) return;
+    const j = await postAudio({accion: 'silencio'});
+    if(!j || !j.ok){ btn.classList.toggle('on'); if(j) toast(j.msg || 'No se pudo silenciar'); }
+  };
+  d.querySelector('[data-tr="prev"]').onclick = () => { vibrar(35); mandarTecla('prev'); };
+  d.querySelector('[data-tr="next"]').onclick = () => { vibrar(35); mandarTecla('next'); };
+  return d;
+}
+// Filas del mezclador: [clave de sesión en /api/audio, etiqueta].
+// «micro» no es una sesión: su valor es mic_vol.
+const CANALES_AUDIO = [['photoshop', 'Photoshop'], ['spotify', 'Spotify'], ['chrome', 'Chrome'], ['sistema', 'Sistema'], ['micro', 'Micrófono']];
+
+function crearStatsTiles(b){
+  // Cuatro baldosas 2x2 como la maqueta (Procesador, Gráfica, Memoria
+  // RAM, Red Wi-Fi). Los data-stat los mueve aplicarStats() con las
+  // lecturas reales de GET /api/stats (etapa 2); «—» si el servidor no
+  // puede leer el dato. La temperatura de la CPU no se lee con la
+  // librería estándar, así que su sublínea enseña los hilos.
+  const defs = [
+    {nom:'Procesador', mod:'i3-10105', val:'<span data-stat="cpu">—</span><small> %</small>', bar:'<i data-stat-bar="cpu" style="width:0%"></i>', sub:'<span data-stat="hilos">—</span> hilos'},
+    {nom:'Gráfica', mod:'GTX 1080', val:'<span data-stat="gpu">—</span><small> %</small>', bar:'<i data-stat-bar="gpu" style="width:0%"></i>', sub:'Temperatura <span data-stat="gputemp">—</span> °C · <span data-stat="gpumem">—</span> GB'},
+    {nom:'Memoria RAM', mod:'16 GB', val:'<span data-stat="ram">—</span><small> GB</small>', bar:'<i data-stat-bar="ram" style="width:0%"></i>', sub:'Libre <span data-stat="ramlibre">—</span> GB'},
+    {nom:'Red Wi-Fi', mod:'Wi-Fi 6E', val:'<span data-stat="red">—</span><small> Mb/s</small>', bar:'<i data-stat-bar="red" style="width:0%"></i>', sub:'Subida <span data-stat="subida">—</span> Mb/s<br>Latencia <span data-stat="ping">—</span> ms'}
+  ];
+  return defs.map(d => {
+    const t = document.createElement('div');
+    t.className = 'tile widget stat big';
+    t.dataset.bid = b.id || '';
+    t.setAttribute('role', 'group');
+    t.setAttribute('aria-label', d.nom + ' · ' + d.mod);
+    t.innerHTML = '<div class="s-head"><span class="s-name">' + d.nom + '</span><span class="s-model">' + d.mod + '</span></div>' +
+      '<div class="s-value">' + d.val + '</div>' +
+      '<div class="bar">' + d.bar + '</div>' +
+      '<div class="s-sub">' + d.sub + '</div>';
+    return t;
+  });
+}
+function crearWidget(b){
+  const w = b.widget;
+  const t = document.createElement('div');
+  t.className = 'tile widget' + claseTamBoton(b, w === 'ministat' ? '1x1' : '2x2') + (w === 'ministat' ? ' mini' : '');
+  t.dataset.bid = b.id || '';
+  t.setAttribute('role', 'group');
+  t.setAttribute('aria-label', b.name || w);
+  if(w === 'ministat'){
+    const st = b.stat || 'disk';
+    if(st === 'battery'){
+      t.innerHTML = '<div class="w-mini-nom">' + esc(b.name || 'Batería') + '</div>' +
+        '<div class="w-mini-val"><span data-stat="bateria">—</span><small>%</small></div>' +
+        '<div class="bar mini"><i data-stat-bar="bateria" style="width:0%"></i></div>' +
+        '<div class="w-mini-sub"><span data-stat="batsub">—</span></div>';
+    } else if(st === 'temp'){
+      t.innerHTML = '<div class="w-mini-nom">' + esc(b.name || 'Temp. GPU') + '</div>' +
+        '<div class="w-mini-val"><span data-stat="temp">—</span><small> °C</small></div>' +
+        '<div class="bar mini"><i data-stat-bar="temp" style="width:0%"></i></div>' +
+        '<div class="w-mini-sub">GTX 1080</div>';
+    } else if(st === 'clock'){
+      t.innerHTML = '<div class="w-mini-nom">' + esc(b.name || 'Reloj') + '</div>' +
+        '<div class="w-mini-val"><span data-stat="reloj">--:--</span></div>' +
+        '<div class="w-mini-sub"><span data-stat="fecha"></span></div>';
+    } else {
+      t.innerHTML = '<div class="w-mini-nom">' + esc(b.name || 'Disco SSD') + '</div>' +
+        '<div class="w-mini-val"><span data-stat="disk">—</span><small> GB</small></div>' +
+        '<div class="bar mini"><i data-stat-bar="disk" style="width:0%"></i></div>' +
+        '<div class="w-mini-sub"><span data-stat="disktotal">—</span></div>';
+    }
+  } else if(w === 'audio'){
+    const caja = document.createElement('div');
+    caja.style.cssText = 'display:flex;flex-direction:column;gap:2px;width:100%;min-height:0;flex:1;justify-content:space-evenly';
+    const tit = document.createElement('div'); tit.className = 'w-tit'; tit.textContent = b.name || 'Mezcla por aplicación'; caja.appendChild(tit);
+    CANALES_AUDIO.forEach(([clave, nombre]) => {
+      const fila = document.createElement('div'); fila.className = 'mix-row'; fila.dataset.canal = clave;
+      const v0 = clave === 'micro' ? (ULTIMO_AUDIO ? ULTIMO_AUDIO.mic_vol : null) : volSesion(ULTIMO_AUDIO, clave);
+      fila.innerHTML = '<span class="m-name">' + esc(nombre) + '</span>' +
+        '<input type="range" min="0" max="100" value="' + (v0 == null ? 0 : v0) + '" aria-label="Volumen de ' + esc(nombre) + '"' + (v0 == null ? ' disabled' : '') + '>' +
+        '<span class="m-val">' + (v0 == null ? '—' : v0 + '%') + '</span>';
+      caja.appendChild(fila);
+      cablearDeslizadorAudio(fila, clave, clave === 'micro'
+        ? (v => postAudio({accion: 'micro', valor: v}))
+        : (v => postAudio({accion: 'app', app: clave, valor: v})));
+    });
+    caja.appendChild(crearTransporte());
+    t.appendChild(caja);
+  } else if(w === 'player'){
+    const caja = document.createElement('div');
+    caja.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%;min-height:0';
+    caja.innerHTML =
+      '<div class="w-now"><div class="w-cover"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>' +
+      '<div style="flex:1;min-width:0"><div class="n-title">' + esc(b.name || 'Reproductor') + '</div>' +
+      '<div class="n-sub">El transporte controla la música que suena</div>' +
+      '<div class="progress"><i></i></div></div></div>' +
+      '<div class="w-next"><h4>A continuación</h4>' +
+      '<div class="nr"><b>Lista para editar</b><span>Spotify · 24 · 1:12:40</span></div>' +
+      '<div class="nr"><b>Quinceañera 2026</b><span>Spotify · 18 · 58:20</span></div>' +
+      '<div class="nr"><b>Música suave de estudio</b><span>Spotify · 32 · 1:47:05</span></div></div>';
+    // El transporte va entre la tarjeta y la lista, como en la maqueta.
+    caja.insertBefore(crearTransporte(), caja.children[1]);
+    t.appendChild(caja);
+  } else {
+    t.innerHTML = iconoHTML(b) + '<span class="nom">' + esc(b.name || 'Widget') + '</span>';
+  }
+  return t;
+}
+// Las baldosas especiales de Sistema se identifican por su NOMBRE exacto
+// de fábrica («Volumen», «Brillo de la pantalla», «Cambiar sonido»): la
+// configuración no lleva ninguna marca para ellas. Si el usuario las
+// renombra en el editor, el nombre ya no coincide y la baldosa queda
+// como un botón normal, sin romperse. «Volumen» existe también en
+// Estado en vivo (1x1, sin deslizador): solo la de Sistema, que es 2x2,
+// dibuja el deslizador general.
+function tipoEspecialSistema(b){
+  if(!b || b.widget) return null;
+  const n = b.name || '';
+  if(n === 'Volumen' && b.size === '2x2') return 'volumen';
+  if(n === 'Brillo de la pantalla') return 'brillo';
+  if(n === 'Cambiar sonido') return 'sonido';
+  return null;
 }
 function pintarPanel(){
-  if(!cfg){ volteoPedido = false; return; }
-  const quiereVolteo = volteoPedido; volteoPedido = false;
-  // La rejilla saliente se localiza y se mide ANTES de repintar, y
-  // solo si el cambio puede voltear: rejilla → rejilla, otra página.
-  let gVieja = null, tilesViejas = [], geoVolteo = null;
-  if(quiereVolteo && !MOVIMIENTO_REDUCIDO && ultimaPaginaPintada && ultimaPaginaPintada !== '__ajustes' && paginaActual !== '__ajustes' && ultimaPaginaPintada !== paginaActual){
-    gVieja = document.querySelector('#contenido .grid');
-    if(gVieja){
-      tilesViejas = Array.from(gVieja.querySelectorAll('.tile'));
-      if(tilesViejas.length){
-        const gr = gVieja.getBoundingClientRect();
-        const cs = getComputedStyle(gVieja);
-        geoVolteo = {left: gr.left, top: gr.top, width: gr.width, cols: cs.gridTemplateColumns, gap: cs.columnGap || cs.gap || '10px', alturas: tilesViejas.map(t => t.getBoundingClientRect().height)};
-      }
-    }
-  }
-  // Todo repintado cancela el volteo anterior: si era un refresco a
-  // mitad de volteo, la página que queda es la nueva, limpia entera.
-  cancelarVolteo();
-  let capVolteo = null;
-  if(geoVolteo){
-    // Se clona DESPUÉS de cancelar, con los estilos ya limpios, para
-    // que la copia saliente nazca plana aunque hubiera un volteo a
-    // medias. La copia vive fuera de #contenido (en <body>), así que
-    // no duplica botones a ojos del panel ni de la accesibilidad.
-    capVolteo = Object.assign({}, geoVolteo, {clones: tilesViejas.map(t => {
-      const c = t.cloneNode(true);
-      c.removeAttribute('id');
-      c.setAttribute('aria-hidden', 'true');
-      c.removeAttribute('tabindex');
-      c.classList.remove('destello', 'fx-salto', 'fx-pulso', 'fx-onda');
-      return c;
-    })});
-    limpiarTilesVolteo(capVolteo.clones);
-  }
+  if(!cfg) return;
+  const dirEntrada = entradaDir; entradaDir = 0;
   pintarTabs();
+  // El círculo salta SOLO al cambiar de principal, no entre subpáginas.
+  if(ultimoMainPintado !== null && ultimoMainPintado !== paginaActual) saltarCirculo();
+  ultimoMainPintado = paginaActual;
   const cont = $('#contenido'); cont.innerHTML = '';
-  if(paginaActual === '__ajustes'){ ultimaPaginaPintada = paginaActual; pintarAjustes(cont); return; }
-  const p = cfg.pages.find(x => x.id === paginaActual); if(!p){ ultimaPaginaPintada = paginaActual; return; }
-  const cols = p.columns || 3;
-  const filas = window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? 3 : 6;
-  const porSub = cols * filas;
+  if(dirEntrada && !MOVIMIENTO_REDUCIDO){
+    cont.classList.remove('entra-r', 'entra-l'); void cont.offsetWidth;
+    cont.classList.add(dirEntrada > 0 ? 'entra-r' : 'entra-l');
+  }
+  if(paginaActual === '__ajustes' || paginaActual === 'ajustes'){ window.__subsActual = 1; pintarAjustes(cont); if(VISTA_EDITOR) avisarPagina(); return; }
+  const p = cfg.pages.find(x => x.id === paginaActual); if(!p){ return; }
+  const cols = p.columns || 4;
   window.__paginaActual = paginaActual;
-  const subs = Math.max(1, Math.ceil(p.buttons.length / porSub));
-  window.__subsActual = subs;
-  if(subpagina >= subs) subpagina = subs - 1;
+  const subs = subsPaginadas(p);
+  window.__subsActual = subs.length;
+  if(subpagina >= subs.length) subpagina = subs.length - 1;
+  if(subpagina < 0) subpagina = 0;
+  ULTIMAS_SUB[paginaActual] = subpagina;
+  const sub = subs[subpagina];
   const tit = document.createElement('div'); tit.className = 'titulo';
-  tit.innerHTML = '<h2>' + esc(p.name) + '</h2>' + (subs > 1 ? '<div class="dots">' + Array.from({length: subs}, (_, i) => '<i data-s="' + i + '" class="' + (i === subpagina ? 'on' : '') + '" role="button" aria-label="Ir a la parte ' + (i + 1) + ' de ' + subs + '"></i>').join('') + '</div>' : '');
+  tit.innerHTML = '<h2>' + esc(p.name) + (sub.name && sub.name !== p.name ? ' <span class="subt">' + esc(sub.name) + '</span>' : '') + '</h2>' + (subs.length > 1 ? '<div class="dots">' + subs.map((s, i) => '<i data-s="' + i + '" class="' + (i === subpagina ? 'on' : '') + '" role="button" aria-label="Ir a la parte ' + (i + 1) + ' de ' + subs.length + '"></i>').join('') + '</div>' : '');
   cont.appendChild(tit);
-  tit.querySelectorAll('.dots i').forEach(d => d.onclick = () => { subpagina = +d.dataset.s; pintarPanel(); });
+  tit.querySelectorAll('.dots i').forEach(d => d.onclick = () => { const n = +d.dataset.s; if(n !== subpagina){ pedirEntrada(n > subpagina ? 1 : -1); subpagina = n; pintarPanel(); } });
   const g = document.createElement('div'); g.className = 'grid';
   g.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
-  p.buttons.slice(subpagina * porSub, (subpagina + 1) * porSub).forEach((b, ii) => {
-    const idxBoton = subpagina * porSub + ii;
+  let hayStats = false, hayAudio = false;
+  let basePlano = 0;
+  for(let i = 0; i < subpagina; i++) basePlano += (subs[i].buttons || []).length;
+  (sub.buttons || []).forEach((b, ii) => {
+    const idxBoton = basePlano + ii;
+    if(b.widget){
+      // En la vista previa, tocar un widget lo selecciona para
+      // editarlo (los deslizadores de audio se mueven sin seleccionar).
+      const marcarSel = el => { if(VISTA_EDITOR) el.addEventListener('click', ev => { if(ev.target.closest('input[type=range]')) return; avisarSeleccion(b, sub); }); };
+      if(b.widget === 'stats'){ hayStats = true; crearStatsTiles(b).forEach(el => { marcarSel(el); g.appendChild(el); }); return; }
+      if(b.widget === 'audio') hayAudio = true;
+      const wEl = crearWidget(b); marcarSel(wEl); g.appendChild(wEl);
+      return;
+    }
     const t = document.createElement('div');
-    t.className = 'tile' + (b.action && b.action.type === 'none' ? ' vacio' : '') + (estilo !== 'clasico' ? ' ' + estilo : '');
+    // Baldosas especiales de Sistema (etapa 3): se identifican por su
+    // NOMBRE exacto de fábrica — ver tipoEspecialSistema(). Si el usuario
+    // las renombra en el editor, el nombre ya no coincide y la baldosa
+    // queda como un botón normal, sin romperse.
+    const especial = tipoEspecialSistema(b);
+    // 'sys' solo para Volumen y Brillo (llevan deslizador): «Cambiar
+    // sonido» es una baldosa normal y no se le toca el centrado.
+    t.className = 'tile' + claseTamBoton(b) + ((especial === 'volumen' || especial === 'brillo') ? ' sys' : '') + (b.action && b.action.type === 'none' && !especial ? ' vacio' : '') + (estilo !== 'clasico' ? ' ' + estilo : '');
+    t.dataset.bid = b.id || '';
     // Botón con imagen (1.9): si el botón tiene una imagen de «Mis
     // botones», la imagen es su cara — se ve igual con los cinco
     // estilos, sin tinte del color, y el nombre va abajo sobre la
     // franja oscura. Todo lo demás (toque, pulsación larga, efectos)
     // es el de siempre: se engancha abajo, fuera de esta rama.
     const cara = (b.img && (cfg.customButtons || {})[b.img]) || '';
-    if(cara){
+    if(especial === 'volumen'){
+      // Baldosa «Volumen» (2x2) de Sistema: deslizador general + % +
+      // botón de silencio, con el mismo estilo de las filas de Mezcla.
+      const mv = ULTIMO_AUDIO ? ULTIMO_AUDIO.master_vol : null;
+      t.innerHTML = '<div class="sys-tit">' + iconoHTML(b) + '<span>' + esc(b.name) + '</span></div>' +
+        '<div class="sys-fila"><input type="range" min="0" max="100" value="' + (mv == null ? 0 : mv) + '" data-audio="master" aria-label="Volumen general"' + (mv == null ? ' disabled' : '') + '>' +
+        '<span class="m-val" data-audio="master-val">' + (mv == null ? '—' : mv + '%') + '</span></div>' +
+        '<button type="button" class="sys-mute" data-audio="master-mute"' + (mv == null ? ' disabled' : '') + '>Silencio</button>';
+      cablearDeslizadorAudio(t.querySelector('.sys-fila'), 'master', v => postAudio({accion: 'volumen', valor: v}));
+      t.querySelector('[data-audio="master-mute"]').onclick = async ev => {
+        ev.stopPropagation();
+        if(VISTA_EDITOR){ ev.currentTarget.classList.toggle('on'); return; }
+        const j = await postAudio({accion: 'silencio'});
+        if(j && j.ok){ aplicarAudio(j); }
+        else if(j){ toast(j.msg || 'No se pudo silenciar'); }
+      };
+    } else if(especial === 'brillo'){
+      // Baldosa «Brillo de la pantalla» (2x1) de Sistema: deslizador
+      // horizontal + %, mismo estilo que las filas de Mezcla.
+      const br = ULTIMO_AUDIO ? ULTIMO_AUDIO.brightness : null;
+      t.innerHTML = '<div class="sys-tit">' + iconoHTML(b) + '<span>' + esc(b.name) + '</span></div>' +
+        '<div class="sys-fila"><input type="range" min="0" max="100" value="' + (br == null ? 0 : br) + '" data-audio="brillo" aria-label="Brillo de la pantalla"' + (br == null ? ' disabled' : '') + '>' +
+        '<span class="m-val" data-audio="brillo-val">' + (br == null ? '—' : br + '%') + '</span></div>';
+      cablearDeslizadorAudio(t.querySelector('.sys-fila'), 'brillo', v => postAudio({accion: 'brillo', valor: v}));
+    } else if(cara){
       t.classList.add('conimg');
       let inner = (esFavBoton(b, p, idxBoton) ? '<span class="fav">' + ESTRELLA_PANEL + '</span>' : '') + '<img class="cara" src="' + esc(cara) + '" alt="">';
       if(b.action && b.action.type === 'psaction') inner += '<i class="bdg"><svg viewBox="0 0 24 24" fill="#b18cff"><path d="M13 3.5 5.5 13.5H11L9.8 20.5 18 10h-5.5L13 3.5Z"/></svg></i>';
       if(b.name) inner += '<span class="nomimg">' + esc(b.name) + '</span>';
       t.innerHTML = inner;
     } else {
-      if(estilo !== 'clasico'){ t.style.setProperty('--c', b.color || '#4cc3ff'); }
-      else if(b.color) t.style.background = 'linear-gradient(180deg,' + b.color + '2e,' + 'var(--tarjeta))';
+      if(estilo !== 'clasico'){ t.style.setProperty('--c', colorHex(b.color)); }
+      else if(b.color) t.style.background = 'linear-gradient(180deg,' + colorHex(b.color) + '2e,' + 'var(--tarjeta))';
       // En Glass Tech y 3D Soft el fondo ES el color del botón: el
       // icono dibujado va en blanco con resplandor, como en la maqueta.
       let inner = (esFavBoton(b, p, idxBoton) ? '<span class="fav">' + ESTRELLA_PANEL + '</span>' : '') + iconoHTML(b, (estilo === 'glass' || estilo === 'soft') ? '#ffffff' : undefined);
       if(b.action && b.action.type === 'psaction') inner += '<i class="bdg"><svg viewBox="0 0 24 24" fill="#b18cff"><path d="M13 3.5 5.5 13.5H11L9.8 20.5 18 10h-5.5L13 3.5Z"/></svg></i>';
-      inner += '<span>' + esc(b.name) + '</span>';
+      inner += '<span class="nom">' + esc(b.name) + '</span>';
+      // «No molestar» enseña su estado (de GET /api/audio) con un pequeño
+      // indicador; si dnd es null, aplicarAudio() lo esconde.
+      if(b.name === 'No molestar') inner += '<span class="sys-ind" data-audio="dnd" style="display:none"></span>';
+      if(b.action && b.action.type === 'multi' && (b.action.steps || []).length){
+        inner += '<span class="pasos">' + b.action.steps.slice(0, 3).map((s, k) => '<i>' + (k + 1) + '. ' + esc(textoPaso(s)) + '</i>').join('') + '</span>';
+      }
       t.innerHTML = inner;
     }
     // Accesibilidad (1.9.2, punto 20): cada botón se anuncia como
@@ -988,20 +1801,54 @@ function pintarPanel(){
     t.setAttribute('role', 'button');
     t.setAttribute('aria-label', b.name || 'Botón sin nombre');
     t.tabIndex = 0;
-    t.onclick = ev => { if(suprimirTClick()) return; tocar(b, t, ev); };
-    ponerPulsacionLarga(t, () => abrirMenuBoton(b, p, idxBoton));
+    if(VISTA_EDITOR){
+      // En la vista previa, arrastrar un botón sobre otro los
+      // intercambia (F-14, como en el editor); el deslizamiento para
+      // cambiar de subpágina está apagado aquí (se cambia con los
+      // puntos, las pestañas o el árbol). Tocar selecciona el botón.
+      t.draggable = true;
+      t.addEventListener('dragstart', ev => { try{ ev.dataTransfer.setData('text/plain', b.id || ''); ev.dataTransfer.effectAllowed = 'move'; }catch(e){} t.classList.add('arrastrando'); });
+      t.addEventListener('dragend', () => { t.classList.remove('arrastrando'); document.querySelectorAll('#contenido .soltar').forEach(x => x.classList.remove('soltar')); });
+      t.addEventListener('dragover', ev => { ev.preventDefault(); t.classList.add('soltar'); });
+      t.addEventListener('dragleave', () => t.classList.remove('soltar'));
+      t.addEventListener('drop', ev => {
+        ev.preventDefault(); t.classList.remove('soltar');
+        let fromId = '';
+        try{ fromId = ev.dataTransfer.getData('text/plain'); }catch(e){}
+        if(!fromId || fromId === (b.id || '')) return;
+        avisarMover(fromId, b.id || '');
+      });
+      t.addEventListener('contextmenu', e => e.preventDefault());
+      t.onclick = ev => { if(suprimirTClick()) return; if(ev.target.closest('input[type=range]')) return; tocar(b, t, ev); };
+    } else {
+      t.onclick = ev => {
+        if(suprimirTClick()) return;
+        // Las baldosas con deslizador no ejecutan nada al tocarlas: el
+        // deslizador y su botón ya tienen su propio manejo; la baldosa
+        // en sí no tiene acción (su acción de fábrica es «none»).
+        if(especial === 'volumen' || especial === 'brillo'){ if(ev.target.closest('input[type=range],button')) return; return; }
+        if(especial === 'sonido'){ abrirHojaSonido(); return; }
+        tocar(b, t, ev);
+      };
+      ponerPulsacionLarga(t, () => abrirMenuBoton(b, p, idxBoton));
+    }
     g.appendChild(t);
   });
-  // El gesto de deslizar lo decide UN solo manejador (gestosPanel, sobre
-  // #contenido): la rejilla ya no tiene el suyo, que era el que hacía que un
-  // mismo deslizamiento cambiara de subpágina y de página a la vez.
   cont.appendChild(g);
+  if(hayStats || hayAudio){
+    const notaSim = document.createElement('p'); notaSim.className = 'nota-sim';
+    // Etapa 3: el audio ya es real (GET /api/audio); lo que no se puede
+    // leer se enseña «—». Ya no hay nada simulado que avisar.
+    notaSim.textContent = 'Datos en vivo de la PC';
+    cont.appendChild(notaSim);
+  }
   const nota = document.createElement('p'); nota.className = 'nota';
   nota.textContent = 'Los botones se cambian desde la aplicación de la PC';
   cont.appendChild(nota);
-  ultimaPaginaPintada = paginaActual;
-  if(capVolteo) iniciarVolteo(capVolteo, g);
+  aplicarStats(ULTIMAS_STATS);
+  aplicarAudio(ULTIMO_AUDIO);
   requestAnimationFrame(ajustarProporcion);
+  if(VISTA_EDITOR){ aplicarMarcaSeleccion(); avisarPagina(); }
 }
 // ---- Efecto al tocar (1.7.8) ----
 // El efecto que se ve al tocar un botón se escoge por equipo en
@@ -1058,7 +1905,13 @@ const toquesEnCurso = {};
 const ultimoToque = {};
 async function tocar(b, el, ev){
   const a = b.action || {type:'none'};
-  const claveToque = (paginaActual || '') + '|' + (b.name || '') + '|' + JSON.stringify(a);
+  // La subpágina actual (su id, o null si la página es vieja y plana).
+  const pagTap = cfg.pages.find(x => x.id === paginaActual);
+  const subTap = pagTap ? subsPaginadas(pagTap)[subpagina] : null;
+  // Vista previa del editor: tocar NO ejecuta nada, selecciona el
+  // botón para editarlo en el editor.
+  if(VISTA_EDITOR){ avisarSeleccion(b, subTap); return; }
+  const claveToque = (paginaActual || '') + '|' + ((subTap && subTap.id) || '') + '|' + (b.name || '') + '|' + JSON.stringify(a);
   const ahoraT = Date.now();
   if(toquesEnCurso[claveToque]) return;
   if(ultimoToque[claveToque] && ahoraT - ultimoToque[claveToque] < 600) return;
@@ -1066,7 +1919,7 @@ async function tocar(b, el, ev){
   try {
     aplicarEfecto(el, ev);
     vibrar(35);
-    if(a.type === 'page'){ const destino = a.page; if(paginasVisibles().find(p => p.id === destino)){ pedirVolteo(); paginaActual = destino; subpagina = 0; pintarPanel(); } return; }
+    if(a.type === 'page'){ const destino = a.page; const lista = paginasConAjustes(); const di = lista.findIndex(p => p.id === destino); if(di >= 0){ const ai = lista.findIndex(p => p.id === paginaActual); pedirEntrada(di > ai ? 1 : -1); ULTIMAS_SUB[paginaActual] = subpagina; paginaActual = destino; subpagina = ULTIMAS_SUB[destino] || 0; pintarPanel(); } return; }
     let j;
     // 1.9.3 (punto 1): el toque ya no manda la acción entera: manda
     // solo la referencia del botón (su página y su «id») y el _rev de
@@ -1074,17 +1927,19 @@ async function tocar(b, el, ev){
     // su configuración guardada. Si su _rev ya no coincide (la
     // configuración cambió entre tanto), la PC contesta 409 y no
     // ejecuta nada: el panel refresca su configuración y avisa.
-    const refToque = {pagina: paginaActual, boton: b.id || '', _rev: (cfg && cfg._rev) || 0};
+    const refToque = {pagina: paginaActual, sub: (subTap && subTap.id) || null, boton: b.id || '', _rev: (cfg && cfg._rev) || 0};
     if(btActivo){
       j = await solicitudBT('tap', refToque);
       if(j && j.sinpermiso){ alPerderPermiso(); return; }
       if(j && j.conflicto){ await cargarConfig(true); toast('La configuración cambió en la PC: ya está actualizada; vuelve a tocar el botón'); return; }
     } else {
-      // Las acciones de Photoshop pueden tardar (el servidor les da hasta
-      // 25 s): su espera es más larga; el resto se corta a los 6 s para
-      // que nada se quede colgado ni se declare fallida una acción que
-      // en realidad sí se ejecutó en la PC.
-      const msTap = ['psscript', 'psaction', 'pstool', 'multi'].includes(a.type) ? 25000 : 6000;
+      // Las acciones de Photoshop pueden tardar: el servidor les da hasta
+      // 25 s de lanzamiento y 60 s más esperando el papelito (v4, etapa 2:
+      // una acción con un diálogo abierto no se reenvía, se espera). Su
+      // espera es de 100 s para cubrir esos 85 s; el resto se corta a los
+      // 6 s para que nada se quede colgado ni se declare fallida una
+      // acción que en realidad sí se ejecutó en la PC.
+      const msTap = ['psscript', 'psaction', 'pstool', 'multi'].includes(a.type) ? 100000 : 6000;
       const r = await fetchT(servidor + '/api/tap', {method:'POST', headers:Object.assign({'Content-Type':'application/json'}, cabToken(servidor)), body: JSON.stringify(refToque)}, msTap);
       if(r.status === 401){ alPerderPermiso(); return; }
       if(r.status === 409){ await cargarConfig(true); toast('La configuración cambió en la PC: ya está actualizada; vuelve a tocar el botón'); return; }
@@ -1095,6 +1950,10 @@ async function tocar(b, el, ev){
       // si un toque llega y se ejecuta, la conexión está viva y el
       // punto se pone verde al instante.
       marcarConexion('ok');
+      // Etapa 3: «Expulsar USB» enseña el mensaje del servidor (qué letra
+      // se expulsó); «No molestar» refresca su indicador con /api/audio.
+      if(b.name === 'Expulsar USB' && j.msg) toast(j.msg);
+      if(b.name === 'No molestar') actualizarAudio();
       // La marca «hecho» verde es la otra mitad del Destello de
       // siempre: solo acompaña a ese efecto. Con Salto, Pulso, Onda,
       // Marca o Ninguno, el efecto elegido ES la confirmación visual.
@@ -1107,7 +1966,17 @@ async function tocar(b, el, ev){
       toast((j && j.msg) || 'Ese botón no se pudo ejecutar');
       vibrar(90);
     }
-  } catch(e){ toast('Sin conexión con la PC'); marcarConexion('sin'); vibrar(90); }
+  } catch(e){
+    // v4 (etapa 2): si la espera venció en una acción de Photoshop, el
+    // servidor puede seguir trabajando en ella (diálogo abierto): no es
+    // una caída de la conexión y no se marca como tal — el sondeo de
+    // cada 3 s sigue diciendo si la PC está viva. Tampoco se reenvía: el
+    // servidor guarda la acción en curso y no la repite.
+    const esPS = ['psscript', 'psaction', 'pstool', 'multi'].includes(a.type);
+    const vencio = e && (e.name === 'AbortError' || /sin terminar/.test(e.message || ''));
+    if(esPS && vencio){ toast('Photoshop sigue trabajando en esa acción (puede tener un diálogo abierto). No la toques de nuevo.'); vibrar(90); }
+    else { toast('Sin conexión con la PC'); marcarConexion('sin'); vibrar(90); }
+  }
   finally { delete toquesEnCurso[claveToque]; }
 }
 // «Editar en la PC» del menú de pulsación larga (1.9.3, punto 1):
@@ -1123,6 +1992,39 @@ async function abrirEditorPC(){
   const r = await fetchT(servidor + '/api/abrir-editor', {method:'POST', headers:Object.assign({'Content-Type':'application/json'}, cabToken(servidor)), body: '{}'}, 6000);
   if(r.status === 401){ alPerderPermiso(); return null; }
   return r.json();
+}
+// Hoja de dispositivos de sonido (etapa 3): «Cambiar sonido» abre la
+// lista de devices de GET /api/audio, con el estilo visual del menú de
+// pulsación larga (la misma hoja #menuCtx). Tocar uno manda POST
+// /api/audio {accion:'dispositivo', id} y cierra con toast.
+async function abrirHojaSonido(){
+  menuAbiertoEn = Date.now();
+  let audio = ULTIMO_AUDIO;
+  if(!VISTA_EDITOR && servidor && !btActivo){
+    try {
+      const r = await fetchT(servidor + '/api/audio', {headers: cabToken(servidor)}, 6000);
+      if(r.status === 401){ alPerderPermiso(); return; }
+      if(r.ok){ const j = await r.json(); if(j && j.ok) audio = j; }
+    } catch(e){ /* se sigue con el último estado conocido */ }
+  }
+  const devices = (audio && audio.devices) || [];
+  if(!devices.length){ toast('No se pudo leer la lista de dispositivos'); return; }
+  const caja = $('#menuCtxCaja');
+  caja.innerHTML = '<h3>Cambiar sonido</h3><p>Elige por dónde sale el sonido de la PC.</p>' +
+    devices.map(d => '<a class="btn sec' + (d.default ? ' sel' : '') + '" data-dev="' + esc(d.id) + '">' + esc(d.name) + (d.default ? ' ✓' : '') + '</a>').join('') +
+    '<a class="btn prim" id="mcCerrar">Cerrar</a>';
+  $('#menuCtx').classList.remove('oculto');
+  caja.querySelector('#mcCerrar').onclick = cerrarMenu;
+  caja.querySelectorAll('[data-dev]').forEach(el => {
+    el.onclick = async () => {
+      const id = el.dataset.dev;
+      const nombre = devices.find(d => d.id === id);
+      const j = await postAudio({accion: 'dispositivo', id});
+      cerrarMenu();
+      if(j && j.ok){ toast('Sonido cambiado a ' + (nombre ? nombre.name : id)); }
+      else if(j){ toast(j.msg || 'No se pudo cambiar el sonido'); }
+    };
+  });
 }
 // ---- Menú de pulsación larga (1.7, fase 5) ----
 // Mantener el dedo sobre un botón abre su menú SIN ejecutar su acción: al
@@ -1154,7 +2056,8 @@ async function migrarFavoritosLocales(){
     const i = clave.lastIndexOf('#'); if(i < 0) return;
     const pag = (nueva.pages || []).find(p => p.id === clave.slice(0, i));
     const idx = parseInt(clave.slice(i + 1), 10);
-    if(pag && pag.buttons && pag.buttons[idx] && !pag.buttons[idx].fav){ pag.buttons[idx].fav = true; cambios++; }
+    const bCfg = pag && botonPorIndicePlano(pag, idx);
+    if(bCfg && !bCfg.fav){ bCfg.fav = true; cambios++; }
   });
   favoritos = {}; guardaFavoritos();
   if(!cambios) return;
@@ -1175,7 +2078,7 @@ function ponerPulsacionLarga(el, abrir){
       lpSuprimir = Date.now() + 900; // el click posterior no ejecuta el botón
       vibrar(60);
       abrir();
-    }, 550);
+    }, 500);
   };
   el.addEventListener('touchstart', empezar, {passive: true});
   el.addEventListener('touchmove', cancelar, {passive: true});
@@ -1236,8 +2139,9 @@ function abrirMenuBoton(b, pagina, idx){
       if(!cfg) return;
       const nueva = JSON.parse(JSON.stringify(cfg));
       const pag = (nueva.pages || []).find(p => p.id === pagina.id);
-      if(!pag || !pag.buttons || !pag.buttons[idx]){ toast('Ese botón ya no está en la configuración'); return; }
-      delete pag.buttons[idx].fav;
+      const bCfg = pag && botonPorIndicePlano(pag, idx);
+      if(!bCfg){ toast('Ese botón ya no está en la configuración'); return; }
+      delete bCfg.fav;
       delete favoritos[claveFav]; guardaFavoritos();
       try {
         const r = await fetchT(servidor + '/api/config', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, cabToken(servidor)), body: JSON.stringify(nueva)}, 6000);
@@ -1257,8 +2161,9 @@ function abrirMenuBoton(b, pagina, idx){
     if(!cfg) return;
     const nueva = JSON.parse(JSON.stringify(cfg));
     const pag = (nueva.pages || []).find(p => p.id === pagina.id);
-    if(!pag || !pag.buttons || !pag.buttons[idx]){ toast('Ese botón ya no está en la configuración'); return; }
-    pag.buttons[idx].fav = true;
+    const bCfg = pag && botonPorIndicePlano(pag, idx);
+    if(!bCfg){ toast('Ese botón ya no está en la configuración'); return; }
+    bCfg.fav = true;
     try {
       const r = await fetchT(servidor + '/api/config', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, cabToken(servidor)), body: JSON.stringify(nueva)}, 6000);
       if(r.status === 401){ alPerderPermiso(); return; }
@@ -1272,6 +2177,7 @@ function abrirMenuBoton(b, pagina, idx){
       '<p>Página: <b>' + esc(pagina.name || '') + '</b></p>' +
       '<p>Tipo: <b>' + esc(nombreTipoAccion(a)) + '</b></p>' +
       '<p>' + esc(detalleAccion(a)) + '</p>' +
+      (a.type === 'multi' && (a.steps || []).length ? '<p>' + (a.steps || []).map((s, k) => esc((k + 1) + '. ' + textoPaso(s))).join('<br>') + '</p>' : '') +
       (b.fav ? '<p>Está marcado como favorito: enseña la estrella en todos los teléfonos.</p>' : (favoritos[claveFav] ? '<p>Está marcado como favorito solo en este equipo.</p>' : '')) +
       '<a class="btn sec" id="mcVolver">Volver</a>' +
       '<a class="btn prim" id="mcCerrar2">Cerrar</a>';
@@ -1299,8 +2205,9 @@ function abrirMenuBoton(b, pagina, idx){
     // _rev: si otro editor la cambió, el servidor avisa con 409).
     const nueva = JSON.parse(JSON.stringify(cfg));
     const pag = (nueva.pages || []).find(p => p.id === pagina.id);
-    if(!pag || !pag.buttons || !pag.buttons[idx]){ toast('Ese botón ya no está en la configuración'); return; }
-    pag.buttons.splice(idx + 1, 0, JSON.parse(JSON.stringify(pag.buttons[idx])));
+    const pos = pag && posicionPlana(pag, idx);
+    if(!pos){ toast('Ese botón ya no está en la configuración'); return; }
+    pos.sub.buttons.splice(pos.pos + 1, 0, JSON.parse(JSON.stringify(pos.sub.buttons[pos.pos])));
     try {
       const r = await fetchT(servidor + '/api/config', {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, cabToken(servidor)), body: JSON.stringify(nueva)}, 6000);
       if(r.status === 401){ alPerderPermiso(); return; }
@@ -1329,7 +2236,7 @@ function pintarAjustes(cont){
   cont.appendChild(c1);
   c1.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === tema);
     b.onclick = () => { tema = b.dataset.t; localStorage.setItem('imandro_tema', tema); aplicaTema(); pintarAjustes(cont.parentElement ? $('#contenido') : cont); pintarPanel(); }; });
-  const c2 = mk('<div class="tarjeta"><h3>Barra de páginas</h3><p>Donde van Retoque, Color, Capas, Sistema y Ajustes en este teléfono.</p><div class="seg" id="segBarra"><button data-b="abajo">Abajo</button><button data-b="arriba">Arriba</button></div></div>');
+  const c2 = mk('<div class="tarjeta"><h3>Barra de páginas</h3><p>Donde van Photoshop, PC, Música y Ajustes en este teléfono.</p><div class="seg" id="segBarra"><button data-b="abajo">Abajo</button><button data-b="arriba">Arriba</button></div></div>');
   cont.appendChild(c2);
   c2.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.b === barra);
     b.onclick = () => { barra = b.dataset.b; localStorage.setItem('imandro_barra', barra); pintarPanel(); }; });
@@ -1362,18 +2269,30 @@ function pintarAjustes(cont){
     c27.appendChild(op);
   });
   cont.appendChild(c27);
-  const c28 = mk('<div class="tarjeta"><h3>Vista de botones</h3><p>Cómo se ven los botones en este equipo.</p><div class="seg" id="segVista"><button data-v="clasica">Como siempre</button><button data-v="relleno">Rellenar pantalla</button></div><p style="margin-top:10px">Rellenar pantalla: los botones ocupan todo el alto de la pantalla y el icono y la letra crecen en la misma proporción. Como siempre: los botones quedan con el tamaño de siempre.</p></div>');
-  cont.appendChild(c28);
-  c28.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === vista);
-    b.onclick = () => { vista = b.dataset.v; localStorage.setItem('imandro_vista', vista); aplicaVista(); pintarAjustes(cont.parentElement ? $('#contenido') : cont); pintarPanel(); }; });
   const c29 = mk('<div class="tarjeta"><h3>Efecto al tocar</h3><p>El efecto que se ve al tocar un botón en este equipo. Se aplica al momento y queda guardado aquí.</p><div class="seg muchos" id="segEfecto"><button data-e="destello">Destello</button><button data-e="salto">Salto</button><button data-e="pulso">Pulso</button><button data-e="onda">Onda</button><button data-e="marca">Marca</button><button data-e="ninguno">Ninguno</button></div><p style="margin-top:10px">Destello es el de siempre. Salto: el botón se levanta y cae con un pequeño rebote. Pulso: crece un instante y suelta un anillo suave. Onda: una onda nace donde tocas y recorre el botón. Marca: la marca de «hecho» grande, sin movimiento. Ninguno: sin ningún efecto.</p></div>');
   cont.appendChild(c29);
   c29.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.e === efecto);
     b.onclick = () => { efecto = b.dataset.e; localStorage.setItem('imandro_efecto', efecto); pintarPanel(); }; });
+  const cBT = mk('<div class="tarjeta"><h3>Bluetooth</h3><p>Aparatos emparejados con este teléfono (solo Android). Toca «Buscar» para refrescar la lista.</p><div id="listaBTAjustes"><p style="margin-top:9px">Todavía sin buscar.</p></div><a class="btn sec" id="btnBTAjustes">Buscar aparatos emparejados</a></div>');
+  cont.appendChild(cBT);
+  cBT.querySelector('#btnBTAjustes').onclick = () => {
+    const el = cBT.querySelector('#listaBTAjustes');
+    if(!window.AndroBT){ el.innerHTML = '<p style="margin-top:9px">El Bluetooth solo está dentro de la aplicación de Android.</p>'; return; }
+    let lista = [];
+    try { lista = JSON.parse(AndroBT.disponibles() || '[]'); } catch(e){}
+    if(lista && lista.error){ el.innerHTML = '<p style="margin-top:9px">' + esc(lista.error) + '</p>'; return; }
+    if(!lista.length){ el.innerHTML = '<p style="margin-top:9px">No hay aparatos emparejados: empareja tu PC primero en los Ajustes de Bluetooth de Android.</p>'; return; }
+    el.innerHTML = '';
+    lista.forEach(d => {
+      const it = document.createElement('div'); it.className = 'pcitem';
+      it.innerHTML = '<div><div class="n">' + esc(d.name) + '</div><div class="d">' + esc(d.mac) + '</div></div>';
+      el.appendChild(it);
+    });
+  };
   const c3 = mk('<div class="tarjeta"><h3>Conexión</h3><p>Conectado por <b>' + (btActivo ? 'Bluetooth' : esc($('#tipoConexion').textContent || 'Wi-Fi')) + '</b> a <b>' + esc($('#nombrePC').textContent || 'tu PC') + '</b>' + (btActivo ? '' : ' (' + esc(servidor.replace('http://','')) + ')') + '.</p><a class="btn sec" id="btnCambiarPC">Cambiar de PC</a></div>');
   cont.appendChild(c3);
-  c3.querySelector('#btnCambiarPC').onclick = () => { pararSondeo(); detenerReconexion(); panelMostrado = false; try { if(window.AndroBT) AndroBT.desconectar(); } catch(e){} btActivo = false; servidor = ''; localStorage.removeItem('imandro_server'); cfg = null; mostrarConexion(); };
-  const c4 = mk('<div class="tarjeta"><h3>Información</h3><p>iMandro v1.9.4<br>Creador: Liesky Vázquez<br>© 2026 Liesky Vázquez · Todos los derechos reservados<br>Software libre · Licencia GPLv3</p></div>');
+  c3.querySelector('#btnCambiarPC').onclick = () => { if(VISTA_EDITOR){ toast('En la vista previa no se cambia de PC'); return; } pararSondeo(); detenerReconexion(); panelMostrado = false; try { if(window.AndroBT) AndroBT.desconectar(); } catch(e){} btActivo = false; servidor = ''; localStorage.removeItem('imandro_server'); cfg = null; mostrarConexion(); };
+  const c4 = mk('<div class="tarjeta"><h3>Información</h3><p>iMandro v1.9.9<br>Creador: Liesky Vázquez<br>© 2026 Liesky Vázquez · Todos los derechos reservados<br>Software libre · Licencia GPLv3</p></div>');
   cont.appendChild(c4);
 }
 $('#btnCable').onclick = () => conectar('http://127.0.0.1:8931');
@@ -1419,23 +2338,19 @@ window.addEventListener('orientationchange', () => setTimeout(ajustarProporcion,
 // El click que llega después del gesto se sigue suprimiendo (gestosPanel)
 // para que no queden «clicks fantasma» tras cambiar.
 let gestoX = null, deslizo = false;
-function cambiarPaginaDeslizando(dir){
-  const ps = paginasConAjustes();
-  const i = ps.findIndex(p => p.id === paginaActual);
-  const j = i + dir;
-  if(i < 0 || j < 0 || j >= ps.length) return false;
-  pedirVolteo(); paginaActual = ps[j].id; subpagina = 0; pintarPanel();
-  return true;
-}
 function deslizarPanel(dx, dy){
+  if(VISTA_EDITOR) return false; // en la vista previa arrastrar reordena (F-14): la subpágina se cambia con los puntos, las pestañas o el árbol
+  // Deslizar cambia SOLO la subpágina (etapa 1): al llegar al borde no
+  // cambia de principal; las principales solo se cambian tocando su
+  // icono de abajo (o de arriba).
   if(Math.abs(dx) < 56 || Math.abs(dx) <= 1.6 * Math.abs(dy)) return false;
   const dir = dx < 0 ? 1 : -1;
   const subs = window.__subsActual || 1;
   if(subs > 1 && paginaActual !== '__ajustes'){
-    if(dir === 1 && subpagina < subs - 1){ subpagina++; pintarPanel(); return true; }
-    if(dir === -1 && subpagina > 0){ subpagina--; pintarPanel(); return true; }
+    if(dir === 1 && subpagina < subs - 1){ pedirEntrada(1); subpagina++; pintarPanel(); return true; }
+    if(dir === -1 && subpagina > 0){ pedirEntrada(-1); subpagina--; pintarPanel(); return true; }
   }
-  return cambiarPaginaDeslizando(dir);
+  return false;
 }
 (function gestosPanel(){
   const zona = $('#contenido');
@@ -1457,15 +2372,147 @@ function deslizarPanel(dx, dy){
   zona.addEventListener('pointerup', e => { if(e.pointerType === 'mouse') fin(e.clientX, e.clientY); });
   zona.addEventListener('click', e => { if(deslizo){ e.stopPropagation(); e.preventDefault(); deslizo = false; } }, true);
 })();
+document.addEventListener('keydown', e => {
+  // Flechas del teclado (probar en la PC): cambian de subpágina, como el deslizamiento.
+  if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  if(paginaActual === '__ajustes' || !cfg) return;
+  const subs = window.__subsActual || 1;
+  const dir = e.key === 'ArrowRight' ? 1 : -1;
+  const n = subpagina + dir;
+  if(n >= 0 && n < subs){ pedirEntrada(dir); subpagina = n; pintarPanel(); }
+});
+// Simulación ?conexion= (etapa 1, solo demostración; la conexión REAL manda).
+function demoConexion(){
+  if(SIM_CONEXION === 'wifi' || SIM_CONEXION === 'usb' || SIM_CONEXION === 'bluetooth'){
+    tipoReal = SIM_CONEXION === 'usb' ? 'Cable USB' : (SIM_CONEXION === 'bluetooth' ? 'Bluetooth' : 'Wi-Fi');
+    if(panelMostrado) marcarConexion('ok');
+    return;
+  }
+  if(SIM_CONEXION === 'perdida'){
+    if(panelMostrado){ pararSondeo(); entrarReconexion(); }
+    else mostrarConexion();
+    return;
+  }
+  if(SIM_CONEXION === 'perdida401'){
+    if(panelMostrado) alPerderPermiso();
+    else mostrarConexion();
+    return;
+  }
+  if(SIM_CONEXION === 'perdida-pausado'){
+    mostrarConexion();
+    toast(MSG_EMPAREJAR_PAUSADO);
+    return;
+  }
+}
+// ---- Puente con el editor (vista previa) ----
+// El editor manda la página, el programa simulado, la configuración
+// (también sin guardar) y la selección; el panel contesta con la
+// página actual y con el botón seleccionado. Todo por postMessage.
+function subActualId(){
+  const pg = cfg && cfg.pages ? cfg.pages.find(x => x.id === paginaActual) : null;
+  const s = pg ? subsPaginadas(pg)[subpagina] : null;
+  return (s && s.id) || null;
+}
+function avisarPagina(){
+  if(!VISTA_EDITOR) return;
+  try{ window.parent.postMessage({type:'imandro:pagina', pagina: paginaActual, sub: subpagina, subId: subActualId()}, '*'); }catch(e){}
+}
+function avisarSeleccion(b, subObj){
+  if(!VISTA_EDITOR || !b) return;
+  try{ window.parent.postMessage({type:'imandro:seleccionar', pagina: paginaActual, sub: (subObj && subObj.id) || null, boton: b.id || '', nombre: b.name || ''}, '*'); }catch(e){}
+}
+function avisarMover(fromId, toId){
+  if(!VISTA_EDITOR) return;
+  try{ window.parent.postMessage({type:'imandro:mover', pagina: paginaActual, sub: subActualId(), from: fromId, to: toId}, '*'); }catch(e){}
+}
+function aplicarMarcaSeleccion(){
+  document.querySelectorAll('#contenido .sel-prev').forEach(x => x.classList.remove('sel-prev'));
+  if(!selVistaId) return;
+  let el = null;
+  document.querySelectorAll('#contenido [data-bid]').forEach(x => { if(x.dataset.bid === selVistaId && !el) el = x; });
+  if(el) el.classList.add('sel-prev');
+}
+function aplicarConfigVista(draft){
+  // La vista previa muestra la configuración del editor, también sin
+  // guardar: es el mismo render que el teléfono, con el borrador.
+  if(!draft || !Array.isArray(draft.pages)) return;
+  aplicarConfig(draft, true);
+}
+function aplicarProgramaVista(prog){
+  SIM_PROG_MSG = prog || '';
+  if(!cfg) return;
+  const fg = SIM_PROG_MSG;
+  if(fg !== ultimoFg){
+    ultimoFg = fg;
+    if(fg){
+      const p = cfg.pages.find(p => appCasa(p.app, fg));
+      if(p && p.id !== paginaActual){ paginaActual = p.id; subpagina = ULTIMAS_SUB[p.id] || 0; }
+    }
+  }
+  const vis = paginasVisibles();
+  window.__primeraPagina = vis[0].id;
+  if(paginaActual !== '__ajustes' && !vis.find(p => p.id === paginaActual)){ paginaActual = vis[0].id; subpagina = ULTIMAS_SUB[vis[0].id] || 0; }
+  pintarPanel();
+}
+window.addEventListener('message', ev => {
+  if(!VISTA_EDITOR) return;
+  const m = ev.data || {};
+  if(m.type === 'imandro:ir'){
+    if(m.pagina && cfg){
+      const pg = cfg.pages.find(p => p.id === m.pagina);
+      if(pg){
+        const subs = subsPaginadas(pg);
+        const ns = Math.max(0, Math.min(typeof m.sub === 'number' ? m.sub : 0, subs.length - 1));
+        if(paginaActual === m.pagina && subpagina === ns) return; // ya está ahí: sin repintar ni avisar
+        paginaActual = m.pagina; subpagina = ns; ULTIMAS_SUB[paginaActual] = subpagina;
+        pintarPanel();
+      }
+    }
+  } else if(m.type === 'imandro:config'){
+    aplicarConfigVista(m.cfg);
+  } else if(m.type === 'imandro:stats'){
+    aplicarStats(m.stats);
+  } else if(m.type === 'imandro:audio'){
+    aplicarAudio(m.audio);
+  } else if(m.type === 'imandro:programa'){
+    aplicarProgramaVista(m.programa || '');
+  } else if(m.type === 'imandro:seleccion'){
+    selVistaId = m.boton || null;
+    aplicarMarcaSeleccion();
+  } else if(m.type === 'imandro:destello'){
+    const bid = m.boton || '';
+    let el = null;
+    document.querySelectorAll('#contenido [data-bid]').forEach(x => { if(x.dataset.bid === bid && !el) el = x; });
+    if(el){ el.classList.remove('flash-prev'); void el.offsetWidth; el.classList.add('flash-prev'); setTimeout(() => el.classList.remove('flash-prev'), 700); }
+  }
+});
 (function inicia(){
   aplicaTema();
   aplicaPantalla();
   aplicaTamano();
   aplicaVista();
-  if(servidor){ conectar(servidor); }
+  // Vista previa del editor (4 dic 2026): NO corre su propio flujo de
+  // conexión ni de emparejamiento. El editor ya tiene el token y le
+  // empuja la configuración por postMessage; la vista previa solo
+  // renderiza. Sin esto, en localhost el panel pedía /api/config sin
+  // token, el servidor contestaba 401 y el sondeo la devolvía a la
+  // pantalla de emparejar cada 3 s aunque el editor ya le hubiera
+  // mandado la configuración. Fuera del editor, el flujo real de
+  // conexión y emparejamiento no cambia.
+  if(VISTA_EDITOR){
+    if(location.protocol.startsWith('http')) servidor = location.origin;
+    mostrarPanel();
+  }
+  else if(SIM_CONEXION === 'sin'){ mostrarConexion(); }
+  else if(servidor){ conectar(servidor); }
   else if(location.protocol.startsWith('http')){ conectar(location.origin); }
   else mostrarConexion();
   setInterval(pedirDescubiertas, 3000);
+  setInterval(actualizarStats, 2000);
+  actualizarStats();
+  setInterval(actualizarAudio, 2000);
+  actualizarAudio();
+  if(SIM_CONEXION) setTimeout(demoConexion, 1200);
 })();
 </script>
 </body>

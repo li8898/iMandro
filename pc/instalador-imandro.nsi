@@ -1,36 +1,49 @@
-; Instalador de iMandro v1.9.4 (PC) - Creador: Liesky Vazquez
+; Instalador de iMandro v1.9.9 (PC) - Creador: Liesky Vazquez
 Unicode true
 !include "MUI2.nsh"
 
 Name "iMandro"
-OutFile "..\entrega\Instalar-iMandro-v1.9.4.exe"
+OutFile "..\entrega\Instalar-iMandro-v1.9.9.exe"
 InstallDir "$LOCALAPPDATA\iMandro"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 Icon "icono.ico"
 UninstallIcon "icono.ico"
-VIProductVersion "1.9.4.0"
+VIProductVersion "1.9.9.0"
 VIAddVersionKey "ProductName" "iMandro"
 VIAddVersionKey "FileDescription" "Panel de control para la PC desde el telefono (tipo Stream Deck)"
-VIAddVersionKey "FileVersion" "1.9.4.0"
+VIAddVersionKey "FileVersion" "1.9.9.0"
 VIAddVersionKey "CompanyName" "Liesky Vazquez"
 VIAddVersionKey "LegalCopyright" "(c) 2026 Liesky Vazquez"
 
 !define MUI_ICON "icono.ico"
 !define MUI_UNICON "icono.ico"
+; Ventana estilo LYSSY (regla de Liesky, 2026-11-20), en el azul
+; de iMandro: panel lateral en la bienvenida y en la del
+; desinstalador, y cabecera en las páginas interiores.
+!define MUI_WELCOMEFINISHPAGE_BITMAP "bienvenida.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "bienvenida.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_BITMAP "cabecera.bmp"
+!define MUI_HEADERIMAGE_RIGHT
 !define MUI_WELCOMEPAGE_TITLE "iMandro"
 !define MUI_WELCOMEPAGE_TEXT "Este asistente instala iMandro en tu PC.$\r$\n$\r$\nCon iMandro conviertes tus telefonos en un panel de botones (tipo Stream Deck) para controlar esta PC y Photoshop por tu Wi-Fi local, sin internet.$\r$\n$\r$\nAl terminar, iMandro se abre en su propia ventana: ahi cambias los botones, los iconos y los colores, y todo llega solo a los telefonos. Cerrar la ventana no apaga iMandro: sigue en la bandeja, junto al reloj.$\r$\n$\r$\nPulsa Siguiente para continuar."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\python\pythonw.exe"
 !define MUI_FINISHPAGE_RUN_PARAMETERS "$\"$INSTDIR\aplicacion.py$\""
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir iMandro ahora"
-!define MUI_FINISHPAGE_TITLE "Instalación terminada"
+!define MUI_FINISHPAGE_TITLE "iMandro ya está en tu PC"
+!define MUI_FINISHPAGE_TEXT "La instalación terminó. Encontrarás iMandro en tu escritorio y en el menú Inicio, y su ventana se abre con su nuevo color: el azul."
+!define MUI_UNWELCOMEPAGE_TITLE "Desinstalar iMandro"
+!define MUI_UNWELCOMEPAGE_TEXT "Este asistente desinstala iMandro de tu PC.$\r$\n$\r$\nTu configuración y tu emparejamiento se quedan guardados por si lo vuelves a instalar.$\r$\n$\r$\nPulsa Siguiente para continuar."
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 
+!insertmacro MUI_UNPAGE_WELCOME
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_UNPAGE_FINISH
 
 !insertmacro MUI_LANGUAGE "Spanish"
 
@@ -77,7 +90,7 @@ Section "Instalar"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "UninstallString" "$\"$INSTDIR\Desinstalar.exe$\""
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayIcon" "$INSTDIR\icono.ico"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "Publisher" "Liesky Vazquez"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayVersion" "1.9.4"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayVersion" "1.9.9"
 SectionEnd
 
 Section "Uninstall"
