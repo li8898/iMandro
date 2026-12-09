@@ -1,6 +1,6 @@
 # Regenera bienvenida.bmp y cabecera.bmp del instalador de iMandro
 # con la versión indicada, en su color de identidad: el azul (1.9.7).
-# Es la ventana de instalador estilo LYSSY (regla de Liesky del
+# Es la ventana de instalador con panel lateral (regla de Liesky del
 # 2026-11-20) teñida del color de iMandro.
 # Uso: python3 generar_bienvenida.py 1.9.7
 import os

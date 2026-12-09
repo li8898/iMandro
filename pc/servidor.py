@@ -157,7 +157,7 @@ queda para su propia versión posterior):
 - Modelo v200: páginas con subpáginas con nombre («subs»), botones
   con tamaño («size»), favoritos («fav») y widgets («widget»: stats,
   ministat, audio, player); la configuración de fábrica es la de la
-  maqueta (4 principales, 10 subpáginas, 96 widgets). Migración
+  maqueta (4 principales, 10 subpáginas, 94 widgets). Migración
   «migrar_v200()»: una config 1.9.7 plana gana una subpágina por
   página, sin tocar «columns» ni «app». El protocolo sigue en 2.
 
@@ -169,13 +169,82 @@ Etapa 3 — audio, brillo, USB y No molestar reales:
   GET contesta nulls y POST ok False.
 - «ejectusb» expulsa el USB de verdad y «donotdisturb» alterna No
   molestar de verdad (antes los dos eran provisionales).
+
+1.9.10 — vista de cifras detalladas del panel nuevo (maqueta unida
+aprobada el 2026-12-08): leer_stats() gana GPU detallada (reloj,
+consumo, límite, ventilador), GHz de CPU, tiempo encendido, % de
+RAM, Wi-Fi (SSID y señal), TODOS los discos fijos, E/S de disco,
+los 3 procesos que más CPU usan y temperatura de CPU y de placa por
+un programa externo de temperaturas (sin él, esas dos van como
+null). Historial en anillo de 60 muestras para los gráficos (GET
+/api/historial, mismo token que /api/stats). Configuración nueva
+con qué cifras se ven. Nada de lo anterior cambia: los campos
+viejos siguen iguales. 1.9.12: de todo esto quedan solo los discos
+y su E/S; el resto se retiró (ver la entrada 1.9.12).
+
+1.9.11 — dos vistas nuevas del panel (maqueta aprobada el
+2026-12-08): métricas de un servidor externo genérico en formato
+abierto, con su lista de modelos, y uso en línea por día con aviso.
+Configuración nueva de entonces y endpoints propios. 1.9.12: las
+dos vistas se retiraron enteras, con su configuración y sus
+endpoints (ver la entrada 1.9.12). Nada de lo anterior cambia: los
+campos viejos siguen iguales.
+
+1.9.12 — limpieza aprobada el 2026-12-09 (maqueta de iconos):
+- De la 1.9.10 queda solo lo de los discos: TODOS los discos fijos
+  y su E/S en /api/stats, las minis 2x1 por disco visible en Estado
+  en vivo y los interruptores de discos en las propiedades del
+  widget «Estadísticas de la PC» (clave nueva «discos_visibles»).
+  Fuera: cifras de rendimiento fácil (reloj/consumo/ventilador de
+  GPU, GHz, tiempo encendida, % de RAM, Wi-Fi, Top 3), temperaturas
+  de CPU y de placa con su programa externo (y su carpeta lhm/ del
+  instalador), la vista de gráficos y GET /api/historial.
+- De la 1.9.11 no queda nada: fuera las dos vistas, sus endpoints
+  y sus claves de configuración.
+- Iconos nuevos de trazo fino (1,5 px): 4 de subpáginas de PC y 10
+  de botones de Programas y Sistema; las páginas principales ya
+  pueden cambiar su icono desde el editor (p.icon/p.iconData).
+- El código ya no lleva nombres de aplicaciones del usuario: los
+  botones de fábrica que abrían dos de ellas se quitaron (su
+  configuración personal no se toca: sus botones siguen ahí).
+
+1.9.13 — Estado en vivo por widgets separados (maqueta aprobada el
+2026-12-09, 5 cambios):
+- El widget único «stats» se sustituye por 6 widgets «stat» 2x2
+  (Procesador, Gráfica, Memoria RAM, Red Wi-Fi y un widget de disco
+  por disco visible, con «disco»: "C:"/"D:"); cada uno se mueve,
+  duplica y quita en el editor. La migración (_migrar_1913, en
+  migrar_v200 como _migrar_1912) sustituye el widget único en su
+  mismo sitio, toma los discos visibles de «discos_visibles» (que
+  _migrar_1912 ya trajo de «rendimiento») y borra las minis de disco
+  y Temp. GPU; también quita de la configuración los 3 botones de
+  listas del Reproductor si siguen siendo los de fábrica (abrir
+  Spotify.exe), y borra la clave «discos_visibles», que ya no lee
+  nadie: ver un disco es poner su widget, no verlo es quitarlo.
+- /api/stats: cada disco gana «used_gb» (total − libre), que el
+  panel enseña como cifra grande del widget de disco con su barra
+  de % usado y su lectura/escritura; el % de ocupación por disco
+  (busy_pct) sigue midiéndose pero no se enseña.
+- La baldosa «Brillo de la pantalla» enseña su número junto al
+  deslizador («Brillo 80 %») con el valor real de /api/audio; si no
+  se puede leer, «—», nunca inventado.
+- Paginación: las celdas de los widgets «stat» no cuentan para el
+  límite de 24 (no son botones), así que Estado en vivo (30 celdas:
+  6×4 + 6 de botones) no se parte en «Estado en vivo · 2»; si una
+  subpágina pasa de 24 por botones reales, la paginación mueve solo
+  botones, como siempre.
+- Iconos nuevos de trazo fino (1,5 px): cpu, gpu, ram, wifi.
 """
+
 import base64, ctypes, glob, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
+import base64, ctypes, glob, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
+import unicodedata
+import urllib.request
 from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = "1.9.9"
+VERSION = "1.9.13"
 # Identificador del protocolo PC <-> teléfono (1.7). La 1.6.2 y anteriores
 # no lo llevaban (para el panel cuentan como protocolo 1). Si el panel y la
 # PC no coinciden en protocolo, el panel avisa de que hay que actualizar
@@ -187,13 +256,14 @@ PROTOCOLO = 2
 # actualizar con el servidor), el panel avisa sin bloquear nada. El
 # panel de la PC siempre va en sync (lo sirve el servidor), así que
 # el aviso solo sale en el teléfono. Sube con cada versión del panel.
-PANEL_VERSION = 39
+PANEL_VERSION = 43
 CREADOR = "Liesky Vázquez"
 BASE = os.path.dirname(os.path.abspath(__file__))
 # 1.7.7: con el Python embebido del instalador, sys.path NO trae esta
 # carpeta (python312._pth), y un «import bandeja» moría en silencio:
 # la bandeja nunca arrancaba y nadie veía el error (la misma lección
-# del fallo de Liclick). La carpeta propia va la primera, antes de
+# de un fallo anterior con otra aplicación). La carpeta propia va la
+# primera, antes de
 # importar ningún módulo hermano.
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
@@ -245,13 +315,16 @@ SIN_VENTANA = 0x08000000 if ES_WINDOWS else 0
 
 # ---------------------------------------------------------------- configuración
 def boton(nombre, icono, color, accion, size=None, widget=None, fav=False,
-          stat=None, channel=None):
+          stat=None, channel=None, disco=None):
     """Un botón de la configuración. Los campos nuevos del modelo v200
     (etapa 1) solo se escriben cuando tienen valor: sin «size» es 1x1,
     sin «widget» es un botón normal, sin «fav» no es favorito.
-    «stat» solo va con widget «ministat» (disk|battery|temp|clock);
-    «channel» marca los canales del mezclador de la subpágina Mezcla,
-    que el panel dibuja como filas dentro del widget «audio»."""
+    «stat» solo va con widget «ministat» (disk|battery|temp|clock) o
+    con widget «stat» (cpu|gpu|ram|net|disk, 1.9.13); «disco» solo va
+    con widget «stat» y stat «disk» (la letra del disco que enseña ese
+    widget, p. ej. "C:"). «channel» marca los canales del mezclador de
+    la subpágina Mezcla, que el panel dibuja como filas dentro del
+    widget «audio»."""
     b = {"name": nombre, "icon": icono, "color": color, "action": accion}
     if size:
         b["size"] = size
@@ -263,6 +336,8 @@ def boton(nombre, icono, color, accion, size=None, widget=None, fav=False,
         b["stat"] = stat
     if channel:
         b["channel"] = channel
+    if disco:
+        b["disco"] = disco
     return b
 
 def h(keys):  return {"type": "hotkey", "keys": keys}
@@ -331,35 +406,37 @@ def pagina_herramientas():
 def config_por_defecto():
     """Configuración de fábrica del modelo v200 (etapa 1): el contenido
     de la maqueta del panel nuevo — 4 páginas principales, 10
-    subpáginas con nombre y 96 widgets:
+    subpáginas con nombre y 94 widgets:
       Photoshop 43 (Retoque 15, Herramientas 16, Acciones 12)
-      PC 40 (Estado en vivo 8, Programas 12, Sistema 17, Secuencias 3)
-      Música 13 (Reproductor 8, Mezcla 5) · Ajustes 0.
+      PC 41 (Estado en vivo 11, Programas 10, Sistema 17, Secuencias 3)
+      Música 10 (Reproductor 5, Mezcla 5) · Ajustes 0.
     Las 4 principales nacen sin programa («app»: null): es Liesky
     quien les pone uno en el editor si quiere. Todas con 4 columnas.
     Los iconos y colores son las claves de la maqueta (el panel nuevo
     las dibuja); las acciones salen de la 1.9.7 donde el botón ya
     existía (mismo atajo, herramienta exacta o acción de Photoshop)
     y de la maqueta donde es nuevo.
-    Conteo: sigue las baldosas del panel, con dos agrupaciones que el
-    panel ya hace así — el widget «stats» es UN botón que dibuja las
-    4 cifras (CPU, GPU, RAM, Red) como 4 baldosas 2x2 (16 celdas) y
-    el widget «audio» es UN botón que dibuja el mezclador; el
-    micrófono (su deslizador y «Silenciar micrófono») vive dentro
-    del widget audio, y los 4 canales (Photoshop, Spotify, Chrome,
-    Sistema) van como botones con «channel». En Reproductor, las 3
-    filas de «A continuación» van como botones que abren Spotify
-    (su lista real se cablea en la etapa 3). Tamaños: solo se escribe
-    «size» cuando no es 1x1 — «Suavizar piel» 2x2, «Separación de
-    frecuencias» y «Luces y sombras» 2x1, «Acción: Retrato» y
-    «Acción: Piel suave» 2x1, «PC en vivo» 2x2, «Abrir Photoshop»
-    de Estado en vivo 2x1, «Volumen» de Sistema 2x2, «Abrir
-    configuración» 2x1, «Brillo de la pantalla» 2x1 y las 3
-    secuencias 2x1. Celdas por subpágina (contando el widget stats
-    como lo dibuja el panel, 16): Retoque 20, Herramientas 16,
-    Acciones 14, Estado en vivo 24, Programas 12, Sistema 22,
-    Secuencias 6; Reproductor y Mezcla van por su modelo (el
-    reproductor y el mezclador no son rejilla de baldosas).
+    Conteo: sigue las baldosas del panel, con una agrupación que el
+    panel ya hace así — el widget «audio» es UN botón que dibuja el
+    mezclador; el micrófono (su deslizador y «Silenciar micrófono»)
+    vive dentro del widget audio, y los 4 canales (Photoshop,
+    Spotify, Chrome, Sistema) van como botones con «channel». En
+    Reproductor, las 3 filas de «A continuación» van dentro del
+    widget «player» (las 3 baldosas de listas de antes se quitaron
+    en la 1.9.13: las listas viven ahí). 1.9.13: cada estadística de
+    Estado en vivo es SU propio widget «stat» 2x2 (Procesador,
+    Gráfica, Memoria RAM, Red Wi-Fi y un widget de disco por disco,
+    C: y D:), cada uno movible, duplicable y quitable en el editor.
+    Tamaños: solo se escribe «size» cuando no es 1x1 — los 6 widgets
+    «stat» 2x2, «Suavizar piel» 2x2, «Separación de frecuencias» y
+    «Luces y sombras» 2x1, «Acción: Retrato» y «Acción: Piel suave»
+    2x1, «Abrir Photoshop» de Estado en vivo 2x1, «Volumen» de
+    Sistema 2x2, «Abrir configuración» 2x1, «Brillo de la pantalla»
+    2x1 y las 3 secuencias 2x1. Celdas por subpágina (contando cada
+    widget «stat» como lo dibuja el panel, 4): Retoque 20,
+    Herramientas 16, Acciones 14, Estado en vivo 30, Programas 10,
+    Sistema 22, Secuencias 6; Reproductor y Mezcla van por su modelo
+    (el reproductor y el mezclador no son rejilla de baldosas).
     Cableado (etapa 1): las órdenes del sistema de Sistema ya se
     ejecutan en _ejecutar_sistema() (suspend, shutdown, restart,
     monitoroff, emptyrecycle, taskmgr, ejectusb y donotdisturb,
@@ -372,6 +449,10 @@ def config_por_defecto():
     return {
         "app": "iMandro", "version": VERSION, "_rev": 1,
         "pcName": socket.gethostname(),
+        # 1.9.13: ya no hay clave «discos_visibles»: cada disco se ve
+        # con su propio widget «stat» (ver Estado en vivo) y para no
+        # verlo se quita el widget. La migración de la 1.9.13 borra la
+        # clave de las configuraciones que aún la traigan.
         "customIcons": {},
         "customButtons": {},
         "pages": [
@@ -429,44 +510,48 @@ def config_por_defecto():
              ]},
             {"id": "pc", "name": "PC", "icon": "monitor", "columns": 4, "app": None,
              "subs": [
-                 {"id": "pc-estado", "name": "Estado en vivo", "buttons": [
-                     # El panel dibuja este UN widget como CUATRO
-                     # baldosas 2x2 (Procesador, Gráfica, Memoria RAM,
-                     # Red Wi-Fi = 16 celdas): su «size» 2x2 es solo
-                     # el hueco que ocupa en la config, no lo que se
-                     # ve. No «corregirlo» a 4x4 ni a 1x1.
-                     boton("PC en vivo", "gauge", "teal", nada(), size="2x2", widget="stats"),
+                 {"id": "pc-estado", "name": "Estado en vivo", "icon": "pulse", "buttons": [
+                     # 1.9.13: cada estadística es SU propio widget
+                     # «stat» 2x2 (antes un solo widget «stats» dibujaba
+                     # las 5 baldosas). Cada uno se mueve, duplica y
+                     # quita en el editor; el «sub» es el modelo que la
+                     # baldosa enseña arriba a la derecha. Los widgets
+                     # de disco llevan su letra en «disco» (C: y D:,
+                     # como hasta ahora: en la 1.9.12 el panel dibujaba
+                     # una mini por disco visible, C: y D: en su PC).
+                     boton("Procesador", "cpu", "violet", nada(), size="2x2", widget="stat", stat="cpu"),
+                     boton("Gráfica", "gpu", "amber", nada(), size="2x2", widget="stat", stat="gpu"),
+                     boton("Memoria RAM", "ram", "teal", nada(), size="2x2", widget="stat", stat="ram"),
+                     boton("Red Wi-Fi", "wifi", "sky", nada(), size="2x2", widget="stat", stat="net"),
+                     boton("Disco C:", "drive", "violet", nada(), size="2x2", widget="stat", stat="disk", disco="C:"),
+                     boton("Disco D:", "drive", "violet", nada(), size="2x2", widget="stat", stat="disk", disco="D:"),
                      boton("Abrir Photoshop", "ps", "violet", abrir("photoshop"), size="2x1"),
                      boton("Volumen", "volume", "amber", nada()),
                      boton("Bloquear", "lock", "rose", sist("lock")),
-                     boton("Disco SSD", "drive", "sky", nada(), widget="ministat", stat="disk"),
                      boton("Batería UPS", "battery", "lime", nada(), widget="ministat", stat="battery"),
-                     boton("Temperatura gráfica", "thermo", "amber", nada(), widget="ministat", stat="temp"),
                      boton("Reloj", "clock", "neutral", nada(), widget="ministat", stat="clock"),
                  ]},
-                 {"id": "pc-programas", "name": "Programas", "buttons": [
+                 {"id": "pc-programas", "name": "Programas", "icon": "apps", "buttons": [
                      boton("Abrir Photoshop", "ps", "violet", abrir("photoshop")),
-                     boton("Abrir Chrome", "app", "sky", abrir("chrome.exe")),
-                     boton("Abrir Lightroom", "app", "sky", abrir("lightroom")),
+                     boton("Abrir Chrome", "chrome", "sky", abrir("chrome.exe")),
+                     boton("Abrir Lightroom", "photo", "sky", abrir("lightroom")),
                      boton("Abrir Explorador", "folder", "neutral", abrir("explorer.exe")),
                      boton("Abrir Spotify", "music", "teal", abrir("Spotify.exe")),
-                     boton("Abrir Word", "folder", "sky", abrir("WINWORD.EXE")),
-                     boton("Abrir Excel", "folder", "lime", abrir("EXCEL.EXE")),
-                     boton("Abrir LYSSY", "skin", "violet", abrir("LYSSY.exe")),
-                     boton("Abrir LICLICK", "app", "teal", abrir("LICLICK.exe")),
-                     boton("Abrir Notas", "folder", "neutral", abrir("notepad.exe")),
-                     boton("Abrir Calculadora", "clock", "neutral", abrir("calc.exe")),
-                     boton("Abrir Configuración", "key", "neutral", abrir("ms-settings:")),
+                     boton("Abrir Word", "word", "sky", abrir("WINWORD.EXE")),
+                     boton("Abrir Excel", "excel", "lime", abrir("EXCEL.EXE")),
+                       boton("Abrir Notas", "notes", "neutral", abrir("notepad.exe")),
+                     boton("Abrir Calculadora", "calc", "neutral", abrir("calc.exe")),
+                     boton("Abrir Configuración", "cog", "neutral", abrir("ms-settings:")),
                  ]},
-                 {"id": "pc-sistema", "name": "Sistema", "buttons": [
+                 {"id": "pc-sistema", "name": "Sistema", "icon": "sliders", "buttons": [
                      boton("Volumen", "volume", "amber", nada(), size="2x2"),
                      boton("Silencio", "volume", "rose", media("mute")),
                      boton("Bloquear", "lock", "rose", sist("lock")),
-                     boton("Suspender", "clock", "neutral", sist("suspend")),
-                     boton("Apagar", "blank", "rose", sist("shutdown")),
+                     boton("Suspender", "moon", "neutral", sist("suspend")),
+                     boton("Apagar", "power", "rose", sist("shutdown")),
                      boton("Reiniciar", "redo", "neutral", sist("restart")),
                      boton("Captura de pantalla", "crop", "teal", sist("screenshot")),
-                     boton("Abrir configuración", "key", "neutral", abrir("ms-settings:"), size="2x1"),
+                     boton("Abrir configuración", "cog", "neutral", abrir("ms-settings:"), size="2x1"),
                      boton("Brillo de la pantalla", "light", "amber", nada(), size="2x1"),
                      boton("Cambiar sonido", "volume", "sky", nada()),
                      boton("No molestar", "belloff", "rose", sist("donotdisturb")),
@@ -477,11 +562,11 @@ def config_por_defecto():
                      boton("Ir a Photoshop", "arrow", "sky", pag("photoshop")),
                      boton("Clic derecho", "mouse", "neutral", mouse("right")),
                  ]},
-                 {"id": "pc-secuencias", "name": "Secuencias", "buttons": [
+                 {"id": "pc-secuencias", "name": "Secuencias", "icon": "steps", "buttons": [
                      boton("Empezar a editar", "play", "violet",
-                           multi([abrir("photoshop"), abrir("LYSSY.exe"), abrir("fotos")]),
+                           multi([abrir("photoshop"), abrir("fotos")]),
                            size="2x1"),
-                     boton("Terminar el día", "clock", "amber",
+                     boton("Terminar el día", "moon", "amber",
                            multi([h("Ctrl+S"), h("Alt+F4"), sist("shutdown")]),
                            size="2x1"),
                      boton("Nueva secuencia", "blank", "neutral", nada(), size="2x1"),
@@ -495,9 +580,10 @@ def config_por_defecto():
                      boton("Reproducir / Pausar", "play", "teal", media("playpause")),
                      boton("Siguiente", "redo", "neutral", media("next")),
                      boton("Silencio", "volume", "rose", media("mute")),
-                     boton("Lista para editar", "music", "neutral", abrir("Spotify.exe")),
-                     boton("Quinceañera 2026", "music", "neutral", abrir("Spotify.exe")),
-                     boton("Música suave de estudio", "music", "neutral", abrir("Spotify.exe")),
+                     # 1.9.13: fuera las 3 baldosas de listas («Lista
+                     # para editar», «Quinceañera 2026», «Música suave
+                     # de estudio»): las listas viven dentro de
+                     # «Sonando ahora», en «A continuación».
                  ]},
                  {"id": "mu-mezcla", "name": "Mezcla", "buttons": [
                      boton("Audio por aplicación", "volume", "amber", nada(), size="2x2", widget="audio"),
@@ -507,7 +593,7 @@ def config_por_defecto():
                      boton("Sistema", "volume", "amber", nada(), channel="Sistema"),
                  ]},
              ]},
-            {"id": "ajustes", "name": "Ajustes", "icon": "gear", "columns": 4, "app": None,
+            {"id": "ajustes", "name": "Ajustes", "icon": "cog", "columns": 4, "app": None,
              "subs": [
                  {"id": "aj-ajustes", "name": "Ajustes", "buttons": []},
              ]},
@@ -919,6 +1005,219 @@ def migrar_v172():
                 b["icon"] = nuevos[accion["tool"]]
     guardar_config(subir_rev=False)
 
+def _migrar_1912():
+    """1.9.12: limpieza aprobada el 2026-12-09. Idempotente y sin
+    romper nada (corre en cada arranque, como las _asegurar de
+    antes; con todo ya migrado no cambia nada):
+    - Discos: la visibilidad pasa de la clave vieja «rendimiento»
+      (diskc, diskd…) a «discos_visibles» ({"c": true, "d": false});
+      un False puesto a mano sigue siendo False. Después se borra
+      «rendimiento» entera.
+    - Se borran las claves de las dos vistas retiradas de la 1.9.11.
+    - Iconos nuevos de trazo fino (1,5 px): los botones de fábrica
+      que aún llevan el icono viejo reciben el nuevo (solo si el
+      nombre y el icono viejo coinciden con los de fábrica: un icono
+      cambiado a mano no se toca). Las 4 subpáginas de PC reciben su
+      icono (pulse/apps/sliders/steps) si aún no tienen uno, y la
+      página Ajustes pasa de «gear» a «cog».
+    Devuelve True si cambió algo."""
+    cambio = False
+    # Discos: de «rendimiento» a «discos_visibles».
+    rend = CONFIG.get("rendimiento")
+    if isinstance(rend, dict):
+        vis = CONFIG.get("discos_visibles")
+        if not isinstance(vis, dict):
+            vis = {}
+            CONFIG["discos_visibles"] = vis
+        for clave, valor in list(rend.items()):
+            if (isinstance(clave, str) and clave.startswith("disk")
+                    and len(clave) == 5):
+                letra = clave[4:].lower()
+                if letra not in vis:
+                    vis[letra] = bool(valor)
+                    cambio = True
+    if "rendimiento" in CONFIG:
+        del CONFIG["rendimiento"]
+        cambio = True
+    if "servidor_ia" in CONFIG:
+        del CONFIG["servidor_ia"]
+        cambio = True
+    if "ia_linea" in CONFIG:
+        del CONFIG["ia_linea"]
+        cambio = True
+    # Iconos nuevos de los botones de fábrica (nombre + icono viejo).
+    nuevos_iconos = [
+        ("Abrir Chrome", "chrome", "app"),
+        ("Abrir Lightroom", "photo", "app"),
+        ("Abrir Word", "word", "folder"),
+        ("Abrir Excel", "excel", "folder"),
+        ("Abrir Notas", "notes", "folder"),
+        ("Abrir Calculadora", "calc", "clock"),
+        ("Abrir Configuración", "cog", "key"),
+        ("Abrir configuración", "cog", "key"),
+        ("Suspender", "moon", "clock"),
+        ("Apagar", "power", "blank"),
+        ("Terminar el día", "moon", "clock"),
+    ]
+    iconos_sub = {"pc-estado": "pulse", "pc-programas": "apps",
+                  "pc-sistema": "sliders", "pc-secuencias": "steps"}
+    for pg in CONFIG.get("pages", []) or []:
+        if not isinstance(pg, dict):
+            continue
+        if pg.get("id") == "ajustes" and pg.get("icon") == "gear":
+            pg["icon"] = "cog"
+            cambio = True
+        botones = []
+        for s in pg.get("subs", []) or []:
+            if not isinstance(s, dict):
+                continue
+            nuevo = iconos_sub.get(s.get("id"))
+            if nuevo and not s.get("icon"):
+                s["icon"] = nuevo
+                cambio = True
+            botones.extend(s.get("buttons", []) or [])
+        botones.extend(pg.get("buttons", []) or [])
+        for b in botones:
+            if not isinstance(b, dict):
+                continue
+            for nombre, nuevo, viejo in nuevos_iconos:
+                if b.get("name") == nombre and b.get("icon") == viejo:
+                    b["icon"] = nuevo
+                    cambio = True
+                    break
+    return cambio
+
+
+def _migrar_1913():
+    """1.9.13: Estado en vivo por widgets separados (maqueta aprobada
+    el 2026-12-09). Idempotente y sin romper nada (corre en cada
+    arranque, como _migrar_1912; con todo ya migrado no cambia nada):
+    - El widget único «stats» («Estadísticas de la PC») se sustituye
+      en su mismo sitio por 6 widgets «stat» 2x2: Procesador, Gráfica,
+      Memoria RAM, Red Wi-Fi y un widget de disco por cada disco
+      visible, con «disco»: "C:"/"D:". Los discos visibles son los
+      que da _discos() en esta PC menos los apagados en
+      «discos_visibles» (ausente = visible; _migrar_1912 ya trajo ahí
+      los que la 1.9.10 guardaba en «rendimiento»). La mini de disco
+      de la configuración no lleva «letra» (es un solo botón
+      «Disco SSD»), así que las letras salen de los discos reales de
+      la PC, no de la mini.
+    - Se borran las minis de disco (stat "disk") y de Temp. GPU (stat
+      "temp"): el widget de disco ya enseña usado + lectura/escritura
+      y la baldosa Gráfica ya enseña la temperatura. Se quedan
+      Batería UPS y Reloj.
+    - Se quitan los 3 botones de listas del Reproductor («Lista para
+      editar», «Quinceañera 2026», «Música suave de estudio») SOLO si
+      siguen siendo los de fábrica (abrir Spotify.exe): si el botón
+      con ese nombre fue editado (otro programa u otra acción), se
+      deja. Ningún otro botón se toca: sus botones personales
+      (tus botones personales) se quedan.
+    - Se borra la clave «discos_visibles»: ya no la lee nadie (ver un
+      disco es poner su widget, no verlo es quitarlo).
+    Los widgets nuevos nacen SIN «id»: migrar_ids_botones() (que corre
+    después en cargar_config) les asigna uno estable. La copia .bak
+    de antes de migrar la hace guardar_config(), como siempre.
+    Devuelve True si cambió algo."""
+    cambio = False
+
+    def _nombre_disco(letra):
+        # Como etiquetaFilaDisco() del panel: «Disco C:» en Windows;
+        # en Linux el punto de montaje, con su último tramo.
+        L = str(letra or "")
+        if L == "/":
+            return "Disco /"
+        if len(L) == 1:
+            return "Disco " + L + ":"
+        if len(L) == 2 and L[1] == ":":
+            return "Disco " + L
+        trozos = [t for t in L.split("/") if t]
+        return "Disco " + (trozos[-1] if trozos else L)
+
+    try:
+        discos_reales = [d.get("letter") for d in _discos()
+                         if isinstance(d, dict) and d.get("letter")]
+    except Exception:
+        discos_reales = []
+    vis = CONFIG.get("discos_visibles")
+    if not isinstance(vis, dict):
+        vis = {}
+    letras = [L for L in discos_reales
+              if vis.get(str(L).lower()) is not False]
+    if not letras:
+        # Sin discos legibles: valen las letras de «discos_visibles»
+        # que no estén apagadas (una sola letra, como "c").
+        letras = [k.upper() + ":" for k, v in sorted(vis.items())
+                  if v is not False and isinstance(k, str) and len(k) == 1]
+    nuevos_stat = [
+        {"name": "Procesador", "icon": "cpu", "color": "violet",
+         "stat": "cpu"},
+        {"name": "Gráfica", "icon": "gpu", "color": "amber",
+         "stat": "gpu"},
+        {"name": "Memoria RAM", "icon": "ram", "color": "teal",
+         "stat": "ram"},
+        {"name": "Red Wi-Fi", "icon": "wifi", "color": "sky",
+         "stat": "net"},
+    ]
+    for letra in letras:
+        nuevos_stat.append({"name": _nombre_disco(letra), "icon": "drive",
+                            "color": "violet", "stat": "disk",
+                            "disco": letra})
+
+    def _listas_botones(pg):
+        listas = []
+        for s in pg.get("subs", []) or []:
+            if isinstance(s, dict) and isinstance(s.get("buttons"), list):
+                listas.append(s["buttons"])
+        if isinstance(pg.get("buttons"), list):
+            listas.append(pg["buttons"])
+        return listas
+
+    nombres_listas = ("Lista para editar", "Quinceañera 2026",
+                      "Música suave de estudio")
+    for pg in CONFIG.get("pages", []) or []:
+        if not isinstance(pg, dict):
+            continue
+        for botones in _listas_botones(pg):
+            i = 0
+            while i < len(botones):
+                b = botones[i]
+                if isinstance(b, dict) and b.get("widget") == "stats":
+                    nuevos = []
+                    for n in nuevos_stat:
+                        w = {"name": n["name"], "icon": n["icon"],
+                             "color": n["color"],
+                             "action": {"type": "none"}, "size": "2x2",
+                             "widget": "stat", "stat": n["stat"]}
+                        if n.get("disco"):
+                            w["disco"] = n["disco"]
+                        nuevos.append(w)
+                    botones[i:i + 1] = nuevos
+                    i += len(nuevos)
+                    cambio = True
+                    continue
+                i += 1
+            antes = len(botones)
+            botones[:] = [b for b in botones
+                          if not (isinstance(b, dict)
+                                  and b.get("widget") == "ministat"
+                                  and b.get("stat") in ("disk", "temp"))]
+            if len(botones) != antes:
+                cambio = True
+            antes = len(botones)
+            botones[:] = [b for b in botones
+                          if not (isinstance(b, dict)
+                                  and b.get("name") in nombres_listas
+                                  and isinstance(b.get("action"), dict)
+                                  and b["action"].get("type") == "open"
+                                  and b["action"].get("target") == "Spotify.exe")]
+            if len(botones) != antes:
+                cambio = True
+    if "discos_visibles" in CONFIG:
+        del CONFIG["discos_visibles"]
+        cambio = True
+    return cambio
+
+
 def migrar_v200():
     """Etapa 1 (v200): las páginas pasan del formato plano de la 1.9.7
     ({buttons} en la página) al modelo con subpáginas con nombre.
@@ -929,7 +1228,17 @@ def migrar_v200():
     Se hace una sola vez (marca «_v200», como las migraciones de
     siempre); con las subpáginas ya puestas no cambia nada. Las
     páginas nuevas que cree el editor ya nacen con «subs» y con
-    «columns»: 4."""
+    «columns»: 4.
+    1.9.12: además migra la limpieza de esa versión (ver
+    _migrar_1912), también en configuraciones que ya pasaron por
+    esta migración. 1.9.13: además migra los widgets separados de
+    Estado en vivo (ver _migrar_1913), que corre DESPUÉS de
+    _migrar_1912 porque lee «discos_visibles» (que esa trae de
+    «rendimiento»)."""
+    cambio = _migrar_1912()
+    cambio = _migrar_1913() or cambio
+    if cambio:
+        guardar_config(subir_rev=False)
     if CONFIG.get("_v200"):
         return
     CONFIG["_v200"] = True
@@ -1088,6 +1397,19 @@ def _kernel32():
         k.GetVolumeNameForVolumeMountPointW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR,
                                                         wintypes.DWORD]
         k.GetVolumeNameForVolumeMountPointW.restype = wintypes.BOOL
+        # 1.9.10: discos fijos.
+        k.GetDiskFreeSpaceExW.argtypes = [wintypes.LPCWSTR,
+                                          ctypes.POINTER(ctypes.c_ulonglong),
+                                          ctypes.POINTER(ctypes.c_ulonglong),
+                                          ctypes.POINTER(ctypes.c_ulonglong)]
+        k.GetDiskFreeSpaceExW.restype = wintypes.BOOL
+        k.GetVolumeInformationW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR,
+                                            wintypes.DWORD,
+                                            ctypes.POINTER(wintypes.DWORD),
+                                            ctypes.POINTER(wintypes.DWORD),
+                                            ctypes.POINTER(wintypes.DWORD),
+                                            wintypes.LPWSTR, wintypes.DWORD]
+        k.GetVolumeInformationW.restype = wintypes.BOOL
         # 1.9.9 (_bus_tipo): tipo de bus por IOCTL, sin depender del
         # árbol de dispositivos.
         k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
@@ -1268,9 +1590,7 @@ def fg_elevado():
 # como el resto del servidor. Caché de 2 s: el panel sondea cada 2 s y las
 # tasas (CPU, red) necesitan dos muestras para el delta.
 # Lo que NO se puede leer se devuelve como null — nunca se inventa un
-# número que parezca real. Temperatura de CPU: sin lectura fiable con la
-# librería estándar en Windows (necesitaría LibreHardwareMonitor o similar);
-# el panel enseña los hilos en su lugar (ver LEEME-etapa1.md).
+# número que parezca real.
 _stats_cache = {"t": 0.0, "v": None}
 _stats_prev = {"cpu": None, "red": None}   # muestras anteriores para los deltas
 _stats_gpu = {"t": 0.0, "v": None}        # nvidia-smi se cachea 5 s aparte
@@ -1452,16 +1772,36 @@ def _bateria():
         return None, None, None
 
 
+def _num_o_none(texto):
+    """Un número de texto, o None si no lo es («N/A», vacío, basura).
+    nvidia-smi escribe «N/A» cuando la tarjeta no da ese dato (por
+    ejemplo, el ventilador en una gráfica pasiva): eso es un null,
+    nunca un 0 inventado."""
+    try:
+        if texto is None:
+            return None
+        t = str(texto).strip()
+        if not t or t.upper() in ("N/A", "[N/A]", "NAN", "NONE"):
+            return None
+        return float(t)
+    except Exception:
+        return None
+
+
 def _gpu_nvidia():
-    """(uso_%, temp_C, mem_usada_GB, mem_total_GB) por nvidia-smi, o None."""
+    """(uso_%, temp_C, mem_usada_GB, mem_total_GB) por nvidia-smi,
+    o None. 1.9.10-1.9.11: la consulta traía además reloj, consumo,
+    límite y ventilador; 1.9.12 los quita (esas cifras se retiraron)
+    y vuelve a las 4 columnas de siempre, en la MISMA llamada
+    cacheada de siempre (5 s)."""
     ahora = time.time()
-    if _stats_gpu["v"] is not None and ahora - _stats_gpu["t"] < 5.0:
+    if _stats_gpu["t"] and ahora - _stats_gpu["t"] < 5.0:
         return _stats_gpu["v"]
     v = None
     try:
         candidatos = ["nvidia-smi"]
         if ES_WINDOWS:
-            candidatos.append(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"),
+            candidatos.append(os.path.join(os.environ.get("SystemRoot", r"C:\\Windows"),
                                            "System32", "nvidia-smi.exe"))
         for exe in candidatos:
             try:
@@ -1476,8 +1816,14 @@ def _gpu_nvidia():
             partes = [p.strip() for p in r.stdout.strip().splitlines()[0].split(",")]
             if len(partes) < 4:
                 continue
-            v = (int(float(partes[0])), int(float(partes[1])),
-                 round(float(partes[2]) / 1024, 1), round(float(partes[3]) / 1024, 1))
+            uso = _num_o_none(partes[0])
+            temp = _num_o_none(partes[1])
+            mem_usada = _num_o_none(partes[2])
+            mem_total = _num_o_none(partes[3])
+            v = (int(uso) if uso is not None else None,
+                 int(temp) if temp is not None else None,
+                 round(mem_usada / 1024, 1) if mem_usada is not None else None,
+                 round(mem_total / 1024, 1) if mem_total is not None else None)
             break
     except Exception:
         v = None
@@ -1485,13 +1831,391 @@ def _gpu_nvidia():
     return v
 
 
+# ------------------------------------------- Discos y E/S (1.9.10)
+# Los lectores de discos (todos los fijos) y de E/S de disco viven
+# aquí, junto a los lectores viejos, con las mismas reglas: solo
+# librería estándar + ctypes/subprocess, cada lectura en su propio
+# try en leer_stats() (si una falla, esa va como null y las demás
+# salen) y ningún número inventado. Lo que solo existe en Windows
+# (discos por ctypes, E/S por wmic) sale como null o [] en Linux.
+# 1.9.12: las cifras de rendimiento fácil (GHz, tiempo encendida,
+# Wi-Fi, Top 3, temperaturas de CPU/placa) y sus lectores se
+# retiraron; quedan solo los discos y su E/S.
+_stats_lento_clave = {}
+
+
+def _lento_cacheado(clave, segundos, funcion):
+    """Caché genérica de 5 s para las lecturas que cuestan un proceso
+    hijo (wmic, netsh, GHz): el panel sondea cada 2 s y un wmic puede
+    tardar medio segundo; sin caché, cada sondeo pagaría ese coste.
+    Cada clave tiene su propio hueco; un None también se cachea (que
+    no haya Wi-Fi no se vuelve a preguntar cada 2 s)."""
+    ahora = time.time()
+    hueco = _stats_lento_clave.get(clave)
+    if hueco is not None and ahora - hueco["t"] < segundos:
+        return hueco["v"]
+    v = None
+    try:
+        v = funcion()
+    except Exception:
+        v = None
+    _stats_lento_clave[clave] = {"t": ahora, "v": v}
+    return v
+
+
+def _discos():
+    """TODOS los discos fijos: [{letter, label, free_gb, total_gb,
+    used_gb}]. 1.9.13: «used_gb» es total − libre (lo enseña el widget
+    de disco como cifra grande). Windows: GetLogicalDrives + GetDriveTypeW (solo DRIVE_FIXED=3:
+    ni CD/DVD ni USB ni red) + GetDiskFreeSpaceExW para el espacio +
+    GetVolumeInformationW para el nombre del volumen (si no se puede
+    leer, la etiqueta es la letra). Linux: /proc/mounts + os.statvfs
+    (solo sistemas de archivos de disco: ext4, xfs, btrfs, ntfs,
+    vfat, exfat, fuseblk y overlay; sin duplicar el mismo
+    dispositivo); «letter» es el punto de montaje («/») y «label»
+    queda «» porque el nombre del volumen no se lee sin blkid."""
+    discos = []
+    try:
+        if ES_WINDOWS:
+            k = _kernel32()
+            mascara = k.GetLogicalDrives()
+            for i in range(26):
+                if not (mascara >> i) & 1:
+                    continue
+                letra = chr(65 + i) + ":"
+                raiz = letra + "\\"
+                try:
+                    if k.GetDriveTypeW(raiz) != 3:  # DRIVE_FIXED
+                        continue
+                except Exception:
+                    continue
+                libre = ctypes.c_ulonglong(0)
+                total = ctypes.c_ulonglong(0)
+                try:
+                    if not k.GetDiskFreeSpaceExW(raiz, ctypes.byref(libre),
+                                                 ctypes.byref(total), None):
+                        continue
+                except Exception:
+                    continue
+                etiqueta = ""
+                try:
+                    buf = ctypes.create_unicode_buffer(261)
+                    if k.GetVolumeInformationW(raiz, buf, 261, None, None,
+                                               None, None, 0):
+                        etiqueta = buf.value or ""
+                except Exception:
+                    etiqueta = ""
+                discos.append({"letter": letra,
+                               "label": etiqueta or letra,
+                               "free_gb": round(libre.value / 1e9, 1),
+                               "total_gb": round(total.value / 1e9, 1),
+                               # 1.9.13: el usado (total − libre) lo
+                               # enseña el widget de disco como cifra
+                               # grande, con su barra de % usado.
+                               "used_gb": round((total.value - libre.value) / 1e9, 1)})
+            discos.sort(key=lambda d: d["letter"])
+            return discos
+        vistos = set()
+        permitidos = {"ext4", "xfs", "btrfs", "ntfs", "ntfs3", "vfat",
+                      "exfat", "fuseblk", "overlay"}
+        with open("/proc/mounts", "r", encoding="utf-8") as f:
+            for linea in f:
+                partes = linea.split()
+                if len(partes) < 3:
+                    continue
+                dispositivo, punto, tipo = partes[0], partes[1], partes[2]
+                if tipo not in permitidos or dispositivo in vistos:
+                    continue
+                if punto.startswith(("/sys", "/proc", "/dev", "/run", "/snap")):
+                    continue
+                try:
+                    st = os.statvfs(punto)
+                except Exception:
+                    continue
+                vistos.add(dispositivo)
+                discos.append({"letter": punto, "label": "",
+                               "free_gb": round(st.f_bavail * st.f_frsize / 1e9, 1),
+                               "total_gb": round(st.f_blocks * st.f_frsize / 1e9, 1),
+                               # 1.9.13: el usado (total − libre), como
+                               # en Windows.
+                               "used_gb": round((st.f_blocks - st.f_bavail) * st.f_frsize / 1e9, 1)})
+        discos.sort(key=lambda d: d["letter"])
+    except Exception:
+        pass
+    return discos
+
+
+def _wmic_tabla(clase, campos):
+    """Una tabla de wmic «path <clase> get <campos> /value» como lista
+    de dicts (un dict por bloque, separados por líneas en blanco).
+    Vía única para top y E/S de disco: sin «where» (la cláusula
+    where con comillas es frágil sin shell; se filtra en Python).
+    Si wmic no está (Windows 11 nuevos), lista vacía y el llamante
+    pone nulls. Caché de 5 s por clase+campos."""
+    def _lee():
+        if not ES_WINDOWS:
+            return []
+        try:
+            r = subprocess.run(["wmic", "path", clase, "get",
+                                ",".join(campos), "/value"],
+                               capture_output=True, text=True, timeout=10,
+                               creationflags=SIN_VENTANA)
+        except Exception:
+            return []
+        if r.returncode != 0:
+            return []
+        filas = []
+        actual = {}
+        for linea in (r.stdout or "").splitlines():
+            t = linea.strip()
+            if not t:
+                if actual:
+                    filas.append(actual)
+                    actual = {}
+                continue
+            if "=" in t:
+                clave, valor = t.split("=", 1)
+                actual[clave.strip()] = valor.strip()
+        if actual:
+            filas.append(actual)
+        return filas
+    return _lento_cacheado("wmic:" + clase + ":" + ",".join(campos), 5.0, _lee)
+
+
+_disk_io_prev = {"t": 0.0, "lectura": 0, "escritura": 0, "ms": 0}
+
+
+def _disk_io():
+    """{busy_pct, read_mbs, write_mbs} del disco (todos number|null).
+    Windows: contadores ya formateados de
+    Win32_PerfFormattedData_PerfDisk_PhysicalDisk, instancia «_Total»
+    (PercentDiskTime = % de tiempo ocupado; DiskReadBytesPerSec y
+    DiskWriteBytesPerSec ya son tasas, sin necesitar dos muestras).
+    Se eligió wmic frente a PDH por ctypes: PDH exige abrir la
+    consulta, añadir contadores y recoger DOS veces con su espera
+    entre medias (o el primer valor sale 0), mientras que WMI ya
+    trae el valor formateado en una sola llamada; el precio es que
+    wmic tarda ~0,5 s y por eso va con caché de 5 s. Si wmic no
+    está, nulls. Linux: /proc/diskstats, suma de los discos físicos
+    (sd*, nvme*, hd*, vd*; sin particiones ni loop/ram): tasas por
+    diferencia entre lecturas (sectores de 512 B) y ocupación por el
+    campo de ms de E/S entre lecturas; la primera lectura no tiene
+    con qué comparar y da nulls."""
+    try:
+        if ES_WINDOWS:
+            for fila in _wmic_tabla("Win32_PerfFormattedData_PerfDisk_PhysicalDisk",
+                                    ["Name", "DiskReadBytesPerSec",
+                                     "DiskWriteBytesPerSec", "PercentDiskTime"]):
+                if (fila.get("Name") or "") == "_Total":
+                    lectura = _num_o_none(fila.get("DiskReadBytesPerSec"))
+                    escritura = _num_o_none(fila.get("DiskWriteBytesPerSec"))
+                    ocupado = _num_o_none(fila.get("PercentDiskTime"))
+                    return {"busy_pct": round(ocupado, 1) if ocupado is not None else None,
+                            "read_mbs": round(lectura / 1e6, 2) if lectura is not None else None,
+                            "write_mbs": round(escritura / 1e6, 2) if escritura is not None else None}
+            return {"busy_pct": None, "read_mbs": None, "write_mbs": None}
+        lectura = escritura = ms = 0
+        with open("/proc/diskstats", "r", encoding="utf-8") as f:
+            for linea in f:
+                partes = linea.split()
+                if len(partes) < 14:
+                    continue
+                nombre = partes[2]
+                es_fisico = (nombre.startswith(("sd", "hd", "vd")) and nombre[-1].isalpha()) or \
+                            nombre.startswith("nvme")
+                # nvme0n1 es disco; nvme0n1p1 es partición (termina en
+                # «p<número>»): se excluye por el sufijo.
+                if nombre.startswith("nvme") and "p" in nombre[4:]:
+                    es_fisico = False
+                if not es_fisico:
+                    continue
+                lectura += int(partes[5])
+                escritura += int(partes[9])
+                ms += int(partes[12])
+        ahora = time.time()
+        prev = _disk_io_prev
+        if prev["t"] == 0.0:
+            _disk_io_prev.update({"t": ahora, "lectura": lectura,
+                                  "escritura": escritura, "ms": ms})
+            return {"busy_pct": None, "read_mbs": None, "write_mbs": None}
+        dt = ahora - prev["t"]
+        if dt <= 0:
+            return {"busy_pct": None, "read_mbs": None, "write_mbs": None}
+        # OJO: «prev» ES el mismo dict que _disk_io_prev: los deltas
+        # se sacan a variables ANTES de actualizarlo, porque si no
+        # la lectura/escritura salen siempre 0,0 (mismo fallo de
+        # alias que en _top: el dict ya trae los valores nuevos
+        # cuando se evalúa el return).
+        d_lectura = max(0, lectura - prev["lectura"])
+        d_escritura = max(0, escritura - prev["escritura"])
+        ocupado = min(100.0, max(0.0, (ms - prev["ms"]) / (dt * 1000.0) * 100.0))
+        _disk_io_prev.update({"t": ahora, "lectura": lectura,
+                              "escritura": escritura, "ms": ms})
+        return {"busy_pct": round(ocupado, 1),
+                "read_mbs": round(d_lectura * 512 / dt / 1e6, 2),
+                "write_mbs": round(d_escritura * 512 / dt / 1e6, 2)}
+    except Exception:
+        return {"busy_pct": None, "read_mbs": None, "write_mbs": None}
+
+
+_disk_io_disco_prev = {}  # nombre en diskstats -> {"t", "lectura", "escritura", "ms"}
+
+
+def _disco_a_nombre_diskstats(dispositivo, nombres_diskstats):
+    """Nombre en /proc/diskstats de un dispositivo de /proc/mounts
+    (Linux). /dev/sda1 -> «sda1» (tal cual, si está en diskstats);
+    /dev/mapper/rv -> «dm-0»: el nombre del mapa sale de
+    /sys/class/block/dm-*/dm/name, porque en contenedores el nodo
+    /dev/mapper/rv no existe como enlace (su basename «rv» no está
+    en diskstats). None si no es un dispositivo de bloques con
+    contadores (overlay, tmpfs, loop, ram...)."""
+    try:
+        if not dispositivo or not dispositivo.startswith("/dev/"):
+            return None
+        base = os.path.basename(dispositivo)
+        if not base or base.startswith(("loop", "ram")):
+            return None
+        if base in nombres_diskstats:
+            return base
+        # Mapa de dispositivo (p. ej. /dev/mapper/rv -> dm-0).
+        if dispositivo.startswith("/dev/mapper/"):
+            try:
+                candidatos = os.listdir("/sys/class/block")
+            except Exception:
+                candidatos = []
+            for candidato in candidatos:
+                if not candidato.startswith("dm-"):
+                    continue
+                try:
+                    with open("/sys/class/block/%s/dm/name" % candidato,
+                              "r", encoding="utf-8") as f:
+                        if f.read().strip() == base and \
+                                candidato in nombres_diskstats:
+                            return candidato
+                except Exception:
+                    continue
+        return None
+    except Exception:
+        return None
+
+
+def _disk_io_por_disco():
+    """{letra: {read_mbs, write_mbs, busy_pct}} por disco (1.9.12).
+    Hacía falta porque disk_io es GLOBAL (toda la actividad junta)
+    y repetir sus cifras en cada fila de disco habría enseñado lo
+    mismo en C: que en D:, como si cada disco leyera lo mismo. La
+    letra es la de _discos() (C: en Windows, punto de montaje en
+    Linux). Windows: LogicalDisk por letra, contadores ya formateados
+    (tasa por segundo, sin necesitar dos muestras). Linux: contadores
+    de /proc/diskstats del dispositivo de cada montaje (misma pasada
+    que _discos: solo fs de disco, sin duplicar dispositivo); tasas
+    por diferencia entre lecturas, como _disk_io. Si un disco no se
+    puede medir (overlay sin dispositivo propio, p. ej. «/» en el
+    entorno de pruebas) no sale en el dict y el panel enseña «—»:
+    nunca un número inventado. La primera lectura no tiene con qué
+    comparar y da nulls."""
+    try:
+        if ES_WINDOWS:
+            salida = {}
+            for fila in _wmic_tabla("Win32_PerfFormattedData_PerfDisk_LogicalDisk",
+                                    ["Name", "DiskReadBytesPerSec",
+                                     "DiskWriteBytesPerSec", "PercentDiskTime"]):
+                nombre = (fila.get("Name") or "").strip()
+                if not nombre or nombre == "_Total":
+                    continue
+                lectura = _num_o_none(fila.get("DiskReadBytesPerSec"))
+                escritura = _num_o_none(fila.get("DiskWriteBytesPerSec"))
+                ocupado = _num_o_none(fila.get("PercentDiskTime"))
+                salida[nombre] = {
+                    "read_mbs": round(lectura / 1e6, 2) if lectura is not None else None,
+                    "write_mbs": round(escritura / 1e6, 2) if escritura is not None else None,
+                    "busy_pct": round(ocupado, 1) if ocupado is not None else None}
+            return salida
+        permitidos = {"ext4", "xfs", "btrfs", "ntfs", "ntfs3", "vfat",
+                      "exfat", "fuseblk", "overlay"}
+        # Contadores actuales de todos los discos (sus nombres
+        # también sirven para resolver el nombre en diskstats de
+        # cada dispositivo de montaje).
+        actual = {}
+        with open("/proc/diskstats", "r", encoding="utf-8") as f:
+            for linea in f:
+                partes = linea.split()
+                if len(partes) < 14:
+                    continue
+                actual[partes[2]] = (int(partes[5]), int(partes[9]),
+                                     int(partes[12]))
+        mapa = {}  # punto de montaje -> nombre en diskstats
+        vistos = set()
+        with open("/proc/mounts", "r", encoding="utf-8") as f:
+            for linea in f:
+                partes = linea.split()
+                if len(partes) < 3:
+                    continue
+                dispositivo, punto, tipo = partes[0], partes[1], partes[2]
+                if tipo not in permitidos or dispositivo in vistos:
+                    continue
+                if punto.startswith(("/sys", "/proc", "/dev", "/run", "/snap")):
+                    continue
+                vistos.add(dispositivo)
+                nombre = _disco_a_nombre_diskstats(dispositivo, actual)
+                if nombre:
+                    mapa[punto] = nombre
+        if not mapa:
+            return {}
+        ahora = time.time()
+        salida = {}
+        for punto, nombre in mapa.items():
+            if nombre not in actual:
+                continue
+            lectura, escritura, ms = actual[nombre]
+            prev = _disk_io_disco_prev.get(nombre)
+            if prev is None:
+                _disk_io_disco_prev[nombre] = {"t": ahora, "lectura": lectura,
+                                               "escritura": escritura, "ms": ms}
+                salida[punto] = {"read_mbs": None, "write_mbs": None,
+                                 "busy_pct": None}
+                continue
+            dt = ahora - prev["t"]
+            if dt <= 0:
+                salida[punto] = {"read_mbs": None, "write_mbs": None,
+                                 "busy_pct": None}
+            else:
+                d_lectura = max(0, lectura - prev["lectura"])
+                d_escritura = max(0, escritura - prev["escritura"])
+                ocupado = min(100.0, max(0.0, (ms - prev["ms"]) / (dt * 1000.0) * 100.0))
+                salida[punto] = {"read_mbs": round(d_lectura * 512 / dt / 1e6, 2),
+                                 "write_mbs": round(d_escritura * 512 / dt / 1e6, 2),
+                                 "busy_pct": round(ocupado, 1)}
+            _disk_io_disco_prev[nombre] = {"t": ahora, "lectura": lectura,
+                                           "escritura": escritura, "ms": ms}
+        return salida
+    except Exception:
+        return {}
+
+
+_top_prev = {"t": 0.0, "procs": {}, "total": 0}
+
+
 def leer_stats():
     """El cuerpo de GET /api/stats (con caché de 2 s). Cada lectura va en
-    su propio try: si una falla, esa va como null y las demás salen."""
+    su propio try: si una falla, esa va como null y las demás salen.
+    1.9.10: a los campos de siempre se suman disks (TODOS los discos
+    fijos: letra, etiqueta, libre/total) y disk_io (actividad y
+    lectura/escritura en MB/s). 1.9.12: las cifras de rendimiento
+    fácil (reloj/consumo/ventilador de GPU, GHz, tiempo encendida,
+    % de RAM, Wi-Fi, Top 3, temperaturas de CPU y de placa) se
+    retiraron; los campos viejos no cambian ni de nombre ni de
+    forma, y disks/disk_io siguen iguales. 1.9.12 (fila de disco):
+    disk_io suma «por_disco» {letra: {read_mbs, write_mbs, busy_pct}}
+    con la lectura/escritura de CADA disco, porque el disk_io global
+    no sirve para enseñar una fila por disco (repetiría lo mismo en
+    todos). 1.9.13: cada disco de «disks» gana «used_gb» (total −
+    libre), que el widget de disco enseña como cifra grande con su
+    barra de % usado; busy_pct sigue midiéndose pero no se enseña."""
     ahora = time.time()
     if _stats_cache["v"] is not None and ahora - _stats_cache["t"] < 2.0:
         return _stats_cache["v"]
-    v = {"ok": True, "cpu_pct": None, "cpu_temp_c": None,
+    v = {"ok": True, "cpu_pct": None,
          "cpu_hilos": os.cpu_count() or None,
          "gpu_pct": None, "gpu_temp_c": None,
          "gpu_mem_used_gb": None, "gpu_mem_total_gb": None,
@@ -1499,7 +2223,11 @@ def leer_stats():
          "net_down_mbps": None, "net_up_mbps": None,
          "disk_free_gb": None, "disk_total_gb": None,
          "battery_pct": None, "battery_charging": None, "battery_ac": None,
-         "time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime())}
+         "time": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime()),
+         # 1.9.10 (discos): los nombres son el contrato con el
+         # panel — no cambiarlos.
+         "disks": [], "disk_io": {"busy_pct": None, "read_mbs": None,
+                                  "write_mbs": None}}
     try:
         muestra = _cpu_muestra()
         prev = _stats_prev.get("cpu")
@@ -1553,6 +2281,15 @@ def leer_stats():
         gpu = _gpu_nvidia()
         if gpu is not None:
             v["gpu_pct"], v["gpu_temp_c"], v["gpu_mem_used_gb"], v["gpu_mem_total_gb"] = gpu
+    except Exception:
+        pass
+    try:
+        v["disks"] = _discos()
+    except Exception:
+        v["disks"] = []
+    try:
+        v["disk_io"] = _disk_io()
+        v["disk_io"]["por_disco"] = _disk_io_por_disco()
     except Exception:
         pass
     _stats_cache.update({"t": ahora, "v": v})

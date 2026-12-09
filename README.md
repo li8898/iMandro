@@ -25,8 +25,8 @@
 
 ## Instalación
 
-1. En la PC con Windows, instala **Instalar-iMandro-v1.9.9.exe** (está en la Release de esta versión).
-2. En el teléfono o la tableta Android, instala **iMandro-Android-v1.9.9.apk**.
+1. En la PC con Windows, instala **Instalar-iMandro-v1.9.13.exe** (está en la Release de esta versión).
+2. En el teléfono o la tableta Android, instala **iMandro-Android-v1.9.13.apk**.
 3. Abre iMandro en los dos equipos estando en la misma Wi-Fi, y empareja el teléfono con el código de 6 dígitos que enseña la PC.
 
 ## El código

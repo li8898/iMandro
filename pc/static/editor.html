@@ -138,6 +138,13 @@
   }
   .page-item.active .thumb{background:rgba(137,92,255,.25);color:#cdb9ff;border-color:var(--violet-line)}
   .page-item .thumb svg{width:18px;height:18px}
+  .page-item .thumb img{width:18px;height:18px;object-fit:contain}
+  .tree-sub .sub-ic{display:grid;place-items:center;width:16px;height:16px;flex:none;color:var(--ink-2)}
+  .tree-sub .sub-ic svg{width:14px;height:14px}
+  .tree-sub .sub-ic img{width:14px;height:14px;object-fit:contain}
+  .page-ic{display:inline-flex;vertical-align:-4px;margin-right:6px}
+  .page-ic svg{width:19px;height:19px}
+  .page-ic img{width:19px;height:19px;object-fit:contain}
   .page-item small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .page-item .grip{margin-left:auto;color:var(--ink-3);display:grid;place-items:center;width:28px;height:36px}
   .page-item .grip svg{width:14px;height:14px}
@@ -323,12 +330,12 @@
     display:block;font-size:12px;font-weight:600;letter-spacing:0;
     color:var(--ink-3);margin-bottom:7px;
   }
-  .field input[type="text"],.field select,.field textarea{
+  .field input[type="text"],.field input[type="password"],.field input[type="number"],.field select,.field textarea{
     width:100%;min-height:44px;padding:9px 12px;border-radius:11px;
     background:var(--bg-2);border:1px solid var(--line);color:var(--ink);
     font-size:15px;font-weight:600;
   }
-  .field input[type="text"]:focus,.field select:focus,.field textarea:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px rgba(137,92,255,.2)}
+  .field input[type="text"]:focus,.field input[type="password"]:focus,.field input[type="number"]:focus,.field select:focus,.field textarea:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px rgba(137,92,255,.2)}
   .field textarea{resize:vertical;min-height:96px;font-family:inherit}
   .field .hint{font-size:12px;color:var(--ink-3);font-weight:600;margin-top:6px}
   /* Selector de programa con buscador (desplegable propio, no <select>,
@@ -732,10 +739,6 @@
         <option value="camera-raw">Camera Raw</option>
         <option value="chrome">Chrome</option>
         <option value="edge">Edge</option>
-        <option value="lyssy">LYSSY</option>
-        <option value="liclick">LICLICK</option>
-        <option value="forly">FORLY</option>
-        <option value="cajalis">Cajalis</option>
         <option value="word">Word</option>
         <option value="excel">Excel</option>
         <option value="spotify">Spotify</option>
@@ -788,6 +791,9 @@
 
   <!-- ============ DERECHA ============ -->
   <div class="col col-right">
+    <!-- (1.9.13) La tarjeta «Discos visibles» desapareció del todo: para
+         ver un disco se pone su widget «Disco duro» desde la paleta, y
+         para no verlo se quita el widget. -->
     <section class="card" aria-labelledby="h-props">
       <h2 id="h-props">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg>
@@ -860,6 +866,9 @@
 
   /* ---------- Iconos (SVG, sin emojis) ---------- */
   function ic(paths){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>'; }
+  /* 1.9.12: trazo fino (1,5 px) para los 14 iconos nuevos de la maqueta
+     de iconos aprobada 9 dic 2026. Los viejos siguen a trazo 2. */
+  function ic15(paths){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>'; }
   var ICONS = {
     undo: ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
     redo: ic('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
@@ -906,7 +915,32 @@
     gear: ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87c.26.6.86 1 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/>'),
     mouse: ic('<rect x="7" y="2.5" width="10" height="19" rx="5"/><path d="M12 6.5v3.5"/>'),
     arrow: ic('<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>'),
-    star: ic('<path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7L12 3Z"/>')
+    star: ic('<path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7L12 3Z"/>'),
+    /* 1.9.12: 4 de subpáginas de PC (pulse, apps, sliders, steps) y 10
+       de botones (chrome, photo, word, excel, camera, notes, calc,
+       cog, moon, power). */
+    pulse: ic15('<path d="M2.5 12h3.5l2.5-5.5 3.5 11 2.5-5.5h7"/>'),
+    apps: ic15('<rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" stroke="none"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
+    sliders: ic15('<path d="M3 7h10M17 7h4M3 12h4M11 12h10M3 17h12M19 17h2"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/>'),
+    steps: ic15('<path d="M6 4.5 15 12l-9 7.5z"/><circle cx="19" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="17.5" r="1.2" fill="currentColor" stroke="none"/>'),
+    chrome: ic15('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V3"/><path d="m15 13.5 4.5 2.5"/><path d="m9 13.5-4.5 2.5"/>'),
+    photo: ic15('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m3 17 5-5 4 4 3-3 6 6"/>'),
+    word: ic15('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12.5l1.5 3.5 1.5-3.5 1.5 3.5L15 12.5"/>'),
+    excel: ic15('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 11.5h7M9 15h7M9 18.5h7"/><path d="M12.5 11.5v7"/>'),
+    notes: ic15('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9.5 2.5v3M14.5 2.5v3"/><path d="M9.5 10h5M9.5 14h5M9.5 17.5h3"/>'),
+    calc: ic15('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/>'),
+    power: ic15('<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>'),
+    moon: ic15('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+    camera: ic15('<path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/>'),
+    cog: ic15('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/>'),
+    /* 1.9.13: 4 iconos nuevos de trazo fino (1,5 px, maqueta 1.9.13
+       aprobada 9 dic 2026): los de las estadísticas separadas de
+       Estado en vivo (cpu, gpu, ram, wifi). Mismos trazos que la
+       maqueta y que el panel (ICONOS_NUEVOS). */
+    cpu: ic15('<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3"/><path d="M15 2v3"/><path d="M9 19v3"/><path d="M15 19v3"/><path d="M2 9h3"/><path d="M2 15h3"/><path d="M19 9h3"/><path d="M19 15h3"/>'),
+    gpu: ic15('<rect x="2" y="6" width="16" height="12" rx="2"/><path d="M6 10h4"/><path d="M6 14h7"/><circle cx="20" cy="12" r="2"/>'),
+    ram: ic15('<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11v2"/><path d="M10 11v2"/><path d="M14 11v2"/><path d="M18 11v2"/><path d="M6 21v-4"/><path d="M18 21v-4"/>'),
+    wifi: ic15('<path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><path d="M12 19.5h.01"/>')
   };
 
   var COLORS = {
@@ -1194,14 +1228,19 @@
       delete w.face;
     }
     normalizarColor(w);
-    if (w.widget === "stats" || w.widget === "ministat" || w.widget === "audio" || w.widget === "player"){
+    if (w.widget === "stats" || w.widget === "stat" || w.widget === "ministat" || w.widget === "audio" || w.widget === "player"){
       w.kind = "btn";
     } else if (w.kind === "stats"){ w.widget = "stats"; w.kind = "btn"; }
     else if (w.kind === "audio"){ w.widget = "audio"; w.kind = "btn"; }
     else { w.kind = (w.kind === "seq") ? "seq" : "btn"; }
     if (w.widget === "ministat" && !w.stat) w.stat = "clock";
-    w.size = w.size || (w.widget === "stats" || w.widget === "audio" ? "2x2" : w.kind === "seq" ? "2x1" : "1x1");
-    if (w.widget === "stats" || w.widget === "audio") w.size = "2x2";
+    if (w.widget === "stat" && !w.stat) w.stat = "cpu";
+    /* 1.9.10: el nombre de fábrica «Temperatura gráfica» pasa a
+       «Temp. GPU» (maqueta unida); si el usuario lo renombró, se
+       respeta su nombre. */
+    if (w.widget === "ministat" && w.stat === "temp" && w.name === "Temperatura gráfica") w.name = "Temp. GPU";
+    w.size = w.size || (w.widget === "stats" || w.widget === "stat" || w.widget === "audio" ? "2x2" : w.kind === "seq" ? "2x1" : "1x1");
+    if (w.widget === "stats" || w.widget === "stat" || w.widget === "audio") w.size = "2x2";
     if (w.widget === "ministat") w.size = "1x1";
     if (w.widget === "player") w.size = "2x1";
     var a = w.action;
@@ -1301,7 +1340,8 @@
     o.sub = w.sub || "";
     if (!o.fav) delete o.fav;
     if (!o.widget) delete o.widget;
-    if (o.widget !== "ministat") delete o.stat;
+    if (o.widget !== "ministat" && o.widget !== "stat") delete o.stat;
+    if (o.widget !== "stat") delete o.disco;
     if (!o.img) delete o.img;
     return o;
   }
@@ -1310,16 +1350,19 @@
     delete out._fg;
     delete out._vals;
     out.pages = pages.map(function(p){
-      return {
+      var pg = {
         id:p.id, name:p.name, icon:p.icon || "app",
         columns:p.columns || 4, app:p.app || null, sub:p.sub || "",
         subs:p.subs.map(function(sp){
           var s = {id:sp.id, name:sp.name, cols:sp.cols || p.columns || 4,
                    buttons:sp.widgets.map(serializarWidget)};
+          if (sp.icon) s.icon = sp.icon;
           if (sp.settings) s.settings = true;
           return s;
         })
       };
+      if (p.iconData) pg.iconData = p.iconData;
+      return pg;
     });
     return out;
   }
@@ -1353,12 +1396,108 @@
   var palette = [
     {name:"Botón de acción", sub:"Atajo o acción", icon:"key", make:function(){ return W("Botón nuevo","key","violet","Atajo de teclado"); }},
     {name:"Secuencia", sub:"Varios pasos seguidos", icon:"seq", make:function(){ return {id:"w"+(++uid), kind:"seq", name:"Secuencia nueva", icon:"seq", color:"violet", action:"Macro de varios pasos", size:"2x1", sub:"1 paso", steps:[{type:"open", target:"photoshop"}]}; }},
-    {name:"Estadísticas PC", sub:"CPU · GPU · RAM", icon:"gauge", make:function(){ return {id:"w"+(++uid), kind:"btn", widget:"stats", name:"Estadísticas de la PC", icon:"gauge", color:"teal", action:"Sin acción todavía", size:"2x2", sub:"En vivo"}; }},
+    /* 1.9.13: «Estadísticas PC» se sustituye por los 5 widgets
+       separados (maqueta aprobada 9 dic 2026): cada uno es su propio
+       widget «stat» 2x2, movible, duplicable y quitable. «Disco duro»
+       no añade directo: abre el modal para elegir qué disco lleva el
+       widget (un widget por disco). */
+    {name:"Procesador", sub:"CPU · uso en vivo", icon:"cpu", make:function(){ return {id:"w"+(++uid), kind:"btn", widget:"stat", stat:"cpu", name:"Procesador", icon:"cpu", color:"violet", action:"Sin acción todavía", size:"2x2", sub:"i3-10105"}; }},
+    {name:"Gráfica", sub:"GPU · uso y temperatura", icon:"gpu", make:function(){ return {id:"w"+(++uid), kind:"btn", widget:"stat", stat:"gpu", name:"Gráfica", icon:"gpu", color:"amber", action:"Sin acción todavía", size:"2x2", sub:"GTX 1080"}; }},
+    {name:"Memoria RAM", sub:"En uso y libre", icon:"ram", make:function(){ return {id:"w"+(++uid), kind:"btn", widget:"stat", stat:"ram", name:"Memoria RAM", icon:"ram", color:"teal", action:"Sin acción todavía", size:"2x2", sub:"16 GB"}; }},
+    {name:"Red Wi-Fi", sub:"Descarga y latencia", icon:"wifi", make:function(){ return {id:"w"+(++uid), kind:"btn", widget:"stat", stat:"net", name:"Red Wi-Fi", icon:"wifi", color:"sky", action:"Sin acción todavía", size:"2x2", sub:"Wi-Fi 6E"}; }},
+    {name:"Disco duro", sub:"Un widget por disco", icon:"drive", diskChooser:true},
     {name:"Audio por app", sub:"Mezclador", icon:"volume", make:function(){ return {id:"w"+(++uid), kind:"btn", widget:"audio", name:"Audio por aplicación", icon:"volume", color:"amber", action:"Sin acción todavía", size:"2x2", sub:"Mezclador"}; }},
     {name:"Abrir programa", sub:"App de la PC", icon:"folder", make:function(){ return W("Abrir programa","folder","sky","Abrir un programa","1x1","Photoshop 2025",{target:"photoshop"}); }},
     {name:"Reloj y fecha", sub:"Hora de la PC", icon:"clock", make:function(){ return W("Reloj","clock","neutral","Sin acción todavía","2x1","Hora de la PC"); }},
     {name:"Botón vacío", sub:"Para rellenar", icon:"blank", make:function(){ return W("Vacío","blank","neutral","Sin acción todavía"); }}
   ];
+
+  /* ---------- Widgets «stat» (1.9.13) ---------- */
+  /* Valores de fábrica de cada estadística (los mismos que la
+     fábrica del servidor y que la paleta): al cambiar qué enseña un
+     widget «stat» en sus propiedades, el nombre, el icono y el color
+     pasan a los de esa estadística; el usuario puede renombrarlo
+     después. */
+  var STATS_DEF = {
+    cpu: {name:"Procesador", icon:"cpu", color:"violet", sub:"i3-10105"},
+    gpu: {name:"Gráfica", icon:"gpu", color:"amber", sub:"GTX 1080"},
+    ram: {name:"Memoria RAM", icon:"ram", color:"teal", sub:"16 GB"},
+    net: {name:"Red Wi-Fi", icon:"wifi", color:"sky", sub:"Wi-Fi 6E"},
+    disk: {name:"Disco", icon:"drive", color:"violet", sub:""}
+  };
+  function fmtTotalDisco(gb){
+    if (gb == null) return "";
+    if (gb >= 1000) return (gb / 1000).toFixed(1).replace(".", ",").replace(",0", "") + " TB";
+    return Math.round(gb) + " GB";
+  }
+  function fmtIoDisco(v){
+    if (v == null) return "—";
+    return v < 10 ? v.toFixed(1).replace(".", ",") : String(Math.round(v));
+  }
+  function nombreDiscoEditor(letra){
+    // Como etiquetaFilaDisco() del panel: «Disco C:» en Windows; en
+    // Linux el punto de montaje, con su último tramo.
+    var L = String(letra || "");
+    if (L === "/") return "Disco /";
+    if (L.length === 1) return "Disco " + L + ":";
+    if (L.length === 2 && L.charAt(1) === ":") return "Disco " + L;
+    var trozos = L.split("/").filter(function(t){ return !!t; });
+    return "Disco " + (trozos.length ? trozos[trozos.length - 1] : L);
+  }
+  function discoPorLetra(letra){
+    for (var i = 0; i < DISCOS_STATS.length; i++)
+      if (DISCOS_STATS[i] && String(DISCOS_STATS[i].letter) === String(letra)) return DISCOS_STATS[i];
+    return null;
+  }
+  function makeDiskWidget(letra){
+    var d = discoPorLetra(letra);
+    return {id:"w"+(++uid), kind:"btn", widget:"stat", stat:"disk", disco:letra,
+      name: nombreDiscoEditor(letra), icon:"drive", color:"violet",
+      action:"Sin acción todavía", size:"2x2",
+      sub: d ? fmtTotalDisco(d.total_gb) : ""};
+  }
+  /* Al tocar «Disco duro» en la paleta: un widget por disco, así que
+     se elige cuál disco enseña este widget. Los discos que ya están
+     en esta subpágina salen apagados («ya está en esta subpágina»):
+     para ver un disco se pone su widget, para no verlo se quita.
+     La lista sale de GET /api/stats en vivo (DISCOS_STATS). */
+  function openDiskModal(){
+    var body = openModal("Disco duro", "Un widget por disco: elige cuál disco enseña este widget.", "");
+    var h = '<div class="dest-list">';
+    if (!DISCOS_STATS.length){
+      h += '<p class="prop-empty">Aún no llegaron los discos de la PC: espera un momento y vuelve a tocar «Disco duro».</p>';
+    }
+    DISCOS_STATS.forEach(function(d){
+      var L = String(d.letter);
+      var ya = subpage().widgets.some(function(w){ return w.widget === "stat" && w.stat === "disk" && String(w.disco) === L; });
+      var usado = (d.total_gb != null && d.free_gb != null) ? fmtTotalDisco(d.total_gb - d.free_gb) : "";
+      var io = (DISCOS_IO || {})[L] || {};
+      var le = (io.read_mbs != null || io.write_mbs != null) ? " · L " + fmtIoDisco(io.read_mbs) + " · E " + fmtIoDisco(io.write_mbs) + " MB/s" : "";
+      h += '<button type="button" class="dest-btn" data-letra="' + escapeAttr(L) + '"' + (ya ? ' disabled' : '') + '><span>' + escapeHtml(nombreDiscoEditor(L)) + ' · ' + escapeHtml(fmtTotalDisco(d.total_gb)) + ' en total<small>' + escapeHtml(usado ? usado + " usados" + le : "—") + (ya ? " · ya está en esta subpágina" : "") + '</small></span><span class="go">›</span></button>';
+    });
+    h += '</div><p class="hint">Cada disco se puede mover por separado en la rejilla. Para dejar de ver un disco, quita su widget (botón «Quitar» en sus propiedades).</p>';
+    body.innerHTML = h;
+    body.querySelectorAll(".dest-btn").forEach(function(b){
+      b.addEventListener("click", function(){
+        closeModal();
+        añadirWidgetPaleta(makeDiskWidget(b.dataset.letra));
+      });
+    });
+  }
+  /* Añadir un widget de la paleta (o del modal de disco) a la
+     subpágina actual, con deshacer y paginación automática. */
+  function añadirWidgetPaleta(w){
+    pushUndo();
+    subpage().widgets.push(w);
+    var moved = aplicarPaginacionAutomaticaEditor();
+    if (moved){
+      var loc = localizarWidget(w.id);
+      if (loc){ currentPage = loc.page; currentSub = loc.sub; lastSub[page().id] = currentSub; }
+    }
+    selectedId = w.id;
+    renderPages(); renderGrid(); renderProps();
+    toast(moved ? "«" + w.name + "» añadido a la continuación «" + subpage().name + "» (la subpágina se llenó y se partió sola)" : "«" + w.name + "» añadido a «" + subpage().name + "» de «" + page().name + "»");
+  }
 
   var currentPage = 0;
   var currentSub = 0;
@@ -1414,9 +1553,13 @@
      24 celdas, el sobrante pasa solo a la continuación «Nombre · 2»
      (y «· 3»…). Solo se mueven widgets de botón (btn/seq): los paneles
      de lectura (estadísticas, audio) se quedan donde están — por eso
-     «Estado en vivo» (12 celdas, con el panel de estadísticas) no se
-     parte, igual que en el panel. */
-  function celdasDeWidget(w){ return w.size==="2x2" ? 4 : w.size==="2x1" ? 2 : 1; }
+     «Estado en vivo» no se parte, igual que en el panel. 1.9.13: las
+     celdas de los widgets «stat» NO cuentan para el límite (no son
+     botones): Estado en vivo tiene 30 celdas (6 estadísticas × 4 +
+     6 de botones) y no se parte en «Estado en vivo · 2»; si una
+     subpágina pasa de 24 por botones reales, la paginación mueve solo
+     botones, como siempre. */
+  function celdasDeWidget(w){ if (w.widget === "stat") return 0; return w.size==="2x2" ? 4 : w.size==="2x1" ? 2 : 1; }
   function celdasDeSub(sp){ return sp.widgets.reduce(function(a,w){ return a + celdasDeWidget(w); }, 0); }
   function aplicarPaginacionAutomaticaEditor(){
     var cambio = false;
@@ -1694,7 +1837,7 @@
       b.setAttribute("tabindex","0");
       b.setAttribute("aria-pressed", idx===currentPage ? "true" : "false");
       b.innerHTML = '<span class="chev">'+ICONS.chev+'</span>'
-        + '<span class="thumb">'+iconoPorClave(p.icon, 16)+'</span>'
+        + '<span class="thumb">'+(p.iconData ? '<img src="'+escapeAttr(p.iconData)+'" alt="" style="width:16px;height:16px;object-fit:contain">' : iconoPorClave(p.icon, 16))+'</span>'
         + '<span class="pname">'+escapeHtml(p.name)+'<small>'+p.subs.length+(p.subs.length===1?' subpágina':' subpáginas')+' · '+escapeHtml(programTag(p))+'</small></span>'
         + '<span class="actions">'
         + '<button type="button" class="mini-btn" data-act="dup" title="Duplicar página" aria-label="Duplicar '+escapeAttr(p.name)+'">'+ICONS.clone+'</button>'
@@ -1722,22 +1865,26 @@
           r.className = "tree-sub" + (idx===currentPage && sidx===currentSub ? " active" : "");
           r.setAttribute("role","button");
           r.setAttribute("tabindex","0");
-          r.innerHTML = '<span class="sub-dot"></span>'
+          r.innerHTML = (s.icon ? '<span class="sub-ic">'+iconoPorClave(s.icon, 14)+'</span>' : '<span class="sub-dot"></span>')
             + '<span class="pname">'+escapeHtml(s.name)+'<small>'+s.widgets.length+' widgets</small></span>'
             + '<span class="actions">'
-            + '<button type="button" class="mini-btn" data-act="up" title="Mover antes" aria-label="Mover '+escapeAttr(s.name)+' antes">'+ic('<path d="m6 15 6-6 6 6"/>')+'</button>'
-            + '<button type="button" class="mini-btn" data-act="down" title="Mover después" aria-label="Mover '+escapeAttr(s.name)+' después">'+ic('<path d="m6 9 6 6 6-6"/>')+'</button>'
-            + '<button type="button" class="mini-btn" data-act="rename" title="Renombrar subpágina" aria-label="Renombrar '+escapeAttr(s.name)+'">'+ICONS.pencil+'</button>'
-            + '<button type="button" class="mini-btn danger" data-act="del" title="Quitar subpágina" aria-label="Quitar '+escapeAttr(s.name)+'">'+ICONS.trash+'</button>'
-            + '</span>';
+              + '<button type="button" class="mini-btn" data-act="up" title="Mover antes" aria-label="Mover '+escapeAttr(s.name)+' antes">'+ic('<path d="m6 15 6-6 6 6"/>')+'</button>'
+              + '<button type="button" class="mini-btn" data-act="down" title="Mover después" aria-label="Mover '+escapeAttr(s.name)+' después">'+ic('<path d="m6 9 6 6 6-6"/>')+'</button>'
+              + '<button type="button" class="mini-btn" data-act="rename" title="Renombrar subpágina" aria-label="Renombrar '+escapeAttr(s.name)+'">'+ICONS.pencil+'</button>'
+              + '<button type="button" class="mini-btn danger" data-act="del" title="Quitar subpágina" aria-label="Quitar '+escapeAttr(s.name)+'">'+ICONS.trash+'</button>'
+              + '</span>';
           r.addEventListener("click", function(ev){
             if (ev.target.closest(".mini-btn")) return;
             selectPage(idx, sidx);
           });
-          r.querySelector('[data-act="up"]').addEventListener("click", function(ev){ ev.stopPropagation(); moveSub(idx, sidx, -1); });
-          r.querySelector('[data-act="down"]').addEventListener("click", function(ev){ ev.stopPropagation(); moveSub(idx, sidx, 1); });
-          r.querySelector('[data-act="rename"]').addEventListener("click", function(ev){ ev.stopPropagation(); startRename(r, s); });
-          r.querySelector('[data-act="del"]').addEventListener("click", function(ev){ ev.stopPropagation(); deleteSub(idx, sidx); });
+          var bUp = r.querySelector('[data-act="up"]');
+          if (bUp) bUp.addEventListener("click", function(ev){ ev.stopPropagation(); moveSub(idx, sidx, -1); });
+          var bDown = r.querySelector('[data-act="down"]');
+          if (bDown) bDown.addEventListener("click", function(ev){ ev.stopPropagation(); moveSub(idx, sidx, 1); });
+          var bRen = r.querySelector('[data-act="rename"]');
+          if (bRen) bRen.addEventListener("click", function(ev){ ev.stopPropagation(); startRename(r, s); });
+          var bDel = r.querySelector('[data-act="del"]');
+          if (bDel) bDel.addEventListener("click", function(ev){ ev.stopPropagation(); deleteSub(idx, sidx); });
           wrap.appendChild(r);
         });
       }
@@ -1994,6 +2141,9 @@
         + '</div></div>'
         + '<p class="hint">Si el programa al frente en la PC tiene página vinculada, en el teléfono sale solo esa página; si no tiene, salen todas. Con «Ninguno» esta página sale cuando salen todas.</p>'
         + '<p class="hint">Esta lista sale de tu PC y se actualiza cuando instalas programas nuevos.</p></div>'
+        + '<div class="field"><span class="flabel">Icono de la página</span>'
+        + '<button class="btn" type="button" id="btnPageIcon"><span class="page-ic">'+(pg.iconData ? '<img src="'+escapeAttr(pg.iconData)+'" alt="">' : iconoPorClave(pg.icon, 19))+'</span> Cambiar icono…</button>'
+        + '<p class="hint">Sale en la barra inferior del teléfono y en el árbol de páginas. Sin icono propio, la página usa su icono de fábrica.</p></div>'
         + '<div class="field"><span class="flabel">Columnas de la subpágina «'+escapeHtml(subpage().name)+'»</span>'
         + '<div class="seg" role="group" aria-label="Columnas por página">'
         + [3,4,5].map(function(n){ return '<button type="button" data-cols="'+n+'" class="'+((subpage().cols||4)===n?"active":"")+'">'+n+' columnas</button>'; }).join("")
@@ -2043,6 +2193,8 @@
         }
       }
       buildProgOpts("");
+      var btnPageIcon = document.getElementById("btnPageIcon");
+      if (btnPageIcon) btnPageIcon.addEventListener("click", function(){ openIconModal(pg, "página"); });
       progCurrent.addEventListener("click", function(){
         var open = progList.hidden;
         progList.hidden = !open;
@@ -2187,8 +2339,26 @@
 
     if (w.widget){
       h += '<div class="field"><label for="fWidgetType">Tipo de widget</label><select id="fWidgetType">'
-        + [["stats","Estadísticas de la PC (2×2)"],["ministat","Mini-estadística (1×1)"],["audio","Audio por aplicación (2×2)"],["player","Reproductor (2×1)"]].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===w.widget?" selected":"")+'>'+o[1]+'</option>'; }).join("")
-        + '</select><p class="hint">Los widgets de estadísticas y audio no ejecutan nada al tocarlos: solo enseñan datos. Datos simulados — lecturas reales en la etapa 2 (estadísticas) y 3 (audio).</p></div>';
+        + [["stat","Estadística en vivo (2×2)"],["ministat","Mini-estadística (1×1)"],["audio","Audio por aplicación (2×2)"],["player","Reproductor (2×1)"]].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===w.widget?" selected":"")+'>'+o[1]+'</option>'; }).join("")
+        + '</select><p class="hint">Los widgets de estadísticas y audio no ejecutan nada al tocarlos: solo enseñan datos en vivo de la PC.</p></div>';
+      if (w.widget==="stat"){
+        /* (1.9.13) Qué estadística enseña este widget; si es un disco,
+           aquí se cambia cuál. La tarjeta «Discos visibles» desaparece
+           del todo: para ver un disco se pone su widget, para no verlo
+           se quita el widget. */
+        h += '<div class="field"><label for="fWidgetStat">Qué estadística enseña</label><select id="fWidgetStat">'
+          + [["cpu","Procesador"],["gpu","Gráfica"],["ram","Memoria RAM"],["net","Red Wi-Fi"],["disk","Disco duro"]].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===(w.stat||"cpu")?" selected":"")+'>'+o[1]+'</option>'; }).join("")
+          + '</select></div>';
+        if ((w.stat||"cpu")==="disk"){
+          if (DISCOS_STATS.length){
+            h += '<div class="field"><label for="fDisco">Disco de este widget</label><select id="fDisco">'
+              + DISCOS_STATS.map(function(dd){ var L = String(dd.letter); return '<option value="'+escapeAttr(L)+'"'+(L===String(w.disco||"")?" selected":"")+'>'+escapeHtml(nombreDiscoEditor(L))+' · '+escapeHtml(fmtTotalDisco(dd.total_gb))+' en total</option>'; }).join("")
+              + '</select><p class="hint">Cada disco tiene su propio widget: para ver otro disco, añade otro widget «Disco duro» desde la paleta. Para dejar de verlo, quita este widget.</p></div>';
+          } else {
+            h += '<div class="field"><span class="flabel">Disco de este widget</span><p class="prop-empty" style="margin:0">Los discos aún no llegaron de la PC (GET /api/stats): espera un momento y vuelve a seleccionar este widget.</p></div>';
+          }
+        }
+      }
       if (w.widget==="ministat"){
         h += '<div class="field"><label for="fMiniStat">Qué enseña</label><select id="fMiniStat">'
           + [["disk","Disco"],["battery","Batería"],["temp","Temperatura"],["clock","Reloj y fecha"]].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===(w.stat||"clock")?" selected":"")+'>'+o[1]+'</option>'; }).join("")
@@ -2242,7 +2412,7 @@
       pushUndo();
       var ant = w.action;
       w.action = ev.target.value;
-      if (w.widget && w.action !== "Sin acción todavía"){ delete w.widget; delete w.stat; }
+      if (w.widget && w.action !== "Sin acción todavía"){ delete w.widget; delete w.stat; delete w.disco; }
       if (w.action === "Macro de varios pasos"){ w.kind = "seq"; if (!w.steps) w.steps = []; }
       else if (w.action !== "Macro de varios pasos"){ w.kind = "btn"; }
       if (w.action === "Atajo de teclado" && ant !== "Atajo de teclado") w.sub = "";
@@ -2263,10 +2433,53 @@
     if (fWidgetType) fWidgetType.addEventListener("change", function(ev){
       pushUndo();
       w.widget = ev.target.value;
-      w.size = w.widget==="stats" || w.widget==="audio" ? "2x2" : w.widget==="player" ? "2x1" : "1x1";
-      if (w.widget==="ministat" && !w.stat) w.stat = "clock";
+      w.size = w.widget==="stats" || w.widget==="stat" || w.widget==="audio" ? "2x2" : w.widget==="player" ? "2x1" : "1x1";
+      if (w.widget==="ministat" && ["disk","battery","temp","clock"].indexOf(w.stat) === -1) w.stat = "clock";
+      if (w.widget==="stat"){
+        /* Al pasar a estadística, el «stat» viejo (p. ej. "clock" de
+           una mini) no vale: se pone el de fábrica de Procesador. */
+        if (["cpu","gpu","ram","net","disk"].indexOf(w.stat) === -1){
+          w.stat = "cpu";
+          var def0 = STATS_DEF.cpu;
+          w.name = def0.name; w.icon = def0.icon; w.color = def0.color; w.customColor = null; w.sub = def0.sub;
+          delete w.disco;
+        }
+      }
       renderGrid(); renderProps();
       toast("Widget cambiado a: " + ev.target.options[ev.target.selectedIndex].text);
+    });
+    /* (1.9.13) Qué estadística enseña un widget «stat»: cambia su
+       nombre, su icono y su color a los de esa estadística. */
+    var fWidgetStat = document.getElementById("fWidgetStat");
+    if (fWidgetStat) fWidgetStat.addEventListener("change", function(ev){
+      pushUndo();
+      var def = STATS_DEF[ev.target.value] || STATS_DEF.cpu;
+      w.stat = ev.target.value;
+      w.name = def.name;
+      w.icon = def.icon;
+      w.color = def.color;
+      w.customColor = null;
+      w.sub = def.sub;
+      if (w.stat === "disk"){
+        var d0 = DISCOS_STATS[0];
+        if (d0){ w.disco = String(d0.letter); w.name = nombreDiscoEditor(w.disco); w.sub = fmtTotalDisco(d0.total_gb); }
+      } else {
+        delete w.disco;
+      }
+      renderGrid(); renderProps();
+      toast("Este widget ahora enseña: " + w.name);
+    });
+    /* (1.9.13 · un widget por disco) Cambiar el disco que enseña
+       este widget: cambia su nombre y su total, y se redibuja. */
+    var fDiscoEl = document.getElementById("fDisco");
+    if (fDiscoEl) fDiscoEl.addEventListener("change", function(ev){
+      pushUndo();
+      var d = discoPorLetra(ev.target.value);
+      w.disco = ev.target.value;
+      w.name = nombreDiscoEditor(w.disco);
+      w.sub = d ? fmtTotalDisco(d.total_gb) : "";
+      renderGrid(); renderProps();
+      toast("Este widget ahora enseña el " + w.name);
     });
     var fMiniStat = document.getElementById("fMiniStat");
     if (fMiniStat) fMiniStat.addEventListener("change", function(ev){
@@ -2489,7 +2702,7 @@
       b.addEventListener("click", function(){
         pushUndo();
         w.size = b.dataset.size;
-        if (w.widget==="stats" || w.widget==="audio"){ w.size = "2x2"; toast("Este widget grande ocupa siempre media pantalla (2x2)."); }
+        if (w.widget==="stats" || w.widget==="stat" || w.widget==="audio"){ w.size = "2x2"; toast("Este widget grande ocupa siempre media pantalla (2x2)."); }
         if (w.widget==="ministat"){ w.size = "1x1"; toast("La mini-estadística ocupa siempre una casilla (1x1)."); }
         if (w.widget==="player"){ w.size = "2x1"; toast("El reproductor ocupa siempre dos casillas de ancho (2x1)."); }
         var moved = aplicarPaginacionAutomaticaEditor();
@@ -2712,8 +2925,9 @@
   }
 
   /* ---------- F-19 / F-20 / F-36 · Elegir icono ---------- */
-  function openIconModal(w){
-    var body = openModal("Elegir icono del botón", "Packs ps1 «Photoshop · Moderno Oscuro» y ps5 «Photoshop · Profesional Pro»: los 123 iconos de cada pack en 8 categorías + los 43 SVG.", "");
+  function openIconModal(w, que){
+    var paraPagina = que === "página";
+    var body = openModal(paraPagina ? "Elegir icono de la página" : "Elegir icono del botón", "Packs ps1 «Photoshop · Moderno Oscuro» y ps5 «Photoshop · Profesional Pro»: los 123 iconos de cada pack en 8 categorías + los 43 SVG.", "");
     body.innerHTML = '<div class="icon-tabs" id="iconTabs"></div>'
       + '<div class="icon-tabs" id="iconCats" style="margin-top:8px"></div>'
       + '<div class="icon-grid" id="iconGrid"></div>'
@@ -2767,6 +2981,7 @@
         pushUndo();
         w.icon = clave;
         closeModal(); renderGrid(); renderProps();
+        if (paraPagina) renderPages();
         toast("Icono cambiado a «" + (titulo || clave) + "»");
       });
       gridEl2.appendChild(b);
@@ -2821,7 +3036,7 @@
       });
     }
     renderTabs(); renderIconGrid();
-    renderMyIconsInto(body.querySelector("#iconMyLib"), w, true);
+    renderMyIconsInto(body.querySelector("#iconMyLib"), w, true, que);
   }
 
   /* ---------- F-21 / F-36 · Bibliotecas propias ---------- */
@@ -2896,7 +3111,7 @@
     up.btn.title = "Subir una imagen propia como cara del botón";
     container.appendChild(up.btn); container.appendChild(up.input);
   }
-  function renderMyIconsInto(container, w, inModal){
+  function renderMyIconsInto(container, w, inModal, que){
     container.innerHTML = "";
     misIconos().forEach(function(mi){
       var b = document.createElement("button");
@@ -2905,9 +3120,10 @@
       b.innerHTML = '<img src="' + escapeAttr(mi.src) + '" alt="' + escapeAttr(mi.name) + '"><span>' + escapeHtml(mi.name) + '</span>';
       b.addEventListener("click", function(){
         pushUndo();
-        w.icon = (w.icon === "custom:" + mi.name) ? "blank" : "custom:" + mi.name;
+        w.icon = (w.icon === "custom:" + mi.name) ? (que === "página" ? "app" : "blank") : "custom:" + mi.name;
         if (inModal) closeModal();
         renderGrid(); renderProps();
+        if (que === "página") renderPages();
         toast(w.icon === "custom:" + mi.name ? "Icono propio «" + mi.name + "» puesto en «" + w.name + "»" : "Icono propio quitado de «" + w.name + "»");
       });
       b.addEventListener("contextmenu", function(ev){
@@ -2915,9 +3131,12 @@
         if (!window.confirm("¿Quitar el icono «" + mi.name + "» de tu biblioteca?")) return;
         pushUndo();
         delete cfg.customIcons[mi.name];
-        pages.forEach(function(pg){ pg.subs.forEach(function(sp){ sp.widgets.forEach(function(x){ if (x.icon === "custom:" + mi.name) x.icon = "blank"; }); }); });
-        renderGrid(); renderProps();
-        renderMyIconsInto(container, w, inModal);
+        pages.forEach(function(pg){
+          if (pg.icon === "custom:" + mi.name) pg.icon = "app";
+          pg.subs.forEach(function(sp){ sp.widgets.forEach(function(x){ if (x.icon === "custom:" + mi.name) x.icon = "blank"; }); });
+        });
+        renderGrid(); renderProps(); renderPages();
+        renderMyIconsInto(container, w, inModal, que);
         toast("Icono «" + mi.name + "» quitado de la biblioteca");
       });
       container.appendChild(b);
@@ -2926,7 +3145,7 @@
       pushUndo();
       var nombre = nombreLibre(cfg.customIcons, f.name.replace(/\.[^.]+$/, "").slice(0, 30) || "Icono");
       cfg.customIcons[nombre] = dataUrl;
-      renderMyIconsInto(container, w, inModal);
+      renderMyIconsInto(container, w, inModal, que);
       toast("Icono «" + nombre + "» añadido a «Mis iconos»");
     });
     up.btn.title = "Subir un icono propio (PNG, SVG, JPEG, WebP)";
@@ -2993,17 +3212,10 @@
         toast("La página Ajustes no lleva widgets: es la pantalla de ajustes del teléfono");
         return;
       }
-      pushUndo();
-      var w = p.make();
-      subpage().widgets.push(w);
-      var moved = aplicarPaginacionAutomaticaEditor();
-      if (moved){
-        var loc = localizarWidget(w.id);
-        if (loc){ currentPage = loc.page; currentSub = loc.sub; lastSub[page().id] = currentSub; }
-      }
-      selectedId = w.id;
-      renderPages(); renderGrid(); renderProps();
-      toast(moved ? "«" + w.name + "» añadido a la continuación «" + subpage().name + "» (la subpágina se llenó y se partió sola)" : "«" + w.name + "» añadido a «" + subpage().name + "» de «" + page().name + "»");
+      /* (1.9.13 · un widget por disco) «Disco duro» no añade directo:
+         abre el modal para elegir qué disco lleva el widget. */
+      if (p.diskChooser){ openDiskModal(); return; }
+      añadirWidgetPaleta(p.make());
     });
     (i < 4 ? palLeft : palRight).appendChild(b);
   });
@@ -3050,6 +3262,16 @@
 
   /* Las estadísticas y el reloj ya no se simulan aquí: las mueve el
      panel de verdad dentro del iframe, igual que en el teléfono. */
+
+  /* ---------- Discos en vivo (1.9.13) ---------- */
+  /* La lista de discos sale de GET /api/stats en vivo (refrescarStatsPreview
+     la guarda en DISCOS_STATS, con su lectura/escritura en DISCOS_IO);
+     la usan el modal «Disco duro» de la paleta y el desplegable «Disco
+     de este widget» de las propiedades. La tarjeta «Discos visibles»
+     desapareció en la 1.9.13: para ver un disco se pone su widget, para
+     no verlo se quita. */
+  var DISCOS_STATS = [];
+  var DISCOS_IO = {};
 
   /* ---------- Utilidades ---------- */
   function escapeHtml(s){
@@ -3386,7 +3608,16 @@
     try {
       var r = await api("/api/stats");
       var j = await r.json();
-      if (j && j.ok) pvEnviar({type:"imandro:stats", stats: j});
+      if (j && j.ok){
+        pvEnviar({type:"imandro:stats", stats: j});
+        var discos = [];
+        if (Array.isArray(j.disks)) discos = j.disks.filter(function(d){ return d && d.letter; });
+        else if (j.disk_free_gb != null || j.disk_total_gb != null) discos = [{letter:"C", label:"SSD", free_gb:j.disk_free_gb, total_gb:j.disk_total_gb}];
+        DISCOS_STATS = discos;
+        /* (1.9.13) La lectura/escritura por disco para el modal
+           «Disco duro» y los datos por disco para las propiedades. */
+        DISCOS_IO = (j.disk_io && j.disk_io.por_disco) || {};
+      }
     } catch(e){}
   }
   /* Etapa 3: igual que los stats, pero con el audio: el panel no sondea

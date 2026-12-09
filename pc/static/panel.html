@@ -27,6 +27,7 @@ body{background:radial-gradient(720px 480px at 12% -6%,var(--aurora1),transparen
 .tf{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--suave);padding:6px 2px;cursor:pointer;text-align:center;min-width:0;border-radius:16px}
 .tf span{line-height:1.2;overflow-wrap:break-word;max-width:100%}
 .tf svg{width:21px;height:21px;transition:transform .2s ease}
+.tf img{width:21px;height:21px;object-fit:contain}
 .tf.on{color:var(--texto)}
 .tf.on svg{stroke:var(--acento);transform:scale(1.12)}
 [data-tema="claro"] .tf.on svg{stroke:var(--acento)}
@@ -35,9 +36,19 @@ body{background:radial-gradient(720px 480px at 12% -6%,var(--aurora1),transparen
 .dots{margin-left:auto;display:flex;gap:6px}
 .dots i{width:7px;height:7px;border-radius:99px;background:var(--borde2);cursor:pointer}
 .dots i.on{width:20px;background:var(--acento)}
-.grid{display:grid;gap:10px;margin-top:12px;grid-auto-rows:104px;grid-auto-flow:dense}
+.grid{display:grid;gap:10px;margin-top:12px;grid-auto-rows:auto;grid-auto-flow:dense;align-content:start}
 .tile{position:relative;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 6px;cursor:pointer;border:1px solid var(--borde);background:linear-gradient(180deg,var(--tarjeta2),var(--tarjeta));text-align:center;user-select:none;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--sombra-tile)}
-.tile>svg{width:calc(var(--ic)*var(--f,1));height:calc(var(--ic)*var(--f,1))}
+/* Baldosas 1x1 cuadradas (1.9.12, 9 dic 2026, pedido de Liesky): la
+   baldosa normal es cuadrada (el alto es el ancho de su columna); las
+   filas van a la altura del contenido y la rejilla queda alineada
+   arriba; el hueco que sobra abajo queda vacío. Solo las 1x1: las 2x2
+   y 2x1 (Volumen, Brillo, Estadísticas, audio, reproductor) mantienen
+   su tamaño de diseño. align-self:start para que la baldosa no se
+   estire a la altura de la fila cuando otra baldosa de la fila es más
+   alta; min-height:auto (el mínimo automático es su contenido) deja
+   crecer la baldosa si el texto grande no cabe, sin romper nada. */
+.grid .tile:not(.w2):not(.tall2):not(.big){aspect-ratio:1/1;align-self:start}
+.tile>svg{width:calc(var(--ic)*var(--f,1));height:calc(var(--ic)*var(--f,1));flex-shrink:0}
 .tile>img.icimg{width:calc(var(--ic)*var(--f,1));height:calc(var(--ic)*var(--f,1));object-fit:contain}
 .tile>span{font-size:calc(var(--fs)*var(--f,1));font-weight:600;line-height:1.18;color:var(--texto)}
 /* Vista previa del editor: el botón seleccionado se marca igual que en
@@ -61,19 +72,17 @@ body{background:radial-gradient(720px 480px at 12% -6%,var(--aurora1),transparen
 .tile.brillante span,.tile.plano span{color:#f2f6fb;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 body.tam-grande{--ic:40px;--fs:14px}
 body.tam-muygrande{--ic:48px;--fs:16px}
-/* Vista-relleno: el grid llena el alto disponible (flex 1 1 0 con
-   min-height:0 le da altura DEFINIDA) para que las filas 1fr repartan
-   ese alto en vez de crecer con el contenido. Antes era flex:1 1 auto
-   y la baldosa llevaba min-height:104px: con texto grande el contenido
-   mínimo superaba el alto disponible, el grid crecía, ajustarProporcion
-   medía la baldosa ya crecida y subía --f, que agrandaba iconos y
-   letras y volvía a crecer la baldosa — las filas se estiraban hasta
-   ~195 px en el teléfono. Con altura definida y min-height:auto en la
-   baldosa (el mínimo automático es su contenido, no 104 px) las filas
-   son alto-disponible/6 cuando el contenido cabe, y --f ya no se
-   realimenta; si el texto es tan grande que no cabe, la fila crece lo
+/* Vista-relleno (1.9.12, 9 dic 2026): las baldosas 1x1 son cuadradas
+   (ver la regla de aspecto de arriba), así que la rejilla ya NO llena
+   el alto disponible: las filas van a la altura del contenido, la
+   rejilla queda alineada arriba y el hueco que sobra abajo queda
+   vacío, como pidió Liesky. Antes el grid era flex:1 1 0 con filas 1fr
+   que repartían el alto entre las filas y estiraban las baldosas
+   hasta ~195 px en el teléfono. Con filas auto y min-height:auto en la
+   baldosa (el mínimo automático es su contenido) no hay realimentación
+   de --f; si el texto es tan grande que no cabe, la baldosa crece lo
    justo y el grid se desplaza, sin desbordar el contenido. */
-body.vista-relleno .grid{flex:1 1 0;min-height:0;grid-auto-rows:1fr}
+body.vista-relleno .grid{flex:none;grid-auto-rows:auto}
 body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
 /* Baldojas especiales de Sistema (Volumen 2x2, Brillo 2x1): el contenido
    va pegado arriba y junto (título, deslizador y Silencio), no centrado
@@ -100,7 +109,11 @@ body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
 .tile.conimg .fav,.tile.conimg .bdg{z-index:2;background:rgba(10,19,34,.55)}
 .opcEst{display:flex;align-items:center;gap:12px;margin-top:10px;border:1.5px solid var(--borde);border-radius:16px;padding:9px 11px;cursor:pointer}
 .opcEst.on{border-color:var(--acento);background:color-mix(in srgb,var(--acento) 8%,transparent)}
-.opcEst .mini{width:62px;height:54px;flex:none}
+/* Mini de vista previa de Ajustes (estilo/tamaño): cuadrada 74x74 para
+   que quepa la vista previa más grande (icono de 36 px + letra de
+   13 px de «Muy grande»). Antes era 62x54 apaisada y la etiqueta se
+   salía por debajo de la baldosa. */
+.opcEst .tile.mini{width:74px;height:74px;padding:6px 4px;flex:none}
 .opcEst .mini svg{width:23px;height:23px}
 .opcEst .mini span{font-size:9px}
 .opcEst .txt{flex:1}
@@ -148,6 +161,11 @@ body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
   .titulo{margin-top:6px}
   .titulo h2{font-size:19px}
   .grid{gap:8px;margin-top:8px;grid-auto-rows:74px}
+  body.vista-relleno .grid{grid-auto-rows:74px}
+  /* Apaisado: se mantiene la compactación de siempre (filas de 74 px,
+     baldosas planas). Una baldosa cuadrada mediría ~190 px de alto y no
+     cabría en una pantalla de 390 px de alto. */
+  .grid .tile:not(.w2):not(.tall2):not(.big){aspect-ratio:auto;align-self:stretch}
   .tile{border-radius:14px;padding:6px}
   body{--ic:23px}
   body.tam-grande{--ic:30px;--fs:12.5px}
@@ -245,6 +263,8 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .circulo-tab.salto{animation:saltoCirculo .42s ease-out}
 @keyframes saltoCirculo{0%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-8px) scale(1.03,.97)}70%{transform:translateY(0) scale(1.07,.94)}100%{transform:translateY(0) scale(1,1)}}
 .titulo .subt{font-size:13px;font-weight:500;color:var(--tenue);margin-left:2px}
+.titulo h2 .sub-ic{display:inline-flex;align-items:center;vertical-align:-4px;margin-right:2px}
+.titulo h2 .sub-ic svg{width:20px;height:20px}
 /* Tamaños mezclados (etapa 1): 2x1 ocupa dos columnas, 2x2 dos y dos. */
 .tile.w2{grid-column:span 2}
 .tile.tall2{grid-row:span 2}
@@ -265,7 +285,9 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .tile.widget .w-mini-val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tile.widget .w-mini-val small{font-size:11px;color:var(--suave);font-weight:500}
 .tile.widget .w-mini-sub{font-size:10.5px;color:var(--suave);white-space:nowrap}
-.tile.widget.mini{padding:9px 8px}
+.tile.widget.mini{padding:8px 8px}
+/* 1.9.13: ya no hay minis de disco (cada disco es su propio widget
+   2x2); las reglas .mini.disk de la 1.9.12 se retiran. */
 .tile.widget.mini .w-mini-nom{font-size:10px}
 .tile.widget.mini .w-mini-sub{font-size:10px}
 /* Las baldosas son celdas de la rejilla: sin min-width:0, el texto sin
@@ -284,17 +306,37 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
    de palabra («Photosh op»). Si aun así no cabe, se corta con
    puntos suspensivos en dos líneas como mucho. */
 .tile>span.nom{max-width:100%;overflow:hidden;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:min(calc(var(--fs)*var(--f,1)),calc(var(--fs)*1.05))}
-/* Estadísticas como en la maqueta (etapa 1, defecto 7): el widget
-   «stats» se dibuja como CUATRO baldosas 2x2 (Procesador, Gráfica,
-   Memoria RAM, Red Wi-Fi), cada una con su modelo, su valor y su
-   barra; no como una sola baldosa con 4 filas. */
+/* Estadísticas como en la maqueta (etapa 1, defecto 7): cada
+   estadística es su propio widget «stat» 2x2 (Procesador, Gráfica,
+   Memoria RAM, Red Wi-Fi y un widget de disco por disco), cada uno
+   con su icono fino, su modelo, su valor y su barra; 1.9.13: el
+   widget único «stats» que dibujaba las 5 baldosas ya no existe. */
 .tile.widget.stat{justify-content:center;gap:9px;padding:14px}
-.tile.widget.stat .s-head{display:flex;align-items:baseline;gap:6px;min-width:0}
-.tile.widget.stat .s-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.widget.stat .s-head{display:flex;align-items:center;gap:6px;min-width:0}
+/* 1.9.13: icono 18 px y nombre 13 px (como la maqueta aprobada):
+   con 20 px y 15 px, «Procesador» + «i3-10105» y «Memoria RAM» +
+   «16 GB» no cabían en la cabecera de 146 px (390 px de teléfono)
+   y se cortaban con puntos suspensivos; medido en el navegador
+   (nombre «Memoria RAM» 92 px + modelo 31 px + icono 18 px +
+   huecos 12 px = 153 px) con el relleno compacto a 10 px por lado
+   (cabecera 156 px) caben los seis sin recorte. */
+.tile.widget.stat .s-head svg{width:18px;height:18px;flex:none}
+.tile.widget.stat .s-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.widget.stat .s-model{margin-left:auto;font-size:11px;color:var(--suave);white-space:nowrap;flex:none}
 .tile.widget.stat .s-value{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
 .tile.widget.stat .s-value small{font-size:15px;color:var(--suave);font-weight:700}
 .tile.widget.stat .s-sub{font-size:12px;color:var(--suave);line-height:1.35}
+/* Estado en vivo (1.9.10, maqueta unida): las baldosas grandes usan
+   la clase `compact` — menos hueco interno (12 px en vez de 13 px en
+   las filas) para que las cifras quepan sin desbordar con las minis.
+   Las minis pierden 1 px de relleno vertical y 1 px de hueco; a
+   simple vista no cambia nada. */
+.tile.widget.stat.compact{gap:6px;padding:12px 10px}
+.tile.widget.stat .s-rows{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--suave)}
+.tile.widget.stat .s-rows .s-row{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.tile.widget.stat .s-rows .s-row b{color:var(--texto);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.widget.stat .s-rows .s-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.widget.mini{gap:2px}
 .nota-sim{text-align:center;font-size:11px;color:var(--tenue);padding:9px 4px 2px}
 .mix-row{display:grid;grid-template-columns:74px 1fr 38px;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--borde)}
 .mix-row:last-of-type{border-bottom:none}
@@ -307,6 +349,10 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 /* Etapa 3: baldosas especiales de Sistema (Volumen y Brillo) y hoja de
    dispositivos. Reutilizan el estilo de las filas de Mezcla. */
 .sys-fila{display:grid;grid-template-columns:1fr 38px;align-items:center;gap:8px;padding:4px 0;width:100%}
+/* 1.9.13: la fila del brillo lleva su etiqueta («Brillo 80 %»):
+   deslizador + etiqueta + valor, sin tocar el ancho de las demás. */
+.sys-fila.con-etiqueta{grid-template-columns:1fr auto auto}
+.sys-fila .m-etq{font-size:12px;color:var(--suave);white-space:nowrap}
 .sys-fila .m-val{font-size:12px;color:var(--suave);text-align:right;font-variant-numeric:tabular-nums}
 .sys-tit{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
 .sys-tit svg{width:20px;height:20px;flex:none}
@@ -393,7 +439,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
       </div>
       <div class="tarjeta oculto" id="tarjetaVersion">
         <h3>Hay que actualizar iMandro</h3>
-        <p>Esta PC tiene una versión de iMandro que no coincide con la del teléfono: actualiza las dos a la 1.9.9 (la PC y el teléfono) y vuelve a tocar «Conectar».</p>
+        <p>Esta PC tiene una versión de iMandro que no coincide con la del teléfono: actualiza las dos a la 1.9.10 (la PC y el teléfono) y vuelve a tocar «Conectar».</p>
       </div>
       <div class="tarjeta">
         <h3>Escribir la dirección a mano</h3>
@@ -486,16 +532,47 @@ const ICONOS_NUEVOS = {
   gear:'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87c.26.6.86 1 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/>',
   mouse:'<rect x="7" y="2.5" width="10" height="19" rx="5"/><path d="M12 6.5v3.5"/>',
   arrow:'<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
-  star:'<path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7L12 3Z"/>'
+  star:'<path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7L12 3Z"/>',
+  // 1.9.12: 14 iconos nuevos de trazo fino (1,5 px, maqueta de
+  // iconos aprobada 9 dic 2026): 4 de subpáginas de PC (pulse, apps,
+  // sliders, steps) y 10 de botones (chrome, photo, word, excel,
+  // camera, notes, calc, cog, moon, power). Solo el `inner` SVG, como
+  // los demás: el trazo lo pone svgIconoNuevo (ver ICONOS_FINOS).
+  pulse:'<path d="M2.5 12h3.5l2.5-5.5 3.5 11 2.5-5.5h7"/>',
+  apps:'<rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" stroke="none"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+  sliders:'<path d="M3 7h10M17 7h4M3 12h4M11 12h10M3 17h12M19 17h2"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
+  steps:'<path d="M6 4.5 15 12l-9 7.5z"/><circle cx="19" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="17.5" r="1.2" fill="currentColor" stroke="none"/>',
+  chrome:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V3"/><path d="m15 13.5 4.5 2.5"/><path d="m9 13.5-4.5 2.5"/>',
+  photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m3 17 5-5 4 4 3-3 6 6"/>',
+  word:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12.5l1.5 3.5 1.5-3.5 1.5 3.5L15 12.5"/>',
+  excel:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 11.5h7M9 15h7M9 18.5h7"/><path d="M12.5 11.5v7"/>',
+  notes:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9.5 2.5v3M14.5 2.5v3"/><path d="M9.5 10h5M9.5 14h5M9.5 17.5h3"/>',
+  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/>',
+  power:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  camera:'<path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/>',
+  cog:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/>',
+  // 1.9.13: 4 iconos nuevos de trazo fino (1,5 px, maqueta 1.9.13
+  // aprobada 9 dic 2026): los de las estadísticas separadas de
+  // Estado en vivo (cpu, gpu, ram, wifi). Mismos trazos que la
+  // maqueta; el trazo lo pone svgIconoNuevo (ver ICONOS_FINOS).
+  cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3"/><path d="M15 2v3"/><path d="M9 19v3"/><path d="M15 19v3"/><path d="M2 9h3"/><path d="M2 15h3"/><path d="M19 9h3"/><path d="M19 15h3"/>',
+  gpu:'<rect x="2" y="6" width="16" height="12" rx="2"/><path d="M6 10h4"/><path d="M6 14h7"/><circle cx="20" cy="12" r="2"/>',
+  ram:'<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11v2"/><path d="M10 11v2"/><path d="M14 11v2"/><path d="M18 11v2"/><path d="M6 21v-4"/><path d="M18 21v-4"/>',
+  wifi:'<path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><path d="M12 19.5h.01"/>'
 };
 const COLORES_NUEVOS = {violet:'#895CFF',amber:'#f6b73c',teal:'#2dd4bf',rose:'#fb7185',sky:'#38bdf8',lime:'#a3e635',neutral:'#9895ad'};
 function colorHex(c){ return (c && COLORES_NUEVOS[c]) || c || '#4cc3ff'; }
+// 1.9.12: los 14 iconos nuevos van a trazo fino (1,5 px); los viejos
+// siguen a trazo 2, como siempre. 1.9.13: cpu, gpu, ram y wifi, igual.
+const ICONOS_FINOS = {pulse: 1, apps: 1, sliders: 1, steps: 1, chrome: 1, photo: 1, word: 1, excel: 1, notes: 1, calc: 1, power: 1, moon: 1, camera: 1, cog: 1, cpu: 1, gpu: 1, ram: 1, wifi: 1};
 function svgIconoNuevo(id, color, fondo){
   // Primero el juego nuevo (inglés); si no está, el viejo de icons.js.
   const inner = ICONOS_NUEVOS[id];
   if(inner){
     const s = fondo ? inner.replaceAll('#171f30', fondo) : inner;
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + s + '</svg>';
+    const grosor = ICONOS_FINOS[id] ? '1.5' : '2';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + grosor + '" stroke-linecap="round" stroke-linejoin="round">' + s + '</svg>';
   }
   return svgIcono(id, color, fondo);
 }
@@ -505,7 +582,7 @@ const PROTOCOLO = 2;
 // viejo (APK sin actualizar) y se avisa sin bloquear nada. El panel
 // de la PC siempre va en sync (lo sirve el servidor). Sube con cada
 // versión del panel, a la par que PANEL_VERSION en servidor.py.
-const PANEL_VERSION = 39;
+const PANEL_VERSION = 43;
 // Estrella dibujada (SVG, sin emoji) de los botones favoritos.
 const ESTRELLA_PANEL = '<svg viewBox="0 0 24 24" fill="#f6b73c" stroke="#f6b73c" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7L8 13.4 3.8 9.5l5.7-.7L12 3.6Z"/></svg>';
 function mostrarAvisoVersion(){ mostrarConexion(); $('#tarjetaVersion').classList.remove('oculto'); }
@@ -1259,7 +1336,7 @@ function pintarTabs(){
   const lista = paginasConAjustes();
   const html = '<span class="circulo-tab" aria-hidden="true"></span>' + lista.map(p =>
     '<div class="tf' + (p.id === paginaActual ? ' on' : '') + '" data-p="' + esc(p.id) + '" role="tab" aria-selected="' + (p.id === paginaActual ? 'true' : 'false') + '" aria-label="' + esc(p.name) + '">' +
-    svgIconoNuevo(p.icon || 'pagina', p.id === paginaActual ? '#895CFF' : 'currentColor') + '<span>' + esc(p.name) + '</span></div>').join('');
+    iconoHTML(p, p.id === paginaActual ? '#895CFF' : 'currentColor') + '<span>' + esc(p.name) + '</span></div>').join('');
   const arriba = $('#tabsArriba'), abajo = $('#tabsAbajo');
   arriba.innerHTML = html; abajo.innerHTML = html;
   arriba.classList.toggle('oculto', barra !== 'arriba');
@@ -1310,7 +1387,7 @@ function saltarCirculo(){
 // subsDePagina(): fuera de este envoltorio no se lee `p.buttons` plano.
 function subsDePagina(p){
   if(p && Array.isArray(p.subs) && p.subs.length)
-    return p.subs.map(s => ({id: s.id || null, name: s.name || p.name, buttons: Array.isArray(s.buttons) ? s.buttons : []}));
+    return p.subs.map(s => ({id: s.id || null, name: s.name || p.name, icon: s.icon || null, buttons: Array.isArray(s.buttons) ? s.buttons : []}));
   return [{id: null, name: p ? p.name : '', buttons: (p && Array.isArray(p.buttons)) ? p.buttons : []}];
 }
 function celdasDeBoton(b){
@@ -1334,7 +1411,7 @@ function paginarSub(sub){
     if(acc + c > MAX_CELDAS_SUB && trozos[trozos.length - 1].length){ trozos.push([]); acc = 0; }
     trozos[trozos.length - 1].push(b); acc += c;
   });
-  return trozos.map((ts, i) => ({id: sub.id, name: i === 0 ? sub.name : sub.name + ' · ' + (i + 1), buttons: ts}));
+  return trozos.map((ts, i) => ({id: sub.id, name: i === 0 ? sub.name : sub.name + ' · ' + (i + 1), icon: sub.icon || null, buttons: ts}));
 }
 function subsPaginadas(p){
   let out = [];
@@ -1403,15 +1480,56 @@ function fmtTB(gb){
   if(gb >= 1000) return fmtNum(gb / 1000, 1) + ' TB';
   return String(Math.round(gb)) + ' GB';
 }
+// ---- Discos (1.9.10) ----
+// Letras de los discos de unas stats: la lista nueva (disks) o «C»
+// con los campos viejos. DISCOS_LETRAS es el juego que está dibujado.
+let DISCOS_LETRAS = '';
+function letrasDiscosStats(s){
+  if(s && Array.isArray(s.disks) && s.disks.length) return s.disks.filter(d => d && d.letter).map(d => String(d.letter)).join('');
+  return 'C';
+}
+function discosDeStats(){
+  // Discos de las últimas stats: la lista nueva (disks) o el disco
+  // único de siempre (C: con disk_free_gb/disk_total_gb). Sin stats
+  // todavía, un C: vacío para que la mini salga con «—», como hoy.
+  const s = ULTIMAS_STATS;
+  if(s && Array.isArray(s.disks) && s.disks.length) return s.disks.filter(d => d && d.letter);
+  if(s && (s.disk_free_gb != null || s.disk_total_gb != null)) return [{letter: 'C', label: 'SSD', free_gb: s.disk_free_gb, total_gb: s.disk_total_gb}];
+  return [{letter: 'C', label: 'SSD', free_gb: null, total_gb: null}];
+}
+// Etiqueta de la baldosa de disco: «Disco C:» en Windows; en Linux
+// el punto de montaje, con el último tramo («Disco hatch» por
+// /home/hatch) para que la fila quepa en una línea sin cortarse.
+// «/» queda «Disco /». 1.9.13: ya no hay «discos_visibles»: cada
+// disco se ve con su propio widget, así que no hay nada que filtrar.
+function etiquetaFilaDisco(d){
+  const L = String(d.letter || '');
+  if(L === '/') return 'Disco /'; // «/» tiene largo 1 pero no es letra
+  if(L.length === 1) return 'Disco ' + L + ':';
+  const trozos = L.split('/').filter(Boolean);
+  return 'Disco ' + (trozos.length ? trozos[trozos.length - 1] : L);
+}
+// MB/s de E/S de disco para la fila: null -> «—»; menos de 10 con
+// un decimal, 10 o más entero, para que quepa con cifras de 3 dígitos.
+function fmtIo(v){
+  if(v == null) return '—';
+  return v < 10 ? fmtNum(v, 1) : String(Math.round(v));
+}
 function aplicarStats(s){
   if(!s) return;
   ULTIMAS_STATS = s;
+  // 1.9.10: si cambió el juego de discos (se enchufó o se quitó uno),
+  // la estructura cambia (una mini y una fila por disco): se repinta
+  // entero; el repintado vuelve a aplicar estas mismas stats al final,
+  // así que aquí basta con salir. DISCOS_LETRAS se adelanta antes de
+  // repintar para no entrar en bucle.
+  const letrasNuevas = letrasDiscosStats(s);
+  if(letrasNuevas !== DISCOS_LETRAS){ DISCOS_LETRAS = letrasNuevas; pintarPanel(); return; }
   const pon = (sel, txt) => document.querySelectorAll(sel).forEach(el => { el.textContent = txt; });
   const ponAncho = (sel, pct) => document.querySelectorAll(sel).forEach(el => { el.style.width = Math.max(0, Math.min(100, pct)) + '%'; });
   const val = (v, f) => (v == null ? '—' : f(v));
   pon('[data-stat="cpu"]', val(s.cpu_pct, v => String(Math.round(v))));
   ponAncho('[data-stat-bar="cpu"]', s.cpu_pct || 0);
-  pon('[data-stat="hilos"]', s.cpu_hilos == null ? '—' : String(s.cpu_hilos));
   pon('[data-stat="gpu"]', val(s.gpu_pct, v => String(Math.round(v))));
   ponAncho('[data-stat-bar="gpu"]', s.gpu_pct || 0);
   pon('[data-stat="gputemp"]', val(s.gpu_temp_c, v => String(Math.round(v))));
@@ -1422,9 +1540,24 @@ function aplicarStats(s){
   pon('[data-stat="red"]', val(s.net_down_mbps, v => String(Math.round(v))));
   ponAncho('[data-stat-bar="red"]', s.net_down_mbps == null ? 0 : 55 + Math.min(s.net_down_mbps, 480) / 480 * 45);
   pon('[data-stat="subida"]', val(s.net_up_mbps, v => String(Math.round(v))));
-  pon('[data-stat="disk"]', val(s.disk_free_gb, v => String(Math.round(v))));
-  ponAncho('[data-stat-bar="disk"]', (s.disk_free_gb != null && s.disk_total_gb) ? (s.disk_total_gb - s.disk_free_gb) / s.disk_total_gb * 100 : 0);
-  pon('[data-stat="disktotal"]', s.disk_total_gb == null ? '—' : fmtTB(s.disk_total_gb) + ' en total');
+  // 1.9.13: un widget de disco por disco. La cifra grande es el usado
+  // (total − libre, «used_gb» del servidor; si el servidor es viejo y
+  // no lo trae, se calcula aquí de total − libre) con su barra de %
+  // usado, y las filas son su lectura/escritura (disk_io.por_disco).
+  // Sin por_disco (servidor viejo) o sin lectura para un disco, «—».
+  // La ocupación global (diskbusy) ya no se enseña: lo que manda ahora
+  // es el usado de cada disco. Las minis de disco ya no existen.
+  const io = s.disk_io || {};
+  const porDisco = io.por_disco || {};
+  discosDeStats().forEach(d => {
+    const L = d.letter;
+    const usado = d.used_gb != null ? d.used_gb : (d.total_gb != null && d.free_gb != null ? d.total_gb - d.free_gb : null);
+    pon('[data-stat="diskused-' + L + '"]', val(usado, v => fmtTB(v).replace(',0', '')));
+    ponAncho('[data-stat-bar="diskused-' + L + '"]', (usado != null && d.total_gb) ? usado / d.total_gb * 100 : 0);
+    const m = porDisco[L] || {};
+    pon('[data-stat="diskio-r-' + L + '"]', fmtIo(m.read_mbs));
+    pon('[data-stat="diskio-w-' + L + '"]', fmtIo(m.write_mbs));
+  });
   pon('[data-stat="bateria"]', val(s.battery_pct, v => String(Math.round(v))));
   ponAncho('[data-stat-bar="bateria"]', s.battery_pct || 0);
   pon('[data-stat="batsub"]', s.battery_pct == null ? 'Sin batería' : (s.battery_charging ? 'Cargando' : (s.battery_ac ? 'Con corriente' : 'Con batería')));
@@ -1586,30 +1719,60 @@ function crearTransporte(){
 // «micro» no es una sesión: su valor es mic_vol.
 const CANALES_AUDIO = [['photoshop', 'Photoshop'], ['spotify', 'Spotify'], ['chrome', 'Chrome'], ['sistema', 'Sistema'], ['micro', 'Micrófono']];
 
-function crearStatsTiles(b){
-  // Cuatro baldosas 2x2 como la maqueta (Procesador, Gráfica, Memoria
-  // RAM, Red Wi-Fi). Los data-stat los mueve aplicarStats() con las
-  // lecturas reales de GET /api/stats (etapa 2); «—» si el servidor no
-  // puede leer el dato. La temperatura de la CPU no se lee con la
-  // librería estándar, así que su sublínea enseña los hilos.
-  const defs = [
-    {nom:'Procesador', mod:'i3-10105', val:'<span data-stat="cpu">—</span><small> %</small>', bar:'<i data-stat-bar="cpu" style="width:0%"></i>', sub:'<span data-stat="hilos">—</span> hilos'},
-    {nom:'Gráfica', mod:'GTX 1080', val:'<span data-stat="gpu">—</span><small> %</small>', bar:'<i data-stat-bar="gpu" style="width:0%"></i>', sub:'Temperatura <span data-stat="gputemp">—</span> °C · <span data-stat="gpumem">—</span> GB'},
-    {nom:'Memoria RAM', mod:'16 GB', val:'<span data-stat="ram">—</span><small> GB</small>', bar:'<i data-stat-bar="ram" style="width:0%"></i>', sub:'Libre <span data-stat="ramlibre">—</span> GB'},
-    {nom:'Red Wi-Fi', mod:'Wi-Fi 6E', val:'<span data-stat="red">—</span><small> Mb/s</small>', bar:'<i data-stat-bar="red" style="width:0%"></i>', sub:'Subida <span data-stat="subida">—</span> Mb/s<br>Latencia <span data-stat="ping">—</span> ms'}
-  ];
-  return defs.map(d => {
-    const t = document.createElement('div');
-    t.className = 'tile widget stat big';
-    t.dataset.bid = b.id || '';
-    t.setAttribute('role', 'group');
-    t.setAttribute('aria-label', d.nom + ' · ' + d.mod);
-    t.innerHTML = '<div class="s-head"><span class="s-name">' + d.nom + '</span><span class="s-model">' + d.mod + '</span></div>' +
-      '<div class="s-value">' + d.val + '</div>' +
-      '<div class="bar">' + d.bar + '</div>' +
-      '<div class="s-sub">' + d.sub + '</div>';
-    return t;
-  });
+function crearStatTile(b){
+  // 1.9.13: UN widget «stat» dibuja UNA baldosa 2x2 (antes el widget
+  // único «stats» dibujaba las 5). Mismo aspecto que antes por
+  // tarjeta: título con su icono fino (1,5 px), cifra grande, barra
+  // y filas. Los data-stat los mueve aplicarStats() con las lecturas
+  // reales de GET /api/stats; «—» si el servidor no puede leer el
+  // dato. 1.9.12: fuera las filas retiradas (temperatura y velocidad
+  // de CPU, velocidad de GPU, uso de RAM en %, señal y nombre de la
+  // red); quedan solo las cifras que el servidor sigue midiendo.
+  // Clase `compact` para que quepan con las minis. El disco (stat
+  // "disk") lleva su letra en b.disco: su cifra grande es el usado
+  // (total − libre) con su barra de % usado, y sus filas son su
+  // lectura y su escritura; si ese disco no está en las stats (se
+  // quitó, o es el C:/D: de fábrica en una PC que no los tiene), la
+  // baldosa sale con «—», sin romperse. El título es el nombre del
+  // widget (el usuario puede renombrarlo); el modelo del disco es su
+  // tamaño total.
+  const st = b.stat || 'cpu';
+  let d = null;
+  if(st === 'cpu'){
+    d = {nom:'Procesador', mod:'i3-10105', icon:'cpu', val:'<span data-stat="cpu">—</span><small> %</small>', bar:'<i data-stat-bar="cpu" style="width:0%"></i>',
+      filas:''};
+  } else if(st === 'gpu'){
+    d = {nom:'Gráfica', mod:'GTX 1080', icon:'gpu', val:'<span data-stat="gpu">—</span><small> %</small>', bar:'<i data-stat-bar="gpu" style="width:0%"></i>',
+      filas:'<div class="s-row"><span>Temp.</span><b><span data-stat="gputemp">—</span> °C · <span data-stat="gpumem">—</span> GB</b></div>'};
+  } else if(st === 'ram'){
+    d = {nom:'Memoria RAM', mod:'16 GB', icon:'ram', val:'<span data-stat="ram">—</span><small> GB</small>', bar:'<i data-stat-bar="ram" style="width:0%"></i>',
+      filas:'<div class="s-row"><span>Libre</span><b><span data-stat="ramlibre">—</span> GB</b></div>'};
+  } else if(st === 'net'){
+    d = {nom:'Red Wi-Fi', mod:'Wi-Fi 6E', icon:'wifi', val:'<span data-stat="red">—</span><small> Mb/s</small>', bar:'<i data-stat-bar="red" style="width:0%"></i>',
+      filas:'<div class="s-row"><span>Subida</span><b><span data-stat="subida">—</span> Mb/s</b></div>' +
+            '<div class="s-row"><span>Latencia</span><b><span data-stat="ping">—</span> ms</b></div>'};
+  } else if(st === 'disk'){
+    const L = b.disco || 'C:';
+    const disco = discosDeStats().find(x => x.letter === L);
+    const total = disco ? disco.total_gb : null;
+    d = {nom: etiquetaFilaDisco({letter: L}), mod: total == null ? '—' : fmtTB(total).replace(',0', ''), icon:'drive',
+      val:'<span data-stat="diskused-' + L + '">—</span><small> usados</small>', bar:'<i data-stat-bar="diskused-' + L + '" style="width:0%"></i>',
+      filas:'<div class="s-row"><span>Lectura</span><b><span data-stat="diskio-r-' + L + '">—</span> MB/s</b></div>' +
+            '<div class="s-row"><span>Escritura</span><b><span data-stat="diskio-w-' + L + '">—</span> MB/s</b></div>'};
+  } else {
+    return null;
+  }
+  const titulo = b.name || d.nom;
+  const t = document.createElement('div');
+  t.className = 'tile widget stat big compact';
+  t.dataset.bid = b.id || '';
+  t.setAttribute('role', 'group');
+  t.setAttribute('aria-label', titulo + ' · ' + d.mod);
+  t.innerHTML = '<div class="s-head"><span class="s-ic" style="color:var(--suave)">' + svgIconoNuevo(d.icon, 'currentColor') + '</span><span class="s-name">' + esc(titulo) + '</span><span class="s-model">' + d.mod + '</span></div>' +
+    '<div class="s-value">' + d.val + '</div>' +
+    '<div class="bar">' + d.bar + '</div>' +
+    '<div class="s-rows">' + d.filas + '</div>';
+  return t;
 }
 function crearWidget(b){
   const w = b.widget;
@@ -1620,25 +1783,35 @@ function crearWidget(b){
   t.setAttribute('aria-label', b.name || w);
   if(w === 'ministat'){
     const st = b.stat || 'disk';
+    // 1.9.10: el nombre de fábrica «Temperatura gráfica» pasa a
+    // «Temp. GPU» (maqueta unida); si el usuario lo renombró, se
+    // respeta su nombre.
+    const nombreTemp = b.name === 'Temperatura gráfica' ? 'Temp. GPU' : (b.name || 'Temp. GPU');
     if(st === 'battery'){
       t.innerHTML = '<div class="w-mini-nom">' + esc(b.name || 'Batería') + '</div>' +
         '<div class="w-mini-val"><span data-stat="bateria">—</span><small>%</small></div>' +
         '<div class="bar mini"><i data-stat-bar="bateria" style="width:0%"></i></div>' +
         '<div class="w-mini-sub"><span data-stat="batsub">—</span></div>';
     } else if(st === 'temp'){
-      t.innerHTML = '<div class="w-mini-nom">' + esc(b.name || 'Temp. GPU') + '</div>' +
+      t.innerHTML = '<div class="w-mini-nom">' + esc(nombreTemp) + '</div>' +
         '<div class="w-mini-val"><span data-stat="temp">—</span><small> °C</small></div>' +
         '<div class="bar mini"><i data-stat-bar="temp" style="width:0%"></i></div>' +
         '<div class="w-mini-sub">GTX 1080</div>';
+      t.setAttribute('aria-label', nombreTemp);
     } else if(st === 'clock'){
       t.innerHTML = '<div class="w-mini-nom">' + esc(b.name || 'Reloj') + '</div>' +
         '<div class="w-mini-val"><span data-stat="reloj">--:--</span></div>' +
         '<div class="w-mini-sub"><span data-stat="fecha"></span></div>';
     } else {
-      t.innerHTML = '<div class="w-mini-nom">' + esc(b.name || 'Disco SSD') + '</div>' +
-        '<div class="w-mini-val"><span data-stat="disk">—</span><small> GB</small></div>' +
-        '<div class="bar mini"><i data-stat-bar="disk" style="width:0%"></i></div>' +
-        '<div class="w-mini-sub"><span data-stat="disktotal">—</span></div>';
+      // Disco (respaldo: una mini de disco vieja que la migración no
+      // vio, p. ej. config editada a mano). Se dibuja como el widget
+      // de disco 2x2 de ahora, con su usado + lectura/escritura.
+      const dt = crearStatTile({id: b.id, name: b.name, stat: 'disk', disco: b.disco || 'C:'});
+      if(dt){
+        t.className = dt.className;
+        t.innerHTML = dt.innerHTML;
+        t.setAttribute('aria-label', dt.getAttribute('aria-label') || 'Disco');
+      }
     }
   } else if(w === 'audio'){
     const caja = document.createElement('div');
@@ -1715,7 +1888,8 @@ function pintarPanel(){
   ULTIMAS_SUB[paginaActual] = subpagina;
   const sub = subs[subpagina];
   const tit = document.createElement('div'); tit.className = 'titulo';
-  tit.innerHTML = '<h2>' + esc(p.name) + (sub.name && sub.name !== p.name ? ' <span class="subt">' + esc(sub.name) + '</span>' : '') + '</h2>' + (subs.length > 1 ? '<div class="dots">' + subs.map((s, i) => '<i data-s="' + i + '" class="' + (i === subpagina ? 'on' : '') + '" role="button" aria-label="Ir a la parte ' + (i + 1) + ' de ' + subs.length + '"></i>').join('') + '</div>' : '');
+  const subIc = sub.icon ? '<span class="sub-ic">' + svgIconoNuevo(sub.icon, '#895CFF') + '</span>' : '';
+  tit.innerHTML = '<h2>' + esc(p.name) + (sub.name && sub.name !== p.name ? ' <span class="subt">' + subIc + esc(sub.name) + '</span>' : '') + '</h2>' + (subs.length > 1 ? '<div class="dots">' + subs.map((s, i) => '<i data-s="' + i + '" class="' + (i === subpagina ? 'on' : '') + '" role="button" aria-label="Ir a la parte ' + (i + 1) + ' de ' + subs.length + '"></i>').join('') + '</div>' : '');
   cont.appendChild(tit);
   tit.querySelectorAll('.dots i').forEach(d => d.onclick = () => { const n = +d.dataset.s; if(n !== subpagina){ pedirEntrada(n > subpagina ? 1 : -1); subpagina = n; pintarPanel(); } });
   const g = document.createElement('div'); g.className = 'grid';
@@ -1729,7 +1903,13 @@ function pintarPanel(){
       // En la vista previa, tocar un widget lo selecciona para
       // editarlo (los deslizadores de audio se mueven sin seleccionar).
       const marcarSel = el => { if(VISTA_EDITOR) el.addEventListener('click', ev => { if(ev.target.closest('input[type=range]')) return; avisarSeleccion(b, sub); }); };
-      if(b.widget === 'stats'){ hayStats = true; crearStatsTiles(b).forEach(el => { marcarSel(el); g.appendChild(el); }); return; }
+      // 1.9.13: cada estadística es su propio widget «stat» 2x2.
+      if(b.widget === 'stat'){ hayStats = true; const el = crearStatTile(b); if(el){ marcarSel(el); g.appendChild(el); } return; }
+      // Compatibilidad: el widget único viejo («stats») se dibuja
+      // como sus 5 baldosas, por si llega una configuración sin
+      // migrar (p. ej. un panel viejo contra este servidor, que no
+      // migra: la migración vive en el servidor).
+      if(b.widget === 'stats'){ hayStats = true; ['cpu','gpu','ram','net'].forEach(st => { const el = crearStatTile({id: b.id, name: null, stat: st}); if(el){ marcarSel(el); g.appendChild(el); } }); discosDeStats().forEach(dd => { const el = crearStatTile({id: b.id, name: null, stat: 'disk', disco: dd.letter}); if(el){ marcarSel(el); g.appendChild(el); } }); return; }
       if(b.widget === 'audio') hayAudio = true;
       const wEl = crearWidget(b); marcarSel(wEl); g.appendChild(wEl);
       return;
@@ -1768,11 +1948,15 @@ function pintarPanel(){
       };
     } else if(especial === 'brillo'){
       // Baldosa «Brillo de la pantalla» (2x1) de Sistema: deslizador
-      // horizontal + %, mismo estilo que las filas de Mezcla.
+      // horizontal + «Brillo 80 %» (1.9.13: el número junto al
+      // deslizador, con el valor real de /api/audio; si no se puede
+      // leer, «—», nunca inventado), mismo estilo que las filas de
+      // Mezcla. La etiqueta «Brillo» es fija: el valor lo escribe
+      // pintarDeslizadorAudio(), como siempre.
       const br = ULTIMO_AUDIO ? ULTIMO_AUDIO.brightness : null;
       t.innerHTML = '<div class="sys-tit">' + iconoHTML(b) + '<span>' + esc(b.name) + '</span></div>' +
-        '<div class="sys-fila"><input type="range" min="0" max="100" value="' + (br == null ? 0 : br) + '" data-audio="brillo" aria-label="Brillo de la pantalla"' + (br == null ? ' disabled' : '') + '>' +
-        '<span class="m-val" data-audio="brillo-val">' + (br == null ? '—' : br + '%') + '</span></div>';
+        '<div class="sys-fila con-etiqueta"><input type="range" min="0" max="100" value="' + (br == null ? 0 : br) + '" data-audio="brillo" aria-label="Brillo de la pantalla"' + (br == null ? ' disabled' : '') + '>' +
+        '<span class="m-etq">Brillo</span><span class="m-val" data-audio="brillo-val">' + (br == null ? '—' : br + '%') + '</span></div>';
       cablearDeslizadorAudio(t.querySelector('.sys-fila'), 'brillo', v => postAudio({accion: 'brillo', valor: v}));
     } else if(cara){
       t.classList.add('conimg');
@@ -2292,7 +2476,7 @@ function pintarAjustes(cont){
   const c3 = mk('<div class="tarjeta"><h3>Conexión</h3><p>Conectado por <b>' + (btActivo ? 'Bluetooth' : esc($('#tipoConexion').textContent || 'Wi-Fi')) + '</b> a <b>' + esc($('#nombrePC').textContent || 'tu PC') + '</b>' + (btActivo ? '' : ' (' + esc(servidor.replace('http://','')) + ')') + '.</p><a class="btn sec" id="btnCambiarPC">Cambiar de PC</a></div>');
   cont.appendChild(c3);
   c3.querySelector('#btnCambiarPC').onclick = () => { if(VISTA_EDITOR){ toast('En la vista previa no se cambia de PC'); return; } pararSondeo(); detenerReconexion(); panelMostrado = false; try { if(window.AndroBT) AndroBT.desconectar(); } catch(e){} btActivo = false; servidor = ''; localStorage.removeItem('imandro_server'); cfg = null; mostrarConexion(); };
-  const c4 = mk('<div class="tarjeta"><h3>Información</h3><p>iMandro v1.9.9<br>Creador: Liesky Vázquez<br>© 2026 Liesky Vázquez · Todos los derechos reservados<br>Software libre · Licencia GPLv3</p></div>');
+  const c4 = mk('<div class="tarjeta"><h3>Información</h3><p>iMandro v1.9.10<br>Creador: Liesky Vázquez<br>© 2026 Liesky Vázquez · Todos los derechos reservados<br>Software libre · Licencia GPLv3</p></div>');
   cont.appendChild(c4);
 }
 $('#btnCable').onclick = () => conectar('http://127.0.0.1:8931');

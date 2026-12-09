@@ -1,24 +1,24 @@
-; Instalador de iMandro v1.9.9 (PC) - Creador: Liesky Vazquez
+; Instalador de iMandro v1.9.13 (PC) - Creador: Liesky Vazquez
 Unicode true
 !include "MUI2.nsh"
 
 Name "iMandro"
-OutFile "..\entrega\Instalar-iMandro-v1.9.9.exe"
+OutFile "..\entrega\Instalar-iMandro-v1.9.13.exe"
 InstallDir "$LOCALAPPDATA\iMandro"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 Icon "icono.ico"
 UninstallIcon "icono.ico"
-VIProductVersion "1.9.9.0"
+VIProductVersion "1.9.13.0"
 VIAddVersionKey "ProductName" "iMandro"
 VIAddVersionKey "FileDescription" "Panel de control para la PC desde el telefono (tipo Stream Deck)"
-VIAddVersionKey "FileVersion" "1.9.9.0"
+VIAddVersionKey "FileVersion" "1.9.13.0"
 VIAddVersionKey "CompanyName" "Liesky Vazquez"
 VIAddVersionKey "LegalCopyright" "(c) 2026 Liesky Vazquez"
 
 !define MUI_ICON "icono.ico"
 !define MUI_UNICON "icono.ico"
-; Ventana estilo LYSSY (regla de Liesky, 2026-11-20), en el azul
+; Ventana de instalador con panel lateral (regla de Liesky, 2026-11-20), en el azul
 ; de iMandro: panel lateral en la bienvenida y en la del
 ; desinstalador, y cabecera en las páginas interiores.
 !define MUI_WELCOMEFINISHPAGE_BITMAP "bienvenida.bmp"
@@ -78,6 +78,11 @@ Section "Instalar"
     SetOutPath "$INSTDIR\python"
     File /r "build-installer\python\*.*"
 
+    ; 1.9.12: la carpeta lhm/ ya no se instala (la temperatura de CPU
+    ; y de placa se retiró); al actualizar desde la 1.9.11 se borra la
+    ; que quedara en la PC.
+    RMDir /r "$INSTDIR\lhm"
+
     SetOutPath "$INSTDIR"
     CreateShortcut "$DESKTOP\iMandro.lnk" "$INSTDIR\python\pythonw.exe" "$\"$INSTDIR\aplicacion.py$\"" "$INSTDIR\icono.ico"
     CreateDirectory "$SMPROGRAMS\iMandro"
@@ -90,7 +95,7 @@ Section "Instalar"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "UninstallString" "$\"$INSTDIR\Desinstalar.exe$\""
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayIcon" "$INSTDIR\icono.ico"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "Publisher" "Liesky Vazquez"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayVersion" "1.9.9"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayVersion" "1.9.13"
 SectionEnd
 
 Section "Uninstall"
@@ -118,6 +123,7 @@ Section "Uninstall"
     Delete "$INSTDIR\icono.ico"
     RMDir /r "$INSTDIR\static"
     RMDir /r "$INSTDIR\adb"
+    RMDir /r "$INSTDIR\lhm"
     RMDir /r "$INSTDIR\python"
     Delete "$INSTDIR\Desinstalar.exe"
     DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro"

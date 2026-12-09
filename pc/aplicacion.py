@@ -21,8 +21,8 @@ Reglas fijadas con Liesky:
   que sea), se abre el navegador de siempre y el fallo queda escrito,
   con fecha y motivo, en «ventana.log», junto a la configuración.
 
-La ventana usa pywebview con WebView2 (el mismo motor que el Cajalis
-Contable, integrado en el Python del instalador). Si pywebview no
+La ventana usa pywebview con WebView2 (el mismo motor que su aplicación
+contable, integrado en el Python del instalador). Si pywebview no
 está, el camino de reserva es el navegador.
 
 Creador: Liesky Vázquez.
