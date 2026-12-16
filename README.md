@@ -25,9 +25,15 @@
 
 ## Instalación
 
-1. En la PC con Windows, instala **Instalar-iMandro-v1.9.13.exe** (está en la Release de esta versión).
-2. En el teléfono o la tableta Android, instala **iMandro-Android-v1.9.13.apk**.
+1. En la PC con Windows, instala **Instalar-iMandro-v1.9.14.exe** (está en la Release de esta versión).
+2. En el teléfono o la tableta Android, instala **iMandro-Android-v1.9.14.apk**.
 3. Abre iMandro en los dos equipos estando en la misma Wi-Fi, y empareja el teléfono con el código de 6 dígitos que enseña la PC.
+
+## Novedades de la 1.9.14
+
+- Los textos de versión del panel (la tarjeta de Información y el aviso de versión) salen ahora de una sola constante: ya no puede quedarse un número de versión viejo escrito a mano.
+- Corregida la pastilla de versión del editor, que tenía un número antiguo de reserva.
+- Limpieza interna del código.
 
 ## El código
 

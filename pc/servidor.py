@@ -234,6 +234,17 @@ campos viejos siguen iguales.
   subpágina pasa de 24 por botones reales, la paginación mueve solo
   botones, como siempre.
 - Iconos nuevos de trazo fino (1,5 px): cpu, gpu, ram, wifi.
+
+1.9.14 — arreglo de los textos de versión viejos (15 dic 2026): la
+tarjeta Información de Ajustes y la tarjeta de aviso de versión del
+panel enseñaban «1.9.10» escrito a mano; ahora el número visible
+sale de una sola constante del panel (VERSION_APP) y el de reserva
+del editor pasa a la versión actual. Sin cambios de diseño ni de
+comportamiento. Limpieza: el código ya no lleva nombres de
+aplicaciones del usuario (fuera la entrada de icono de _migrar_1912
+y la mención del docstring de _migrar_1913; verificado con una
+configuración anterior a la 1.9.12 que la migración sigue quedando
+bien y los botones personales se quedan).
 """
 
 import base64, ctypes, glob, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
@@ -244,7 +255,7 @@ from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = "1.9.13"
+VERSION = "1.9.14"
 # Identificador del protocolo PC <-> teléfono (1.7). La 1.6.2 y anteriores
 # no lo llevaban (para el panel cuentan como protocolo 1). Si el panel y la
 # PC no coinciden en protocolo, el panel avisa de que hay que actualizar
@@ -256,7 +267,7 @@ PROTOCOLO = 2
 # actualizar con el servidor), el panel avisa sin bloquear nada. El
 # panel de la PC siempre va en sync (lo sirve el servidor), así que
 # el aviso solo sale en el teléfono. Sube con cada versión del panel.
-PANEL_VERSION = 43
+PANEL_VERSION = 44
 CREADOR = "Liesky Vázquez"
 BASE = os.path.dirname(os.path.abspath(__file__))
 # 1.7.7: con el Python embebido del instalador, sys.path NO trae esta

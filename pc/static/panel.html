@@ -439,7 +439,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
       </div>
       <div class="tarjeta oculto" id="tarjetaVersion">
         <h3>Hay que actualizar iMandro</h3>
-        <p>Esta PC tiene una versión de iMandro que no coincide con la del teléfono: actualiza las dos a la 1.9.10 (la PC y el teléfono) y vuelve a tocar «Conectar».</p>
+        <p>Esta PC tiene una versión de iMandro que no coincide con la del teléfono: actualiza las dos a la <span id="versionAviso"></span> (la PC y el teléfono) y vuelve a tocar «Conectar».</p>
       </div>
       <div class="tarjeta">
         <h3>Escribir la dirección a mano</h3>
@@ -582,7 +582,14 @@ const PROTOCOLO = 2;
 // viejo (APK sin actualizar) y se avisa sin bloquear nada. El panel
 // de la PC siempre va en sync (lo sirve el servidor). Sube con cada
 // versión del panel, a la par que PANEL_VERSION en servidor.py.
-const PANEL_VERSION = 43;
+const PANEL_VERSION = 44;
+// Versión visible de la aplicación (1.9.14): UNA sola constante para
+// todos los textos que enseñan el número (tarjeta Información en
+// Ajustes y tarjeta de aviso de versión). Antes esos dos textos
+// llevaban «1.9.10» escrito a mano y quedaron viejos; ahora el
+// número sale de aquí y solo se cambia en este sitio.
+const VERSION_APP = '1.9.14';
+(function(){ const v = $('#versionAviso'); if(v) v.textContent = VERSION_APP; })();
 // Estrella dibujada (SVG, sin emoji) de los botones favoritos.
 const ESTRELLA_PANEL = '<svg viewBox="0 0 24 24" fill="#f6b73c" stroke="#f6b73c" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7L8 13.4 3.8 9.5l5.7-.7L12 3.6Z"/></svg>';
 function mostrarAvisoVersion(){ mostrarConexion(); $('#tarjetaVersion').classList.remove('oculto'); }
@@ -2476,7 +2483,7 @@ function pintarAjustes(cont){
   const c3 = mk('<div class="tarjeta"><h3>Conexión</h3><p>Conectado por <b>' + (btActivo ? 'Bluetooth' : esc($('#tipoConexion').textContent || 'Wi-Fi')) + '</b> a <b>' + esc($('#nombrePC').textContent || 'tu PC') + '</b>' + (btActivo ? '' : ' (' + esc(servidor.replace('http://','')) + ')') + '.</p><a class="btn sec" id="btnCambiarPC">Cambiar de PC</a></div>');
   cont.appendChild(c3);
   c3.querySelector('#btnCambiarPC').onclick = () => { if(VISTA_EDITOR){ toast('En la vista previa no se cambia de PC'); return; } pararSondeo(); detenerReconexion(); panelMostrado = false; try { if(window.AndroBT) AndroBT.desconectar(); } catch(e){} btActivo = false; servidor = ''; localStorage.removeItem('imandro_server'); cfg = null; mostrarConexion(); };
-  const c4 = mk('<div class="tarjeta"><h3>Información</h3><p>iMandro v1.9.10<br>Creador: Liesky Vázquez<br>© 2026 Liesky Vázquez · Todos los derechos reservados<br>Software libre · Licencia GPLv3</p></div>');
+  const c4 = mk('<div class="tarjeta"><h3>Información</h3><p>iMandro v' + VERSION_APP + '<br>Creador: Liesky Vázquez<br>© 2026 Liesky Vázquez · Todos los derechos reservados<br>Software libre · Licencia GPLv3</p></div>');
   cont.appendChild(c4);
 }
 $('#btnCable').onclick = () => conectar('http://127.0.0.1:8931');
