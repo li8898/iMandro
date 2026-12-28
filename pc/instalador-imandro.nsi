@@ -1,18 +1,18 @@
-; Instalador de iMandro v2.6 (PC) - Creador: Liesky Vazquez
+; Instalador de iMandro v2.7 (PC) - Creador: Liesky Vazquez
 Unicode true
 !include "MUI2.nsh"
 
 Name "iMandro"
-OutFile "..\entrega\Instalar-iMandro-v2.6.exe"
+OutFile "..\entrega\Instalar-iMandro-v2.7.exe"
 InstallDir "$LOCALAPPDATA\iMandro"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 Icon "icono.ico"
 UninstallIcon "icono.ico"
-VIProductVersion "2.6.0.0"
+VIProductVersion "2.7.0.0"
 VIAddVersionKey "ProductName" "iMandro"
 VIAddVersionKey "FileDescription" "Panel de control para la PC desde el telefono y la tablet (tipo Stream Deck)"
-VIAddVersionKey "FileVersion" "2.6.0.0"
+VIAddVersionKey "FileVersion" "2.7.0.0"
 VIAddVersionKey "CompanyName" "Liesky Vazquez"
 VIAddVersionKey "LegalCopyright" "(c) 2026 Liesky Vazquez"
 
@@ -103,7 +103,7 @@ Section "Instalar"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "UninstallString" "$\"$INSTDIR\Desinstalar.exe$\""
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayIcon" "$INSTDIR\icono.ico"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "Publisher" "Liesky Vazquez"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayVersion" "2.6"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\iMandro" "DisplayVersion" "2.7"
 SectionEnd
 
 Section "Uninstall"

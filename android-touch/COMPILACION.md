@@ -10,4 +10,4 @@
   empaquetado de la 2.0, 23 dic 2026), para instalar encima sin
   perder el emparejamiento. La contraseña va solo como entrada de
   compilación, nunca escrita aquí.
-- versionCode: 2.0 = 2, 2.1 = 3, 2.2 = 4, 2.3 = 5, 2.4 = 6, 2.5 = 7, 2.6 = 8.
+- versionCode: 2.0 = 2, 2.1 = 3, 2.2 = 4, 2.3 = 5, 2.4 = 6, 2.5 = 7, 2.6 = 8, 2.7 = 9.

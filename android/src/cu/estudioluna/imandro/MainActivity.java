@@ -2,6 +2,12 @@ package cu.estudioluna.imandro;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import android.os.Environment;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
@@ -62,7 +68,7 @@ import android.util.Base64;
  *  - Bluetooth: las líneas que llegan tienen un tope generoso de
  *    8 MB (D4), igual que en el servidor. */
 public class MainActivity extends Activity {
-    public static final String VERSION_APP = "2.6";
+    public static final String VERSION_APP = "2.7";
     public static final String CREADOR = "Liesky Vázquez";
     private static final int PUERTO_AVISO = 8933;    // la PC anuncia aquí
     private static final int PUERTO_BUSCAR = 8932;  // aquí se le pregunta
@@ -111,6 +117,81 @@ public class MainActivity extends Activity {
         public void pantallaSiempre(boolean on) {
             prefs.edit().putBoolean("siempre", on).apply();
             ui.post(() -> aplicarPantalla());
+        }
+
+
+        /** Abre un enlace en el navegador del teléfono (2.7): el
+         *  reporte de errores ya escrito y la Release de GitHub.
+         *  Solo https, para que el panel nunca abra otra cosa. */
+        @JavascriptInterface
+        public void abrirEnlace(String url) {
+            try {
+                if (url == null || !url.startsWith("https://")) return;
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Exception ignored) {}
+        }
+
+        /** Descarga el APK nuevo de la Release y abre el instalador
+         *  de Android para instalarlo encima (2.7). Solo corre tras
+         *  el toque de «Descargar ahora» en el panel; la URL tiene
+         *  que ser el APK del teléfono en el repo de iMandro. La
+         *  descarga la hace el sistema (DownloadManager, con su
+         *  aviso) y al terminar se abre el instalador; Android
+         *  pedirá permiso la primera vez y él decide. */
+        @JavascriptInterface
+        public void descargarEInstalar(String url, String nombre) {
+            try {
+                if (url == null || nombre == null) return;
+                if (!url.startsWith(
+                        "https://github.com/li8898/iMandro/releases/download/"))
+                    return;
+                if (!nombre.matches("iMandro-Android-v[0-9.]+\\.apk")) return;
+                DownloadManager dm = (DownloadManager)
+                        getSystemService(Context.DOWNLOAD_SERVICE);
+                if (dm == null) return;
+                DownloadManager.Request peticion =
+                        new DownloadManager.Request(Uri.parse(url));
+                peticion.setTitle(nombre);
+                peticion.setDescription("Actualización de iMandro");
+                peticion.setNotificationVisibility(
+                        DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                peticion.setDestinationInExternalPublicDir(
+                        Environment.DIRECTORY_DOWNLOADS, nombre);
+                peticion.setMimeType(
+                        "application/vnd.android.package-archive");
+                final long idDescarga = dm.enqueue(peticion);
+                BroadcastReceiver receptor = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context contexto, Intent intento) {
+                        long id = intento.getLongExtra(
+                                DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                        if (id != idDescarga) return;
+                        try { unregisterReceiver(this); }
+                        catch (Exception ignored) {}
+                        try {
+                            Uri uri = dm.getUriForDownloadedFile(idDescarga);
+                            if (uri == null) return;
+                            Intent instalar = new Intent(Intent.ACTION_VIEW);
+                            instalar.setDataAndType(uri,
+                                    "application/vnd.android.package-archive");
+                            instalar.addFlags(
+                                    Intent.FLAG_ACTIVITY_NEW_TASK
+                                    | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(instalar);
+                        } catch (Exception ignored) {}
+                    }
+                };
+                if (Build.VERSION.SDK_INT >= 33) {
+                    registerReceiver(receptor, new IntentFilter(
+                            DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+                            Context.RECEIVER_EXPORTED);
+                } else {
+                    registerReceiver(receptor, new IntentFilter(
+                            DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+                }
+            } catch (Exception ignored) {}
         }
 
         /** Nombre de este equipo, para enseñarlo en la PC al emparejar (1.7). */

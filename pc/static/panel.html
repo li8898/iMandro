@@ -183,6 +183,55 @@ body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
    la rejilla cuando el panel del teléfono es más viejo que el del
    servidor (APK sin actualizar). No bloquea nada: solo avisa. */
 .aviso-panel-viejo{background:var(--ambar);color:#231600;font-weight:700;font-size:13px;text-align:center;padding:8px 10px}
+/* Actualización y reporte de errores (2.7, maqueta aprobada):
+   aviso discreto con «Descargar ahora» / «Ahora no», punto ámbar
+   en la fila de Ajustes y campos del reporte. */
+.aviso-act{display:flex;gap:11px;align-items:flex-start;margin:10px 12px 0;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--acento) 22%,transparent),color-mix(in srgb,var(--acento) 7%,transparent));
+  border:1px solid color-mix(in srgb,var(--acento) 45%,transparent);
+  border-radius:16px;padding:13px}
+.aviso-act .ic{width:36px;height:36px;border-radius:10px;flex:none;
+  display:grid;place-items:center;
+  background:color-mix(in srgb,var(--acento) 16%,transparent);color:var(--acento)}
+.aviso-act .ic svg{width:19px;height:19px}
+.aviso-act b{font-size:14.5px;display:block;line-height:1.3}
+.aviso-act p{margin:3px 0 0;color:var(--suave);font-size:13px;font-weight:600;line-height:1.5}
+.aviso-act .cerrar{margin-left:auto;flex:none;width:46px;height:46px;
+  border-radius:10px;border:1px solid var(--borde);background:var(--panel2);
+  color:var(--suave);display:grid;place-items:center;cursor:pointer}
+.aviso-act .cerrar svg{width:15px;height:15px}
+.act-acciones{display:flex;gap:9px;margin-top:11px}
+.act-acciones .btn{flex:1;margin-top:0;white-space:nowrap;min-height:46px;
+  display:flex;align-items:center;justify-content:center}
+.act-fila{display:flex;align-items:center;gap:11px;min-height:52px}
+.act-fila .ic{width:36px;height:36px;border-radius:10px;flex:none;
+  display:grid;place-items:center;position:relative}
+.act-fila .ic svg{width:19px;height:19px}
+.act-fila .ic.punto::after{content:"";position:absolute;top:-3px;right:-3px;
+  width:11px;height:11px;border-radius:50%;background:var(--ambar);
+  border:2px solid var(--fondo)}
+.act-fila .txt{flex:1;min-width:0}
+.act-fila .txt b{font-size:14px;display:block;line-height:1.25}
+.act-fila .txt small{font-size:12px;color:var(--suave);font-weight:600}
+.act-fila .val{color:var(--suave);font-size:12px;font-weight:700;
+  white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.act-fila .val i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.act-fila .val.nueva{color:var(--ambar)}
+.nueva-caja{background:color-mix(in srgb,var(--ambar) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--ambar) 35%,transparent);
+  border-radius:12px;padding:12px;margin-top:10px}
+.nueva-caja b{color:var(--ambar);font-size:14px}
+.nueva-caja p{margin:5px 0 0;white-space:pre-wrap}
+.act-estado{margin-top:10px}
+.act-estado.error{color:var(--rojo)}
+.rep-campo{display:block;font-size:13px;font-weight:700;margin:12px 2px 6px}
+.rep-texto{width:100%;background:var(--panel2);border:1px solid var(--borde);
+  border-radius:12px;color:var(--texto);font:inherit;font-size:14px;
+  padding:11px 12px;resize:vertical;min-height:74px}
+.rep-auto{background:var(--panel2);border:1px solid var(--borde);
+  border-radius:12px;padding:11px 12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+  color:var(--suave);line-height:1.6}
 /* conexión y ajustes */
 .tarjeta{background:var(--panel);border:1px solid var(--borde);border-radius:22px;padding:15px;margin-top:12px;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--sombra-suave)}
 #contenido>.tarjeta{flex:none}
@@ -550,6 +599,18 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
       <div class="pill"><span class="dot" id="puntoConexion"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10a13 13 0 0 1 18 0M6 13.5a8.5 8.5 0 0 1 12 0M8.8 17a4.5 4.5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/></svg><div><div class="t1" id="tipoConexion">Wi-Fi</div><div class="t2" id="nombrePC">PC de Liesky</div></div></div>
     </div>
     <div class="aviso-panel-viejo oculto" id="avisoPanelViejo" role="alert">El panel del teléfono está desactualizado: instala el APK nuevo</div>
+    <div class="aviso-act oculto" id="avisoActualizacion" role="alert">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+      <div style="flex:1;min-width:0">
+        <b id="avisoActTitulo">Nueva versión disponible</b>
+        <p>Te aviso sola cuando sale una actualización. Tú decides cuándo descargarla.</p>
+        <div class="act-acciones">
+          <a class="btn prim" id="btnActDescargarAviso">Descargar ahora</a>
+          <a class="btn sec" id="btnActAhoraNoAviso">Ahora no</a>
+        </div>
+      </div>
+      <button class="cerrar" type="button" id="btnActCerrarAviso" aria-label="Cerrar aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
     <nav class="tabs oculto" id="tabsArriba" role="tablist" aria-label="Páginas"></nav>
     <div id="contenido" style="flex:1;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y"></div>
     <nav class="tabs oculto" id="tabsAbajo" role="tablist" aria-label="Páginas"></nav>
@@ -681,13 +742,13 @@ const PROTOCOLO = 2;
 // viejo (APK sin actualizar) y se avisa sin bloquear nada. El panel
 // de la PC siempre va en sync (lo sirve el servidor). Sube con cada
 // versión del panel, a la par que PANEL_VERSION en servidor.py.
-const PANEL_VERSION = 54;
+const PANEL_VERSION = 55;
 // Versión visible de la aplicación (1.9.14): UNA sola constante para
 // todos los textos que enseñan el número (tarjeta Información en
 // Ajustes y tarjeta de aviso de versión). Antes esos dos textos
 // llevaban «1.9.10» escrito a mano y quedaron viejos; ahora el
 // número sale de aquí y solo se cambia en este sitio.
-const VERSION_APP = '2.6';
+const VERSION_APP = '2.7';
 (function(){ const v = $('#versionAviso'); if(v) v.textContent = VERSION_APP; })();
 // Estrella dibujada (SVG, sin emoji) de los botones favoritos.
 const ESTRELLA_PANEL = '<svg viewBox="0 0 24 24" fill="#f6b73c" stroke="#f6b73c" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7L8 13.4 3.8 9.5l5.7-.7L12 3.6Z"/></svg>';
@@ -698,6 +759,159 @@ function mostrarAvisoVersion(){ mostrarConexion(); $('#tarjetaVersion').classLis
 // que instalar el APK nuevo.
 function mostrarAvisoPanelViejo(){ const a = $('#avisoPanelViejo'); if(a) a.classList.remove('oculto'); }
 function ocultarAvisoPanelViejo(){ const a = $('#avisoPanelViejo'); if(a) a.classList.add('oculto'); }
+
+// ---- Actualización y reporte de errores (2.7) ----
+// Único dueño en el teléfono: comprueba sola, como mucho cada 6
+// horas y solo si hay internet, la última Release de GitHub
+// (li8898/iMandro) y avisa discreto con «Descargar ahora» /
+// «Ahora no». Nada se descarga sin su toque; «Ahora no» deja el
+// punto ámbar en la fila de Ajustes. Descargar usa el puente de
+// Android (descarga el APK y abre el instalador); sin puente o sin
+// internet se dice claro y todo sigue igual. En la vista previa
+// del editor no se comprueba nada.
+const REPO_GITHUB = 'li8898/iMandro';
+const ACT_INTERVALO = 6 * 3600 * 1000;
+let actNueva = null;      // {version, notas, url, apk, nombreApk}
+let actError = '';
+let actComprobando = false;
+function actGuardado(clave, valor){
+  try {
+    if(valor === undefined) return localStorage.getItem(clave) || '';
+    if(valor === null) localStorage.removeItem(clave);
+    else localStorage.setItem(clave, valor);
+  } catch(e){}
+  return '';
+}
+function versionTupla(texto){
+  const limpio = String(texto || '').trim().replace(/^v/i, '');
+  const partes = limpio.split('.');
+  if(!partes.length || partes.some(p => !/^\d+$/.test(p))) return [];
+  return partes.map(Number);
+}
+function versionMayor(a, b){
+  const ta = versionTupla(a), tb = versionTupla(b);
+  for(let i = 0; i < Math.max(ta.length, tb.length); i++){
+    if((ta[i] || 0) !== (tb[i] || 0)) return (ta[i] || 0) > (tb[i] || 0);
+  }
+  return false;
+}
+function actHayNueva(){
+  return !!(actNueva && versionMayor(actNueva.version, VERSION_APP));
+}
+function actAvisar(){
+  return actHayNueva() &&
+    actGuardado('imandro_act_descartada') !== actNueva.version;
+}
+function pintarAvisoActualizacion(){
+  const aviso = $('#avisoActualizacion');
+  if(!aviso) return;
+  aviso.classList.toggle('oculto', VISTA_EDITOR || !actAvisar());
+  const titulo = $('#avisoActTitulo');
+  if(titulo && actNueva)
+    titulo.textContent = 'Nueva versión ' + actNueva.version + ' disponible';
+}
+async function comprobarActualizacion(forzar){
+  if(VISTA_EDITOR || actComprobando) return;
+  const ultima = Number(actGuardado('imandro_act_ultima') || 0);
+  if(!forzar && Date.now() - ultima < ACT_INTERVALO){
+    try { actNueva = JSON.parse(actGuardado('imandro_act_nueva') || 'null'); }
+    catch(e){ actNueva = null; }
+    pintarAvisoActualizacion();
+    return;
+  }
+  actComprobando = true;
+  try {
+    const r = await fetch('https://api.github.com/repos/' + REPO_GITHUB +
+      '/releases/latest', {headers: {'Accept': 'application/vnd.github+json'}});
+    if(!r.ok) throw new Error('github ' + r.status);
+    const datos = await r.json();
+    const version = String(datos.tag_name || '').replace(/^v/i, '');
+    if(!versionTupla(version).length) throw new Error('sin version');
+    let apk = '', nombreApk = '';
+    (datos.assets || []).forEach(a => {
+      const nombre = String(a.name || '');
+      const url = String(a.browser_download_url || '');
+      if(/^iMandro-Android-v[0-9.]+\.apk$/.test(nombre) &&
+         url.startsWith('https://github.com/' + REPO_GITHUB + '/')){
+        apk = url; nombreApk = nombre;
+      }
+    });
+    actNueva = {version: version,
+      notas: String(datos.body || '').trim().slice(0, 600),
+      url: String(datos.html_url ||
+        ('https://github.com/' + REPO_GITHUB + '/releases')),
+      apk: apk, nombreApk: nombreApk};
+    actError = '';
+    actGuardado('imandro_act_nueva', JSON.stringify(actNueva));
+    actGuardado('imandro_act_ultima', String(Date.now()));
+  } catch(e) {
+    actError = 'No se pudo comprobar: parece que no hay internet. ' +
+      'iMandro sigue igual; inténtalo cuando haya conexión.';
+    if(forzar) actGuardado('imandro_act_ultima', String(Date.now()));
+  } finally {
+    actComprobando = false;
+    pintarAvisoActualizacion();
+    if(paginaActual === '__ajustes' || paginaActual === 'ajustes')
+      pintarPanel();
+  }
+}
+function actAhoraNo(){
+  if(actNueva) actGuardado('imandro_act_descartada', actNueva.version);
+  pintarAvisoActualizacion();
+  if(paginaActual === '__ajustes' || paginaActual === 'ajustes')
+    pintarPanel();
+}
+function actDescargar(){
+  if(!actHayNueva()) return;
+  if(!actNueva.apk){
+    toast('La Release no trae el APK del teléfono');
+    return;
+  }
+  try {
+    if(window.AndroPC && AndroPC.descargarEInstalar){
+      AndroPC.descargarEInstalar(actNueva.apk, actNueva.nombreApk);
+      toast('Descargando la actualización…');
+      return;
+    }
+  } catch(e){}
+  // Sin puente (navegador): se abre la Release para bajarlo a mano.
+  try { window.open(actNueva.url, '_blank'); } catch(e){}
+  toast('Descarga el APK nuevo desde GitHub e instálalo encima');
+}
+function abrirEnlace(url){
+  try {
+    if(window.AndroPC && AndroPC.abrirEnlace){ AndroPC.abrirEnlace(url); return; }
+  } catch(e){}
+  try { window.open(url, '_blank'); } catch(e){}
+}
+function copiarTextoPanel(texto, btn, textoListo){
+  const original = btn ? btn.textContent : '';
+  const listo = () => {
+    if(btn){ btn.textContent = textoListo;
+      setTimeout(() => { btn.textContent = original; }, 1800); }
+  };
+  const clasico = () => {
+    const ta = document.createElement('textarea');
+    ta.value = texto;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+    listo();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(texto).then(listo, clasico);
+  else clasico();
+}
+function repAutoTextoPanel(){
+  const lineas = ['iMandro ' + VERSION_APP + ' · Teléfono'];
+  const m = /Android\s+([0-9.]+)/.exec(navigator.userAgent || '');
+  if(m) lineas.push('Android ' + m[1]);
+  return lineas.join('\n');
+}
+
 // ---- emparejamiento (1.7): cada teléfono guarda el token de su PC y lo
 // envía en cada petición. El token se guarda en localStorage y, en la app
 // de Android, también en las preferencias de la app (puente AndroPC).
@@ -2863,10 +3077,73 @@ function pintarAjustes(cont){
   const c3 = mk('<div class="tarjeta"><h3>Conexión</h3><p>Conectado por <b>' + (btActivo ? 'Bluetooth' : esc($('#tipoConexion').textContent || 'Wi-Fi')) + '</b> a <b>' + esc($('#nombrePC').textContent || 'tu PC') + '</b>' + (btActivo ? '' : ' (' + esc(servidor.replace('http://','')) + ')') + '.</p><a class="btn sec" id="btnCambiarPC">Cambiar de PC</a></div>');
   cont.appendChild(c3);
   c3.querySelector('#btnCambiarPC').onclick = () => { if(VISTA_EDITOR){ toast('En la vista previa no se cambia de PC'); return; } pararSondeo(); detenerReconexion(); panelMostrado = false; try { if(window.AndroBT) AndroBT.desconectar(); } catch(e){} btActivo = false; servidor = ''; localStorage.removeItem('imandro_server'); cfg = null; mostrarConexion(); };
+  const cAct = mk('<div class="tarjeta"><div class="act-fila">' +
+    '<span class="ic' + (actHayNueva() ? ' punto' : '') + '" style="background:color-mix(in srgb,var(--acento) 16%,transparent);color:var(--acento)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>' +
+    '<span class="txt"><b>Actualización</b><small>Tu versión: ' + VERSION_APP + '</small></span>' +
+    (actHayNueva() ? '<span class="val nueva"><i></i>' + esc(actNueva.version) + '</span>' : '') +
+    '</div>' +
+    (actHayNueva()
+      ? '<div class="nueva-caja"><b>Versión ' + esc(actNueva.version) + ' disponible</b><p>' +
+        esc(actNueva.notas || 'Se descarga de GitHub y se instala encima, conservando tus botones y el emparejamiento.') +
+        '</p></div><div class="act-acciones"><a class="btn prim" id="btnActDescargar">Descargar ahora</a>' +
+        '<a class="btn sec" id="btnActAhoraNo">Ahora no</a></div>'
+      : '') +
+    '<p class="act-estado' + (actError ? ' error' : '') + '">' +
+    esc(actComprobando ? 'Comprobando si hay una versión nueva…'
+      : actError ? actError
+      : actHayNueva() ? 'Nada se descarga sin tu toque. Si tocas «Ahora no», el aviso se va y queda el punto ámbar hasta que actualices.'
+      : 'Tienes la última versión. iMandro comprueba sola si hay una nueva y te avisa.') +
+    '</p><a class="btn sec" id="btnActBuscar">Buscar actualización</a></div>');
+  cont.appendChild(cAct);
+  const bDesc = cAct.querySelector('#btnActDescargar');
+  if(bDesc) bDesc.onclick = actDescargar;
+  const bNo = cAct.querySelector('#btnActAhoraNo');
+  if(bNo) bNo.onclick = actAhoraNo;
+  cAct.querySelector('#btnActBuscar').onclick = () => {
+    actError = '';
+    comprobarActualizacion(true);
+    pintarPanel();
+  };
+  const cRep = mk('<div class="tarjeta"><div class="act-fila">' +
+    '<span class="ic" style="background:rgba(251,113,133,.14);color:#fda4af"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4m0 3.5v.5"/></svg></span>' +
+    '<span class="txt"><b>Reportar un error</b><small>Se abre en GitHub, ya escrito</small></span></div>' +
+    '<label class="rep-campo" for="repQuePaso">Qué pasó</label>' +
+    '<textarea class="rep-texto" id="repQuePaso" placeholder="Cuenta el fallo con tus palabras"></textarea>' +
+    '<label class="rep-campo" for="repQueEsperabas">Qué esperabas</label>' +
+    '<textarea class="rep-texto" id="repQueEsperabas" placeholder="Lo que tenía que pasar"></textarea>' +
+    '<span class="rep-campo">Se añade solo, sin datos tuyos</span>' +
+    '<div class="rep-auto">' + esc(repAutoTextoPanel()) + '</div>' +
+    '<a class="btn prim" id="btnRepGithub">Abrir en GitHub, ya escrito</a>' +
+    '<a class="btn sec" id="btnRepCopiar">Copiar el reporte</a>' +
+    '<p style="margin-top:10px">GitHub pide cuenta para enviarlo: se abre en tu navegador ya escrito y tú le das a enviar. No va tu configuración ni ningún dato personal.</p></div>');
+  cont.appendChild(cRep);
+  const repTexto = () => {
+    const quePaso = cRep.querySelector('#repQuePaso').value.trim();
+    const queEsperabas = cRep.querySelector('#repQueEsperabas').value.trim();
+    return '## Qué pasó\n' + (quePaso || '(sin escribir)') +
+      '\n\n## Qué esperabas\n' + (queEsperabas || '(sin escribir)') +
+      '\n\n## Datos automáticos\n' + repAutoTextoPanel() + '\n';
+  };
+  cRep.querySelector('#btnRepGithub').onclick = () => {
+    const quePaso = cRep.querySelector('#repQuePaso').value.trim();
+    const titulo = quePaso ? quePaso.split('\n')[0].slice(0, 80)
+                           : 'Error en iMandro';
+    abrirEnlace('https://github.com/' + REPO_GITHUB +
+      '/issues/new?title=' + encodeURIComponent(titulo) +
+      '&body=' + encodeURIComponent(repTexto()));
+  };
+  cRep.querySelector('#btnRepCopiar').onclick = e =>
+    copiarTextoPanel(repTexto(), e.currentTarget, 'Copiado');
   const c4 = mk('<div class="tarjeta"><h3>Información</h3><p>iMandro v' + VERSION_APP + '<br>Creador: Liesky Vázquez<br>© 2026 Liesky Vázquez · Todos los derechos reservados<br>Software libre · Licencia GPLv3</p></div>');
   cont.appendChild(c4);
 }
 $('#btnCable').onclick = () => conectar('http://127.0.0.1:8931');
+$('#btnActDescargarAviso').onclick = actDescargar;
+$('#btnActAhoraNoAviso').onclick = actAhoraNo;
+$('#btnActCerrarAviso').onclick = actAhoraNo;
+// Comprobación automática discreta al abrir (2.7): como mucho cada
+// 6 horas, solo si hay internet; sin internet no molesta.
+setTimeout(() => comprobarActualizacion(false), 4000);
 $('#btnEmparejar').onclick = emparejarConCodigo;
 // Lo llama la app de Android cuando el sistema responde al permiso de
 // Bluetooth (1.7): si se acepta, la lista se refresca sola sin volver a

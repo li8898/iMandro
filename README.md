@@ -25,13 +25,15 @@
 
 ## Instalación
 
-1. En la PC con Windows, instala **Instalar-iMandro-v2.6.exe** (está en la Release de esta versión).
-2. En el teléfono Android, instala **iMandro-Android-v2.6.apk**; en la tableta, **iMandro-Touch-Android-v2.6.apk** (iMandro Touch, panel visual de Photoshop).
+1. En la PC con Windows, instala **Instalar-iMandro-v2.7.exe** (está en la Release de esta versión).
+2. En el teléfono Android, instala **iMandro-Android-v2.7.apk**; en la tableta, **iMandro-Touch-Android-v2.7.apk** (iMandro Touch, panel visual de Photoshop).
 3. Abre iMandro en los dos equipos estando en la misma Wi-Fi, y empareja el teléfono con el código de 6 dígitos que enseña la PC.
 
-## Novedades de la 2.6
+## Novedades de la 2.7
 
-- El editor de la PC organiza su columna izquierda como menús normales debajo de «Páginas del panel»: Copia de seguridad, Conexión, Emparejamiento, PC y servidor, Plantillas listas y Donaciones, cada uno naciendo de su fila con sus elementos escalonados.
+- Actualización desde la misma aplicación: iMandro comprueba sola, como mucho cada 6 horas y solo si hay internet, si hay una versión nueva en las Releases de GitHub, y avisa con «Descargar ahora» / «Ahora no». Nada se descarga sin tu toque; «Ahora no» deja un punto ámbar en la fila, y «Buscar actualización» comprueba a mano. Descargar baja el instalador (PC) o el APK (teléfono) de la Release y lo abre para instalar encima.
+- Reporte de errores al repo: «Qué pasó» y «Qué esperabas», con la versión y el sistema añadidos solos (y Photoshop en la PC si se detecta); se abre en GitHub ya escrito o se copia, sin configuración ni datos personales.
+- El editor de la PC organiza su columna izquierda como menús normales debajo de «Páginas del panel»: Copia de seguridad, Conexión, Emparejamiento, PC y servidor, Plantillas listas, Actualización, Reportar un error y Donaciones, cada uno naciendo de su fila con sus elementos escalonados.
 - Donaciones en USDT (Tron TRC-20) dentro de la aplicación, con código QR generado localmente sin internet y botón para copiar la dirección.
 - Desde la 2.0 iMandro son tres piezas con el mismo número: PC, teléfono y iMandro Touch para la tableta (panel visual de Photoshop: documentos, capas como lista, herramientas y vista previa, sin parpadear Photoshop).
 

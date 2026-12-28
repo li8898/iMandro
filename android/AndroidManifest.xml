@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- 2.7: actualizar desde la aplicación. Solo se usa tras su
+         toque de «Descargar ahora»; Android pide su permiso la
+         primera vez y él decide si instala. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- allowBackup="false" (1.7.9, auditoría D2): las preferencias de la
          app (tokens de emparejamiento incluidos) no salen del equipo en
          la copia automática de Android. Los ajustes son por equipo y se

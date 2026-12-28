@@ -246,6 +246,25 @@ y la mención del docstring de _migrar_1913; verificado con una
 configuración anterior a la 1.9.12 que la migración sigue quedando
 bien y los botones personales se quedan).
 
+2.7 — Actualización desde la aplicación y reporte de errores
+(27 dic 2026, orden de Liesky «Ok» sobre la maqueta aprobada):
+filas «Actualización» y «Reportar un error» en los menús de la
+izquierda del editor y en Ajustes del teléfono. La aplicación
+comprueba sola, como mucho cada 6 horas y solo si hay internet,
+si hay una versión nueva en las Releases de GitHub
+(li8898/iMandro) y avisa discreto con «Descargar ahora» /
+«Ahora no»: nada se descarga sin su toque, «Ahora no» deja el
+punto ámbar en la fila y «Buscar actualización» comprueba a mano.
+Descargar baja el instalador (PC) o el APK (teléfono) de la
+Release y lo abre para instalar encima; sin internet todo sigue
+igual y se dice claro. El reporte lleva «Qué pasó» y «Qué
+esperabas», se le añade solo la versión y el sistema (y
+Photoshop en la PC si se detecta), y se abre en GitHub ya
+escrito o se copia; sin configuración ni datos personales.
+En la PC el único dueño de comprobar/descargar es este servidor
+(/api/actualizacion); en el teléfono, el panel con el puente de
+Android para descargar e instalar. Touch: solo el número.
+
 2.6 — Menús de la izquierda del editor y Donaciones (27 dic 2026,
 orden de Liesky «Ok», propuesta 1 sin emojis y con el estilo de
 la aplicación): debajo de «Páginas del panel», las cinco tarjetas
@@ -360,13 +379,16 @@ minimizado a la bandeja del sistema.
 
 import base64, ctypes, glob, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
 import base64, ctypes, glob, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
+import platform
+import re
 import unicodedata
+import urllib.error
 import urllib.request
 from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = "2.6"
+VERSION = "2.7"
 # Identificador del protocolo PC <-> teléfono (1.7). La 1.6.2 y anteriores
 # no lo llevaban (para el panel cuentan como protocolo 1). Si el panel y la
 # PC no coinciden en protocolo, el panel avisa de que hay que actualizar
@@ -378,7 +400,7 @@ PROTOCOLO = 2
 # actualizar con el servidor), el panel avisa sin bloquear nada. El
 # panel de la PC siempre va en sync (lo sirve el servidor), así que
 # el aviso solo sale en el teléfono. Sube con cada versión del panel.
-PANEL_VERSION = 54
+PANEL_VERSION = 55
 CREADOR = "Liesky Vázquez"
 BASE = os.path.dirname(os.path.abspath(__file__))
 # 1.7.7: con el Python embebido del instalador, sys.path NO trae esta
@@ -6774,6 +6796,268 @@ def accion_touch_por_id(datos):
                                "configuración de la PC"})
 
 
+
+# ---------------- Actualización y reporte de errores (2.7) ----------------
+# Único dueño en la PC de comprobar si hay versión nueva y de
+# descargar el instalador. La fuente es la última Release pública de
+# GitHub (li8898/iMandro): se comprueba sola como mucho cada 6 horas
+# (hilo de fondo y al abrir el editor si toca), sin molestar y sin
+# gastar de más: una petición pequeña a la API pública, sin cuenta
+# ni llave. Nada se descarga sin el toque de «Descargar ahora».
+# Sin internet la comprobación falla en silencio para el aviso
+# automático (queda anotado el error para enseñarlo si él busca a
+# mano) y la aplicación sigue igual que siempre.
+REPO_GITHUB = "li8898/iMandro"
+URL_ULTIMA_RELEASE = ("https://api.github.com/repos/" + REPO_GITHUB +
+                      "/releases/latest")
+URL_REPO = "https://github.com/" + REPO_GITHUB
+ARCHIVO_ACTUALIZACION = os.path.join(BASE, "imandro-actualizacion.json")
+CARPETA_DESCARGAS = os.path.join(BASE, "actualizaciones")
+INTERVALO_COMPROBAR = 6 * 3600
+# Reentrante: comprobar/descargar devuelven el estado ya con el
+# candado cogido, y _act_estado lo vuelve a coger.
+_candado_act = threading.RLock()
+# Estado en memoria; lo que debe sobrevivir a un reinicio (última
+# comprobación, versión vista y «Ahora no») vive en
+# ARCHIVO_ACTUALIZACION, junto a la configuración.
+_act = {"comprobando": False, "descargando": False, "progreso": None,
+        "error": "", "ultima": 0, "nueva": None, "descartada": "",
+        "descargado": ""}
+
+def _version_tupla(texto):
+    """«v2.7» / «2.7.1» -> (2, 7, 1); lo que no se entiende, ()."""
+    limpio = str(texto or "").strip().lstrip("vV")
+    partes = []
+    for trozo in limpio.split("."):
+        if not trozo.isdigit():
+            return ()
+        partes.append(int(trozo))
+    return tuple(partes)
+
+def _act_cargar():
+    try:
+        with open(ARCHIVO_ACTUALIZACION, encoding="utf-8") as f:
+            datos = json.load(f)
+        if isinstance(datos, dict):
+            with _candado_act:
+                _act["ultima"] = float(datos.get("ultima") or 0)
+                _act["descartada"] = str(datos.get("descartada") or "")
+                nueva = datos.get("nueva")
+                if isinstance(nueva, dict) and nueva.get("version"):
+                    _act["nueva"] = nueva
+    except Exception:
+        pass
+
+def _act_guardar():
+    try:
+        with _candado_act:
+            datos = {"ultima": _act["ultima"],
+                     "descartada": _act["descartada"],
+                     "nueva": _act["nueva"]}
+        tmp = ARCHIVO_ACTUALIZACION + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(datos, f, ensure_ascii=False)
+        os.replace(tmp, ARCHIVO_ACTUALIZACION)
+    except Exception:
+        pass
+
+def _act_estado():
+    """Lo que el editor enseña: versión propia, si hay una nueva, si
+    el aviso fue descartado con «Ahora no» (queda el punto ámbar) y
+    el estado de la descarga. Nunca inventa: sin comprobación buena
+    no hay «nueva» que valga."""
+    with _candado_act:
+        nueva = dict(_act["nueva"]) if _act["nueva"] else None
+        estado = {"ok": True, "version": VERSION,
+                  "comprobando": _act["comprobando"],
+                  "descargando": _act["descargando"],
+                  "progreso": _act["progreso"],
+                  "error": _act["error"],
+                  "ultima": _act["ultima"],
+                  "descartada": _act["descartada"],
+                  "descargado": _act["descargado"],
+                  "repo": URL_REPO}
+    hay = bool(nueva and _version_tupla(nueva.get("version")) >
+               _version_tupla(VERSION))
+    estado["hay_nueva"] = hay
+    estado["nueva"] = nueva if hay else None
+    estado["avisar"] = bool(hay and estado["descartada"] !=
+                            nueva.get("version"))
+    return estado
+
+def _act_pedir_release():
+    """La última Release de GitHub como dict, o lanza con el motivo
+    en claro. Solo se acepta la respuesta de la API de GitHub."""
+    peticion = urllib.request.Request(URL_ULTIMA_RELEASE, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "iMandro/" + VERSION})
+    with urllib.request.urlopen(peticion, timeout=15) as resp:
+        datos = json.loads(resp.read(1024 * 1024).decode("utf-8"))
+    if not isinstance(datos, dict) or not datos.get("tag_name"):
+        raise ValueError("GitHub contestó algo que no se entiende")
+    version = str(datos["tag_name"]).strip().lstrip("vV")
+    if not _version_tupla(version):
+        raise ValueError("la etiqueta de la Release no es una versión")
+    instalador = ""
+    nombre_instalador = ""
+    for activo in datos.get("assets") or []:
+        if not isinstance(activo, dict):
+            continue
+        nombre = str(activo.get("name") or "")
+        url = str(activo.get("browser_download_url") or "")
+        if re.fullmatch(r"Instalar-iMandro-v[0-9.]+\.exe", nombre) and \
+                url.startswith("https://github.com/" + REPO_GITHUB + "/"):
+            instalador = url
+            nombre_instalador = nombre
+    notas = str(datos.get("body") or "").strip()
+    return {"version": version,
+            "titulo": str(datos.get("name") or ("iMandro " + version)),
+            "notas": notas[:600],
+            "url": str(datos.get("html_url") or (URL_REPO + "/releases")),
+            "instalador": instalador,
+            "nombre_instalador": nombre_instalador}
+
+def _act_comprobar(forzar=False):
+    """Comprueba si toca (o si él lo pide a mano) y actualiza el
+    estado. Devuelve el estado ya listo para el editor."""
+    ahora = time.time()
+    with _candado_act:
+        if _act["comprobando"]:
+            return _act_estado()
+        if not forzar and ahora - _act["ultima"] < INTERVALO_COMPROBAR:
+            return _act_estado()
+        _act["comprobando"] = True
+    try:
+        nueva = _act_pedir_release()
+        with _candado_act:
+            _act["nueva"] = nueva
+            _act["error"] = ""
+            _act["ultima"] = ahora
+    except Exception as e:
+        with _candado_act:
+            # Sin internet (o GitHub caído): se dice claro y no se
+            # borra lo último bueno que se supiera.
+            _act["error"] = ("No se pudo comprobar: parece que no hay "
+                             "internet. iMandro sigue igual; inténtalo "
+                             "cuando haya conexión.")
+            if forzar:
+                _act["ultima"] = ahora
+        anota("Actualización: no se pudo comprobar (%s)" % type(e).__name__)
+    finally:
+        with _candado_act:
+            _act["comprobando"] = False
+    _act_guardar()
+    return _act_estado()
+
+def _act_descargar():
+    """Descarga el instalador de la Release vista y lo abre para
+    instalar encima. Solo corre tras su toque de «Descargar ahora»:
+    la URL sale de la Release comprobada, nunca de lo que mande el
+    navegador. Progreso real según los bytes que llegan."""
+    with _candado_act:
+        if _act["descargando"]:
+            return _act_estado()
+        nueva = dict(_act["nueva"]) if _act["nueva"] else None
+        _act["descargando"] = True
+        _act["progreso"] = 0
+        _act["error"] = ""
+        _act["descargado"] = ""
+    def trabajo():
+        try:
+            if not nueva or not nueva.get("instalador"):
+                raise ValueError("la Release no trae instalador para la PC")
+            os.makedirs(CARPETA_DESCARGAS, exist_ok=True)
+            destino = os.path.join(CARPETA_DESCARGAS,
+                                   nueva["nombre_instalador"])
+            temporal = destino + ".parte"
+            peticion = urllib.request.Request(nueva["instalador"], headers={
+                "User-Agent": "iMandro/" + VERSION})
+            with urllib.request.urlopen(peticion, timeout=30) as resp:
+                total = int(resp.headers.get("Content-Length") or 0)
+                leidos = 0
+                with open(temporal, "wb") as f:
+                    while True:
+                        trozo = resp.read(256 * 1024)
+                        if not trozo:
+                            break
+                        f.write(trozo)
+                        leidos += len(trozo)
+                        with _candado_act:
+                            _act["progreso"] = (int(leidos * 100 / total)
+                                                if total else None)
+            if total and leidos < total:
+                raise IOError("la descarga quedó a medias")
+            os.replace(temporal, destino)
+            with _candado_act:
+                _act["descargado"] = destino
+                _act["progreso"] = 100
+            anota("Actualización descargada: " + nueva["nombre_instalador"])
+            # Abrir el instalador para que él instale encima; el
+            # instalador cierra solo los procesos de su carpeta.
+            if os.name == "nt":
+                os.startfile(destino)  # noqa: S606 - instalador de la Release
+        except Exception as e:
+            with _candado_act:
+                _act["error"] = ("No se pudo descargar la actualización. "
+                                 "Revisa la conexión e inténtalo de nuevo; "
+                                 "iMandro sigue igual.")
+            anota("Actualización: descarga fallida (%s)" % type(e).__name__)
+        finally:
+            with _candado_act:
+                _act["descargando"] = False
+    threading.Thread(target=trabajo, daemon=True,
+                     name="imandro-actualizacion").start()
+    return _act_estado()
+
+def _act_ahora_no():
+    """«Ahora no»: el aviso se va y queda el punto ámbar en la fila
+    hasta que actualice o salga otra versión más nueva."""
+    with _candado_act:
+        if _act["nueva"]:
+            _act["descartada"] = str(_act["nueva"].get("version") or "")
+    _act_guardar()
+    return _act_estado()
+
+def hilo_actualizacion():
+    """Comprobación automática discreta: al poco de arrancar y
+    después cada pocas horas, solo si toca por el intervalo. Sin
+    internet falla en silencio y se reintenta en la siguiente."""
+    _act_cargar()
+    time.sleep(20)
+    while True:
+        try:
+            _act_comprobar()
+        except Exception:
+            pass
+        time.sleep(3600)
+
+def info_reporte():
+    """Lo que se añade solo al reporte de errores de la PC: versión
+    de iMandro, Windows y Photoshop si se detecta. Nada de
+    configuración ni datos personales; lo no detectado se dice."""
+    sistema = ""
+    try:
+        if os.name == "nt":
+            sistema = "Windows " + platform.release()
+            edicion = platform.win32_edition()
+            if edicion:
+                sistema += " " + edicion
+        else:
+            sistema = platform.system() + " " + platform.release()
+    except Exception:
+        sistema = ""
+    photoshop = ""
+    try:
+        ruta = ruta_photoshop()
+        if ruta:
+            carpeta = os.path.basename(os.path.dirname(ruta))
+            m = re.search(r"(\d{4}|\d+\.\d+)", carpeta)
+            photoshop = "Photoshop " + (m.group(1) if m else carpeta)
+    except Exception:
+        photoshop = ""
+    return {"ok": True, "version": VERSION, "sistema": sistema.strip(),
+            "photoshop": photoshop, "repo": URL_REPO}
+
 class Manejador(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -7074,6 +7358,19 @@ class Manejador(BaseHTTPRequestHandler):
                                           # editor lo enseña en su
                                           # tarjeta EMPAREJAMIENTO.
                                           "_empQuedan": int(round(emparejar_quedan()))})
+        if ruta == "/api/actualizacion":
+            # 2.7: estado de la actualización para el editor. Al
+            # abrirlo se comprueba sola si toca por el intervalo;
+            # el aviso y el punto ámbar salen de aquí.
+            if not self._es_editor():
+                return self._sin_permiso()
+            return self._envia_json(200, _act_comprobar())
+        if ruta == "/api/reporte-info":
+            # 2.7: versión, Windows y Photoshop para el reporte de
+            # errores del editor. Sin datos personales.
+            if not self._es_editor():
+                return self._sin_permiso()
+            return self._envia_json(200, info_reporte())
         if ruta == "/api/autoinicio":
             if not self._autorizado():
                 return self._sin_permiso()
@@ -7170,7 +7467,10 @@ class Manejador(BaseHTTPRequestHandler):
     # Endpoints de administración (1.7.9): exigen el token del editor.
     RUTAS_ADMIN = ("/api/dispositivos/revocar", "/api/dispositivos/regenerar-codigo",
                    "/api/autoinicio", "/api/config", "/api/buscar-ruta",
-                   "/api/emparejar-ventana")
+                   "/api/emparejar-ventana",
+                   "/api/actualizacion/buscar",
+                   "/api/actualizacion/descargar",
+                   "/api/actualizacion/ahora-no")
 
     def do_POST(self):
         ruta = urlparse(self.path).path
@@ -7222,6 +7522,15 @@ class Manejador(BaseHTTPRequestHandler):
         datos, err, msg_err = self._lee_json()
         if err is not None:
             return self._envia_json(err, {"ok": False, "msg": msg_err})
+        if ruta == "/api/actualizacion/buscar":
+            # «Buscar actualización» a mano: comprueba ahora mismo.
+            return self._envia_json(200, _act_comprobar(forzar=True))
+        if ruta == "/api/actualizacion/descargar":
+            # Su toque de «Descargar ahora»: baja el instalador de
+            # la Release comprobada y lo abre. Nada sin este toque.
+            return self._envia_json(200, _act_descargar())
+        if ruta == "/api/actualizacion/ahora-no":
+            return self._envia_json(200, _act_ahora_no())
         if ruta == "/api/dispositivos/revocar":
             objetivo = str(datos.get("id", ""))
             # 1.9.1 (punto 7): la sustitución de la lista también va
@@ -7947,6 +8256,7 @@ def main():
         registra_servidor("Autoinicio migrado a la ventana propia: %s"
                           % ("sí" if hecho else "no (%s)" % msg))
     threading.Thread(target=hilo_descubrimiento, daemon=True).start()
+    threading.Thread(target=hilo_actualizacion, daemon=True).start()
     threading.Thread(target=hilo_bluetooth, daemon=True).start()
     threading.Thread(target=hilo_usb, daemon=True).start()
     ips = ips_locales()

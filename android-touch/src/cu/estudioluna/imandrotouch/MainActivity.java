@@ -44,7 +44,7 @@ import android.util.Base64;
  *  vibra al tocar y guarda el token de emparejamiento cifrado.
  *  Solo Wi-Fi. */
 public class MainActivity extends Activity {
-    public static final String VERSION_APP = "2.6";
+    public static final String VERSION_APP = "2.7";
     public static final String CREADOR = "Liesky Vázquez";
     private static final int PUERTO_AVISO = 8933;    // la PC anuncia aquí
     private static final int PUERTO_BUSCAR = 8932;  // aquí se le pregunta

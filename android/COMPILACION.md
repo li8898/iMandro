@@ -47,3 +47,4 @@ v2.5 corregida vc53 (27 dic 2026; PANEL_VERSION 53; tamaño escogible del widget
 La versión visible dentro de la aplicación sale de `VERSION_APP` en `MainActivity.java` y del panel
 (`assets/panel.html`, tarjeta Información): ambas deben coincidir con el nombre del archivo.
 v2.6 vc54 (27 dic 2026; PANEL_VERSION 54; solo el número, el panel no cambia).
+v2.7 vc55 (27 dic 2026; PANEL_VERSION 55; actualización desde la aplicación y reporte de errores).
