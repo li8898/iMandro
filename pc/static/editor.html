@@ -145,11 +145,10 @@
   .page-ic{display:inline-flex;vertical-align:-4px;margin-right:6px}
   .page-ic svg{width:19px;height:19px}
   .page-ic img{width:19px;height:19px;object-fit:contain}
-  .page-item small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .page-item small{font-size:12px;color:var(--ink-3);font-weight:600}
   .page-item .grip{margin-left:auto;color:var(--ink-3);display:grid;place-items:center;width:28px;height:36px}
   .page-item .grip svg{width:14px;height:14px}
   .page-item{cursor:pointer}
-  .page-item .pname,.tree-sub .pname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .page-item .chev{transition:transform .2s;color:var(--ink-3);flex:none;display:grid;place-items:center}
   .page-item .chev svg{width:14px;height:14px;display:block}
   .page-item.open .chev{transform:rotate(90deg)}
@@ -164,7 +163,7 @@
   .tree-sub.active{background:var(--violet-soft);border-color:var(--violet-line)}
   .tree-sub .sub-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
   .tree-sub.active .sub-dot{background:var(--violet);box-shadow:0 0 0 3px rgba(137,92,255,.25)}
-  .tree-sub small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tree-sub small{font-size:12px;color:var(--ink-3);font-weight:600}
   .mini-btn{
     width:30px;height:30px;border-radius:8px;border:0;background:transparent;
     color:var(--ink-3);display:inline-grid;place-items:center;flex:none;padding:0;
@@ -180,14 +179,9 @@
     background:var(--bg-2);border:1px solid var(--violet);color:var(--ink);
     font-size:13px;font-weight:700;
   }
-  .btn-new-page;
-    width:100%;min-height:46px;border-radius:12px;
-    border:1.5px dashed rgba(137,92,255,.5);background:rgba(137,92,255,.06);
-    color:#cdb9ff;font-weight:600;font-size:13px;
-    display:flex;align-items:center;justify-content:center;gap:8px;
-  }
-  .btn-new-page:hover{background:rgba(137,92,255,.13)}
-  .btn-new-page svg{width:16px;height:16px}
+  /* «Nueva página» es un botón de la casa (.btn) a todo lo ancho,
+     como los demás; sin estilo propio que desentone. */
+  .btn-new-page{width:100%}
 
   /* ---------- Conexión ---------- */
   .conn-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft)}
@@ -196,7 +190,7 @@
   .conn-row .ic svg{width:16px;height:16px}
   .conn-row b{font-size:13px;display:block;line-height:1.25}
   .conn-row small{font-size:12px;color:var(--ink-3);font-weight:600}
-  .conn-row .st{margin-left:auto;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .conn-row .st{margin-left:auto;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
   .conn-row .st i{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
   .st.on{color:var(--green)} .st.off{color:var(--ink-3)} .st.warn{color:var(--amber)}
   .conn-code{
@@ -228,12 +222,8 @@
   .pair-code span{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:600;text-align:right}
   .pair-actions{display:grid;gap:8px;margin-top:12px}
   .pair-actions .btn{margin-top:0}
-  .quit-btn{
-    margin-left:auto;min-height:36px;padding:6px 12px;border-radius:9px;flex:none;
-    border:1px solid rgba(251,113,133,.35);background:rgba(251,113,133,.08);
-    color:#fda4af;font-weight:600;font-size:13px;white-space:nowrap;
-  }
-  .quit-btn:hover{background:rgba(251,113,133,.18)}
+  /* «Quitar permiso» es un .btn.danger de la casa; solo se coloca. */
+  .quit-btn{margin-left:auto}
 
   /* ---------- Plantillas ---------- */
   .tpl{
@@ -247,7 +237,7 @@
   .tpl .ic svg{width:19px;height:19px}
   .tpl b{font-size:13px;display:block;line-height:1.25}
   .tpl small{font-size:12px;color:var(--ink-3);font-weight:600}
-  .tpl .go{margin-left:auto;color:var(--ink-3);flex:none}
+  .tpl .go{margin-left:auto;color:var(--ink-3)}
   .tpl .go svg{width:16px;height:16px;display:block}
 
 
@@ -270,13 +260,12 @@
   .menu-fila:hover{border-color:var(--violet-line);background:var(--bg-3)}
   .menu-fila .ic{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center}
   .menu-fila .ic svg{width:19px;height:19px}
-  .menu-fila .menu-txt{flex:1;min-width:0}
   .menu-fila b{font-size:13px;display:block;line-height:1.25}
-  .menu-fila small{font-size:12px;color:var(--ink-3);font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .menu-fila .val{margin-left:auto;color:var(--ink-3);font-size:12px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .menu-fila small{font-size:12px;color:var(--ink-3);font-weight:600}
+  .menu-fila .val{margin-left:auto;color:var(--ink-3);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
   .menu-fila .val i{width:7px;height:7px;border-radius:50%;background:currentColor;display:block;flex:none}
   .menu-fila .val.on{color:var(--green)}
-  .menu-fila .chev{color:var(--ink-3);flex:none;display:grid;place-items:center;transition:transform .2s}
+  .menu-fila .chev{color:var(--ink-3);display:grid;place-items:center;transition:transform .2s}
   .menu-fila .chev svg{width:16px;height:16px;display:block}
   .menu-izq.abierto > .menu-fila{border-color:var(--violet-line);background:var(--bg-3)}
   .menu-izq.abierto > .menu-fila .chev{transform:rotate(90deg)}
@@ -327,7 +316,7 @@
     display:grid;place-items:center}
   .aviso-act .cerrar svg{width:15px;height:15px}
   .act-acciones{display:flex;gap:9px;margin-top:11px}
-  .act-acciones .btn{flex:1;margin-top:0;white-space:nowrap}
+  .act-acciones .btn{margin-top:0}
   .fila-ver{display:flex;justify-content:space-between;align-items:center;
     padding:8px 2px;font-size:14px}
   .fila-ver span{color:var(--ink-3);font-weight:600}
@@ -422,8 +411,7 @@
   .pal:hover{border-color:var(--violet-line);background:var(--bg-3)}
   .pal .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--violet-soft);color:#cdb9ff}
   .pal .ic svg{width:16px;height:16px}
-  .pal small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pal>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pal small{font-size:12px;color:var(--ink-3);font-weight:600}
   .pal .plus{margin-left:auto;color:var(--violet);flex:none}
   .pal .plus svg{width:15px;height:15px;display:block}
 
@@ -453,8 +441,8 @@
   .prog-tools{display:flex;gap:6px;margin-bottom:6px}
   .prog-tools input[type="search"]{flex:1;min-width:0;min-height:38px;padding:8px 10px;border-radius:9px;background:var(--bg-3);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:600}
   .prog-tools input[type="search"]:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px rgba(137,92,255,.2)}
-  .prog-refresh{flex:0 0 auto;min-height:38px;padding:8px 10px;border-radius:9px;background:var(--bg-3);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-  .prog-refresh:hover{border-color:var(--violet)}
+  /* «Actualizar lista» es un .btn de la casa, a la altura del buscador. */
+  .prog-refresh{flex:0 0 auto;min-height:38px;padding:8px 10px;white-space:nowrap}
   .prog-opts{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
   .prog-opt{width:100%;text-align:left;padding:9px 10px;border:none;border-radius:8px;background:transparent;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
   .prog-opt:hover{background:var(--violet-soft)}
@@ -493,8 +481,8 @@
   .menu-tam button:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
   .menu-tam button.sel{border-color:var(--violet);background:var(--violet-soft)}
   .menu-tam button b{font-size:13.5px;display:block;line-height:1.25}
-  .menu-tam button small{font-size:12px;color:var(--ink-3);font-weight:600;display:block;margin-top:1px;line-height:1.35}
-  .menu-tam button .marca{margin-left:auto;color:var(--violet);font-weight:800;flex:none}
+  .menu-tam button small{font-size:12px;color:var(--ink-3);font-weight:600;margin-top:1px;line-height:1.35}
+  .menu-tam button .marca{margin-left:auto;color:var(--violet);font-weight:800}
   @media (prefers-reduced-motion:reduce){.menu-tam,.menu-tam button{animation:none}}
   .prop-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
   .btn{
@@ -504,6 +492,7 @@
   }
   .btn svg{width:15px;height:15px}
   .btn.danger{color:#fda4af;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.08)}
+  .btn.danger:hover{background:rgba(251,113,133,.18)}
   .btn.primary{background:#6d3df0;border-color:#6d3df0;color:#fff;width:100%;margin-top:8px}
   .btn.primary:hover{background:#5b2ee0}
   .kbd{
@@ -532,14 +521,14 @@
   footer p{font-size:12px;color:var(--ink-3);font-weight:600;margin:0;line-height:1.6}
 
   /* ---------- Deshacer (F-15) ---------- */
-  .btn-undo{min-height:38px;padding:7px 13px;border-radius:10px;border:1px solid var(--violet-line);background:var(--violet-soft);color:#e6dcff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .btn-undo{min-height:38px;padding:7px 13px;border-radius:12px;border:1px solid var(--violet-line);background:var(--violet-soft);color:#e6dcff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
   .btn-undo:disabled{opacity:.45;cursor:default}
   .btn-undo svg{width:15px;height:15px}
   /* ---------- Interruptor (F-24) ---------- */
   .switch-row{display:flex;align-items:center;gap:10px;padding:6px 0}
   .switch-row b{font-size:13px;display:block;line-height:1.25}
   .switch-row small{font-size:12px;color:var(--ink-3);font-weight:600}
-  .switch{margin-left:auto;position:relative;width:46px;height:26px;flex:none}
+  .switch{margin-left:auto;position:relative;width:46px;height:26px}
   .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
   .switch i{position:absolute;inset:0;border-radius:99px;background:rgba(244,242,255,.18);transition:background .15s}
   .switch i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
@@ -560,8 +549,8 @@
   .dest-list{display:flex;flex-direction:column;gap:6px}
   .dest-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:46px;padding:9px 12px;border-radius:11px;background:var(--bg-2);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:13.5px}
   .dest-btn:hover{border-color:var(--violet-line)}
-  .dest-btn small{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
-  .dest-btn .go{margin-left:auto;color:var(--ink-3);flex:none}
+  .dest-btn small{font-size:12px;color:var(--ink-3);font-weight:600}
+  .dest-btn .go{margin-left:auto;color:var(--ink-3)}
   /* Selector de iconos (2.5, idea 3 aprobada): nace del botón
      «Cambiar icono…» que lo abrió, no del centro; sus elementos
      entran escalonados. Rejilla de 4 con el nombre bajo cada
@@ -611,11 +600,12 @@
   .lib-thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .lib-thumb.sel{border-color:var(--violet)}
   .lib-thumb span{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:700;padding:2px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lib-add{width:56px;height:56px;border-radius:12px;border:1.5px dashed rgba(137,92,255,.5);background:rgba(137,92,255,.06);color:#cdb9ff;font-weight:700;font-size:22px}
+  .lib-add{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--bg-3);color:var(--ink-2);font-weight:700;font-size:22px}
+  .lib-add:hover{border-color:var(--violet-line);color:var(--ink)}
   /* Grabar atajo (F-16) */
   .rec-btn.recording{background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.5);color:#fecdd3}
   /* Etapa 1: guardar explícito y aviso si el servidor no contesta */
-  .btn-save{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--violet-line);background:var(--violet);color:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+  .btn-save{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--violet-line);background:var(--violet);color:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
   .btn-save:disabled{opacity:.45;cursor:default}
   .btn-save svg{width:16px;height:16px}
   .pill.dirty{border-color:#f6b73c;color:#ffd98a}
@@ -713,13 +703,12 @@
   .t-chip .t-mini:hover{background:rgba(137,92,255,.3);color:#fff}
   .t-chip .t-mini:disabled{opacity:.3;cursor:default;background:transparent}
   .t-chip.perdido{border-color:rgba(246,183,60,.55);background:var(--amber-soft);color:#ffd98a}
-  .t-anadir{margin-top:10px;width:100%;border:1px dashed rgba(137,92,255,.5);background:rgba(137,92,255,.06);
-    color:#cdb9ff;border-radius:10px;padding:9px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
-  .t-anadir:hover{background:rgba(137,92,255,.13)}
+  /* «Añadir…» de Touch también es un .btn de la casa a todo lo ancho. */
+  .t-anadir{margin-top:10px;width:100%}
   .t-vacio{color:var(--ink-3);font-size:12.5px;font-weight:600}
   .t-fila-sec{display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid var(--line-soft)}
   .t-fila-sec:first-of-type{border-top:0}
-  .t-fila-sec .nom{flex:1;font-size:14px;font-weight:600}
+  .t-fila-sec .nom{font-size:14px;font-weight:600}
   .t-fila-sec .t-ic{color:var(--ink-3)}
   .t-flechas{display:flex;gap:4px}
   .t-flechas button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
@@ -793,7 +782,6 @@
   .t-tablet.vertical .t-rapidos{grid-template-columns:repeat(2,1fr)}
   .t-rapido{background:#2a2a2a;border:1px solid #3d3d3d;border-radius:10px;padding:12px;
     display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;min-width:0}
-  .t-rapido span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .t-rapido .t-ic,.t-rapido svg{width:19px;height:19px;color:#cfcfcf;flex:none}
   .t-rapido img{width:19px;height:19px;object-fit:contain;flex:none}
   .t-pantalla.grandes .t-rapido{padding:15px 14px;font-size:15px}
@@ -804,6 +792,60 @@
     border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
   .t-fav .t-ic{width:16px;height:16px;color:var(--amber)}
   .t-pantalla .vacio{color:#777;font-size:12.5px;font-weight:600}
+
+  /* ---------- Regla común de filas texto + botón/estado ----------
+     (2.7 corregida, foto de Liesky: «Galaxy Tab A9+ 5G» se partía
+     palabra por palabra en Teléfonos autorizados.) Una sola regla
+     para toda la aplicación, en vez de arreglos sueltos por fila:
+     1) el texto cede: flex:1 con min-width:0, para que nunca empuje
+        ni quede aplastado por el botón o el estado de su derecha;
+     2) el nombre ocupa 1 o 2 líneas y el detalle 1 o 2, cortados
+        con puntos suspensivos si no caben (nunca palabra por palabra);
+     3) el botón y el estado no se aplastan ni se parten: flex:none
+        y una sola línea;
+     4) si texto y botón/estado no caben juntos en la columna
+        estrecha, el botón/estado baja a la segunda línea, a la
+        derecha (flex-wrap con una base mínima para el texto). */
+  .conn-row>div,.tpl>span:not(.go),.menu-fila .menu-txt,
+  .switch-row>div,.pair-top>div,.sel-summary>span:last-child,
+  .dest-btn>span:not(.go),.menu-tam button>span:first-child,
+  .page-item .pname,.tree-sub .pname,.pal>span:nth-child(2),
+  .t-fila-sec .nom,.aviso-act>div,.modal-head>div,
+  .prog-current>span:first-child,.fila-ver>span:first-child,
+  .t-doc>div,.t-previa-cab>span:not(.en-vivo),.brand h1{
+    flex:1 1 auto;min-width:0;
+  }
+  .conn-row b,.tpl b,.menu-fila b,.switch-row b,.sel-summary b,
+  .menu-tam button b,.conn-row small,.tpl small,.menu-fila small,
+  .switch-row small,.sel-summary small{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .page-item .pname,.tree-sub .pname,.pal>span:nth-child(2),
+  .dest-btn>span:not(.go),.prog-current>span:first-child,
+  .t-fila-sec .nom,.t-rapido span,.page-item small,.tree-sub small,
+  .pal small,.dest-btn small,.menu-tam button small,.brand h1{
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .page-item small,.tree-sub small,.pal small,.dest-btn small,
+  .menu-tam button small{display:block}
+  .conn-row .st,.quit-btn,.menu-fila .val,.menu-fila .chev,
+  .tpl .go,.dest-btn .go,.switch-row .switch,.pair-top .pair-count,
+  .aviso-act .cerrar,.modal-head .modal-x,.fila-ver b,
+  .t-fila-sec .t-flechas,.menu-tam button .marca,.card h2 .count,
+  .card h2 svg,.t-previa-cab .en-vivo{
+    flex:none;white-space:nowrap;
+  }
+  .conn-row,.menu-fila,.switch-row,.pair-top,.aviso-act,
+  .conn-code,.pair-code,.card h2,.act-acciones{flex-wrap:wrap}
+  .conn-row>div,.menu-fila .menu-txt,.switch-row>div{flex-basis:140px}
+  .aviso-act>div{flex-basis:120px}
+  .menu-fila .chev{order:3}
+  .menu-fila .val{order:4}
+  .act-acciones .btn{flex:1 1 140px;min-width:0;white-space:normal}
+  .t-chip{max-width:100%}
+  .t-chip .t-mini{flex:none}
+
   @media (max-width:1180px){
     .touch-layout{grid-template-columns:1fr}
     .t-ajustes{overflow:visible}
@@ -878,7 +920,7 @@
         <span class="count" id="pageCount">3 páginas</span>
       </h2>
       <div id="pageList"></div>
-      <button class="btn-new-page" id="btnNewPage" type="button">
+      <button class="btn btn-new-page" id="btnNewPage" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         Nueva página
       </button>
@@ -886,7 +928,7 @@
 
     <div class="aviso-act" id="avisoActualizacion" hidden role="alert">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
-      <div style="flex:1;min-width:0">
+      <div>
         <b id="avisoActTitulo">Nueva versión disponible</b>
         <p>iMandro te avisa sola cuando sale una actualización. Tú decides cuándo descargarla: nada se descarga sin tu toque.</p>
         <div class="act-acciones">
@@ -1247,13 +1289,13 @@
       <h2><svg class="t-ic"><use href="#touch-ic-inicio"/></svg>Accesos rápidos de Inicio</h2>
       <p>Escogidos de tus botones y acciones actuales de iMandro. Quítalos con la × y ordénalos con las flechas.</p>
       <div class="t-chips" id="touchAccesos"></div>
-      <button class="t-anadir" type="button" id="touchAnadirAcceso">＋ Añadir desde tus botones…</button>
+      <button class="btn t-anadir" type="button" id="touchAnadirAcceso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Añadir desde tus botones…</button>
     </div>
     <div class="t-tarjeta">
       <h2><svg class="t-ic"><use href="#touch-ic-pincel"/></svg>Herramientas favoritas</h2>
       <p>Tus herramientas de siempre salen primero en Touch, sin recorrer los 21 grupos.</p>
       <div class="t-chips" id="touchFavoritas"></div>
-      <button class="t-anadir" type="button" id="touchAnadirFav">＋ Añadir herramienta…</button>
+      <button class="btn t-anadir" type="button" id="touchAnadirFav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Añadir herramienta…</button>
     </div>
     <div class="t-tarjeta">
       <h2><svg class="t-ic"><use href="#touch-ic-capas"/></svg>Secciones y orden</h2>
@@ -2667,7 +2709,7 @@
         + '<div class="prog-pick" id="progPick">'
         + '<button type="button" class="prog-current" id="progCurrent" aria-haspopup="listbox" aria-expanded="false"><span>'+escapeHtml(programLabel(pg.app||""))+'</span><span class="prog-chev">▾</span></button>'
         + '<div class="prog-list" id="progList" hidden>'
-        + '<div class="prog-tools"><input type="search" id="progSearch" placeholder="Buscar" aria-label="Buscar programa" autocomplete="off"><button type="button" class="prog-refresh" id="progRefresh" title="Volver a leer los programas de la PC">↻ Actualizar lista</button></div>'
+        + '<div class="prog-tools"><input type="search" id="progSearch" placeholder="Buscar" aria-label="Buscar programa" autocomplete="off"><button type="button" class="btn prog-refresh" id="progRefresh" title="Volver a leer los programas de la PC">↻ Actualizar lista</button></div>'
         + '<div class="prog-opts" role="listbox" id="progOpts"></div>'
         + '</div></div>'
         + '<p class="hint">Si el programa al frente en la PC tiene página vinculada, en el teléfono sale solo esa página; si no tiene, salen todas. Con «Ninguno» esta página sale cuando salen todas.</p>'
@@ -3519,7 +3561,7 @@
   /* ---------- F-18 · Elegir aplicación ---------- */
   function openAppModal(w){
     var body = openModal("Elegir aplicación", "Programas instalados en esta PC.", "");
-    body.innerHTML = '<div class="prog-tools" style="margin-bottom:10px"><input type="search" id="appSearch" placeholder="Buscar programa" aria-label="Buscar programa" autocomplete="off"><button type="button" class="prog-refresh" id="appRefresh" title="Volver a leer los programas de la PC">↻ Actualizar lista</button></div><div class="dest-list" id="appList"></div>'
+    body.innerHTML = '<div class="prog-tools" style="margin-bottom:10px"><input type="search" id="appSearch" placeholder="Buscar programa" aria-label="Buscar programa" autocomplete="off"><button type="button" class="btn prog-refresh" id="appRefresh" title="Volver a leer los programas de la PC">↻ Actualizar lista</button></div><div class="dest-list" id="appList"></div>'
       + '<p class="hint">Esta lista sale de tu PC (registro y menú Inicio). El botón abre el programa aunque esté cerrado. Las de Microsoft Store se abren por su identificador.</p>';
     var listEl = body.querySelector("#appList");
     function build(q){
@@ -4012,6 +4054,18 @@
   var pairStateText = document.getElementById("pairStateText");
   var pairStateTag = document.getElementById("pairStateTag");
   var btnPair = document.getElementById("btnPair");
+  /* Fecha corta para filas estrechas: «2026-12-23 01:55» se lee
+     «23 dic, 01:55» (con el año si no es el actual). Lo que no
+     tenga esa forma se enseña tal cual, sin inventar. */
+  function fechaCorta(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/.exec(String(v || ""));
+    if (!m) return v || "—";
+    var meses = ["ene","feb","mar","abr","may","jun",
+                 "jul","ago","sep","oct","nov","dic"];
+    var txt = parseInt(m[3], 10) + " " + meses[parseInt(m[2], 10) - 1];
+    if (parseInt(m[1], 10) !== new Date().getFullYear()) txt += " " + m[1];
+    return m[4] ? txt + ", " + m[4] : txt;
+  }
   function fmtPairCode(){ return pairCode ? pairCode.split("").join(" ") : "· · · · · ·"; }
   function fmtTime(s){ s = Math.max(0, Math.floor(s)); var m = Math.floor(s/60), r = s%60; return m + ":" + (r<10 ? "0" : "") + r; }
   function renderPair(){
@@ -4091,8 +4145,10 @@
         var row = document.createElement("div");
         row.className = "conn-row";
         row.innerHTML = '<span class="ic">' + ICONS.phone + '</span>'
-          + '<div><b>' + escapeHtml(d.nombre) + '</b><small>Último uso: ' + escapeHtml(d.ultimo || "—") + '</small></div>'
-          + '<button type="button" class="quit-btn">Quitar permiso</button>';
+          + '<div><b title="' + escapeAttr(d.nombre) + '">' + escapeHtml(d.nombre) + '</b>'
+          + '<small title="Último uso: ' + escapeAttr(d.ultimo || "—") + '">Último uso: '
+          + escapeHtml(fechaCorta(d.ultimo)) + '</small></div>'
+          + '<button type="button" class="btn danger quit-btn">Quitar permiso</button>';
         row.querySelector(".quit-btn").addEventListener("click", async function(){
           if (!window.confirm("¿Quitar el permiso a «" + d.nombre + "»? Ese teléfono dejará de controlar esta PC y tendrá que emparejarse de nuevo con el código.")) return;
           try {

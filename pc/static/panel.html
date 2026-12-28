@@ -18,8 +18,8 @@ body{background:radial-gradient(720px 480px at 12% -6%,var(--aurora1),transparen
 .sub{font-size:11.5px;color:var(--suave)}
 .pill{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:6px 11px 6px 9px;flex:none;max-width:46%;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--sombra-suave)}
 .pill svg{width:14px;height:14px;color:#4cc3ff;flex:none}
-.pill .t1{font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill .t2{font-size:9px;color:var(--suave);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill .t1{font-size:11px;font-weight:700;line-height:1.15}
+.pill .t2{font-size:9px;color:var(--suave);line-height:1.15}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 7px var(--verde);flex:none}
 .dot.mal{background:var(--rojo);box-shadow:0 0 7px var(--rojo)}
 .tabs{display:flex;gap:2px;background:var(--panel);border:1px solid var(--borde);border-radius:24px;padding:6px;margin-top:auto;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--sombra-suave)}
@@ -116,7 +116,6 @@ body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
 .opcEst .tile.mini{width:74px;height:74px;padding:6px 4px;flex:none}
 .opcEst .mini svg{width:23px;height:23px}
 .opcEst .mini span{font-size:9px}
-.opcEst .txt{flex:1}
 .opcEst .txt b{font-size:14px;display:block}
 .opcEst .txt small{font-size:11.5px;color:var(--tenue);line-height:1.35;display:block;margin-top:2px}
 .opcEst .radio{width:21px;height:21px;flex:none;border-radius:99px;border:2px solid var(--borde2)}
@@ -197,11 +196,11 @@ body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
 .aviso-act b{font-size:14.5px;display:block;line-height:1.3}
 .aviso-act p{margin:3px 0 0;color:var(--suave);font-size:13px;font-weight:600;line-height:1.5}
 .aviso-act .cerrar{margin-left:auto;flex:none;width:46px;height:46px;
-  border-radius:10px;border:1px solid var(--borde);background:var(--panel2);
+  border-radius:14px;border:1px solid var(--borde);background:var(--panel2);
   color:var(--suave);display:grid;place-items:center;cursor:pointer}
 .aviso-act .cerrar svg{width:15px;height:15px}
 .act-acciones{display:flex;gap:9px;margin-top:11px}
-.act-acciones .btn{flex:1;margin-top:0;white-space:nowrap;min-height:46px;
+.act-acciones .btn{margin-top:0;min-height:46px;
   display:flex;align-items:center;justify-content:center}
 .act-fila{display:flex;align-items:center;gap:11px;min-height:52px}
 .act-fila .ic{width:36px;height:36px;border-radius:10px;flex:none;
@@ -210,11 +209,10 @@ body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
 .act-fila .ic.punto::after{content:"";position:absolute;top:-3px;right:-3px;
   width:11px;height:11px;border-radius:50%;background:var(--ambar);
   border:2px solid var(--fondo)}
-.act-fila .txt{flex:1;min-width:0}
 .act-fila .txt b{font-size:14px;display:block;line-height:1.25}
 .act-fila .txt small{font-size:12px;color:var(--suave);font-weight:600}
 .act-fila .val{color:var(--suave);font-size:12px;font-weight:700;
-  white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+  display:inline-flex;gap:6px;align-items:center}
 .act-fila .val i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .act-fila .val.nueva{color:var(--ambar)}
 .nueva-caja{background:color-mix(in srgb,var(--ambar) 14%,transparent);
@@ -248,7 +246,7 @@ body.vista-relleno .tile{height:auto;min-height:auto;gap:calc(7px*var(--f,1))}
 input[type=text]{background:var(--panel2);border:1px solid var(--borde);border-radius:12px;color:var(--texto);padding:11px 12px;font-size:14px;width:100%}
 input[type=text]:focus{outline:none;border-color:var(--acento)}
 .seg{display:flex;border:1px solid var(--borde);border-radius:12px;overflow:hidden;margin-top:8px;background:var(--panel2)}
-.seg button{flex:1;background:transparent;border:none;color:var(--suave);padding:10px 4px;font-size:13px;font-weight:700;cursor:pointer}
+.seg button{flex:1 1 0;min-width:0;background:transparent;border:none;color:var(--suave);padding:10px 4px;font-size:13px;font-weight:700;cursor:pointer}
 .seg.muchos button{font-size:12px;padding-left:2px;padding-right:2px}
 .seg button.on{background:var(--acento);color:#fff}
 .etq{font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--tenue);margin-top:14px}
@@ -327,7 +325,7 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .tile.widget{cursor:default;align-items:stretch;justify-content:flex-start;text-align:left;padding:12px;gap:8px}
 .tile.widget .w-tit{font-size:13px;font-weight:700}
 .tile.widget .w-fila{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--suave)}
-.tile.widget .w-fila b{color:var(--texto);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile.widget .w-fila b{color:var(--texto);font-variant-numeric:tabular-nums}
 .tile.widget .bar{height:8px;border-radius:99px;background:rgba(128,120,160,.22);overflow:hidden}
 .tile.widget .bar i{display:block;height:100%;border-radius:99px;background:var(--acento)}
 .tile.widget .bar.mini{height:5px}
@@ -347,7 +345,6 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .tile{min-width:0}
 .tile.widget{overflow:hidden}
 .tile.widget .w-mini-nom,.tile.widget .w-mini-sub{overflow:hidden;text-overflow:ellipsis}
-.tile.widget .w-fila b{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 /* Nombre de baldosa (etapa 1, defecto 3): el nombre no se sale de su
    baldosa ni se pisa con la vecina. La letra crece con la baldosa
@@ -371,8 +368,8 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
    huecos 12 px = 153 px) con el relleno compacto a 10 px por lado
    (cabecera 156 px) caben los seis sin recorte. */
 .tile.widget.stat .s-head svg{width:18px;height:18px;flex:none}
-.tile.widget.stat .s-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.widget.stat .s-model{margin-left:auto;font-size:11px;color:var(--suave);white-space:nowrap;flex:none}
+.tile.widget.stat .s-name{font-size:13px;font-weight:700}
+.tile.widget.stat .s-model{margin-left:auto;font-size:11px;color:var(--suave)}
 .tile.widget.stat .s-value{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
 .tile.widget.stat .s-value small{font-size:15px;color:var(--suave);font-weight:700}
 .tile.widget.stat .s-sub{font-size:12px;color:var(--suave);line-height:1.35}
@@ -384,8 +381,7 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .tile.widget.stat.compact{gap:6px;padding:12px 10px}
 .tile.widget.stat .s-rows{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--suave)}
 .tile.widget.stat .s-rows .s-row{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-.tile.widget.stat .s-rows .s-row b{color:var(--texto);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.widget.stat .s-rows .s-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.widget.stat .s-rows .s-row b{color:var(--texto);font-weight:700}
 .tile.widget.mini{gap:2px}
 .nota-sim{text-align:center;font-size:11px;color:var(--tenue);padding:9px 4px 2px}
 .mix-row{display:grid;grid-template-columns:74px 1fr 38px;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--borde)}
@@ -393,7 +389,7 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .mix-row .m-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mix-row .m-val{font-size:12px;color:var(--suave);text-align:right;font-variant-numeric:tabular-nums}
 .mix-trans{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}
-.mix-trans button{min-height:44px;border-radius:12px;border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:11.5px;font-weight:700;cursor:pointer;padding:6px 2px}
+.mix-trans button{min-height:44px;border-radius:14px;border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:11.5px;font-weight:700;cursor:pointer;padding:6px 2px}
 .mix-trans button.prin{background:color-mix(in srgb,var(--acento) 26%,transparent);border-color:color-mix(in srgb,var(--acento) 45%,transparent)}
 .mix-trans button.on{border-color:var(--ambar);color:var(--ambar)}
 /* Etapa 3: baldosas especiales de Sistema (Volumen y Brillo) y hoja de
@@ -409,7 +405,7 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .sys-tit img{width:20px;height:20px;flex:none;object-fit:contain}
 .sys-ind{display:block;font-size:10.5px;font-weight:700;color:var(--suave);margin-top:2px}
 .sys-ind.on{color:var(--verde)}
-.sys-mute{min-height:34px;border-radius:10px;border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:11px;font-weight:700;cursor:pointer;padding:4px 10px}
+.sys-mute{min-height:34px;border-radius:14px;border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:11px;font-weight:700;cursor:pointer;padding:4px 10px}
 .sys-mute.on{border-color:var(--ambar);color:var(--ambar)}
 .sys-mute:disabled{opacity:.45;cursor:default}
 .menuCtx .btn.sel{border-color:var(--acento);color:var(--acento)}
@@ -421,8 +417,8 @@ input[type=text]:focus{outline:none;border-color:var(--acento)}
 .w-now .n-title{font-size:14px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
 .w-now .n-sub{font-size:11.5px;color:var(--suave);margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
 .n-top{display:flex;align-items:center;gap:8px;min-width:0}
-.n-top .n-nom{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.n-top .n-app{margin-left:auto;font-size:11px;font-weight:600;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-top .n-nom{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--suave)}
+.n-top .n-app{margin-left:auto;font-size:11px;font-weight:600;color:var(--tenue)}
 .n-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--suave);white-space:nowrap}
 .n-chip i{width:7px;height:7px;border-radius:50%;background:var(--tenue);flex:none}
 .n-chip.sonando{color:var(--verde)} .n-chip.sonando i{background:var(--verde)}
@@ -520,6 +516,40 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(128,120,160,.25)}
 input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--acento)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+
+/* ---------- Regla común de filas texto + botón/estado ----------
+   (2.7 corregida, la misma del editor PC.) Una sola regla para
+   todo el panel: 1) el texto cede (flex:1, min-width:0) y nunca
+   queda aplastado por el botón o el estado de su derecha;
+   2) nombre y detalle ocupan 1 o 2 líneas con puntos suspensivos
+   si no caben, nunca palabra por palabra; 3) botón y estado no
+   se aplastan ni se parten (flex:none, una línea); 4) si no
+   caben juntos, el botón/estado baja a la segunda línea, a la
+   derecha (flex-wrap con base mínima para el texto). */
+.cab>div:nth-child(2),.pill>div,.titulo h2,.opcEst .txt,
+.aviso-act>div,.act-fila .txt,.pcitem>div,.w-now>div,
+.n-top .n-nom,.tile.widget.stat .s-name,
+.tile.widget .w-fila>span,.tile.widget.stat .s-row span,
+.mix-row .m-name{flex:1 1 auto;min-width:0}
+.pcitem .n,.act-fila .txt b,.opcEst .txt b,.titulo h2,
+.pcitem .d,.act-fila .txt small,.opcEst .txt small{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden}
+.cab .nombre,.cab .sub,.pill .t1,.pill .t2,
+.tile.widget.stat .s-name,.tile.widget .w-fila>span,
+.tile.widget.stat .s-row span,.mix-row .m-name,.n-top .n-nom{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill,.logo,.dots,.opcEst .radio,.opcEst .tile.mini,
+.aviso-act .cerrar,.act-fila .val,.pcitem .flecha,.pcitem svg,
+.w-cover,.n-top .n-app,.tile.widget.stat .s-model,
+.tile.widget .w-fila b,.tile.widget.stat .s-row b{
+  flex:none;white-space:nowrap}
+.tile.widget .w-fila b,.tile.widget.stat .s-row b,.n-top .n-app{
+  overflow:hidden;text-overflow:ellipsis;min-width:0}
+.act-fila,.opcEst,.pcitem,.act-acciones{flex-wrap:wrap}
+.act-fila .txt,.opcEst .txt,.pcitem>div{flex-basis:140px}
+.act-fila .val,.opcEst .radio,.pcitem .flecha{margin-left:auto}
+.act-acciones .btn{flex:1 1 140px;min-width:0;white-space:normal}
 </style>
 </head>
 <body>
@@ -601,7 +631,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
     <div class="aviso-panel-viejo oculto" id="avisoPanelViejo" role="alert">El panel del teléfono está desactualizado: instala el APK nuevo</div>
     <div class="aviso-act oculto" id="avisoActualizacion" role="alert">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
-      <div style="flex:1;min-width:0">
+      <div>
         <b id="avisoActTitulo">Nueva versión disponible</b>
         <p>Te aviso sola cuando sale una actualización. Tú decides cuándo descargarla.</p>
         <div class="act-acciones">

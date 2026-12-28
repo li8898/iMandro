@@ -145,8 +145,7 @@
   .fila-doc:hover{background:var(--cristal2)}
   .fila-doc.es-activo{background:var(--violeta-suave);border-color:var(--violeta-borde)}
   .fila-doc .mini{width:56px;height:64px;border-radius:4px}
-  .fila-doc .info{flex:1;min-width:0}
-  .fila-doc .info b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fila-doc .info b{font-size:16px}
   .fila-doc .info span{display:block;color:var(--hueso-50);font-size:13.5px;margin-top:3px}
   .rapidos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:4px 22px 22px}
   .rapido{
@@ -229,8 +228,7 @@
   .desplegable-capa:hover,.valor-capa:hover{border-color:#5a5a5a}
   .desplegable-capa:disabled,.valor-capa:disabled{opacity:.45;cursor:not-allowed}
   .desplegable-capa.abierta,.valor-capa.abierta{border-color:var(--violeta);color:#8fc1f5}
-  .capa-escogida{color:var(--hueso-50);font-size:13.5px;min-width:0;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .capa-escogida{color:var(--hueso-50);font-size:13.5px}
   .capa-escogida b{color:var(--hueso-70);font-weight:600}
   .bloqueos-capa{display:flex;align-items:center;gap:6px;color:var(--hueso-50);font-size:14.5px;flex-wrap:wrap}
   .bloqueos-capa button{width:46px;height:46px;display:grid;place-items:center;
@@ -307,7 +305,7 @@
   .capa .pliegue svg.ico{width:20px;height:20px;transition:transform .18s}
   .capa .pliegue.cerrado svg.ico{transform:rotate(-90deg)}
   .capa .pliegue.vacio{visibility:hidden}
-  .capa .nombre{flex:1;min-width:0;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .capa .nombre{font-size:17px;font-weight:600}
   .capa .nombre small{display:block;font-size:13px;color:var(--hueso-50);font-weight:500;margin-top:4px}
   .capa .candado{color:var(--hueso-50);display:grid;place-items:center;width:40px;flex:none}
   .capa .candado svg.ico{width:21px;height:21px}
@@ -339,11 +337,12 @@
   .menu-despertar h3{margin:0 0 6px;font-size:16.5px}
   .menu-despertar p{margin:0;color:var(--hueso-70);font-size:14px;line-height:1.5}
   .menu-despertar .acciones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .menu-despertar .acciones button{
-    min-height:52px;border-radius:6px;border:1px solid var(--borde2);
-    background:#262626;color:var(--hueso);font-size:14.5px;font-weight:700;
-  }
-  .menu-despertar .acciones .primario{background:#1473e6;border-color:transparent;color:#fff}
+  /* Cancelar/Traerlo y Cancelar/Eliminar son .btn de la casa;
+     en su rejilla estrecha el texto puede partirse en dos líneas. */
+  .menu-despertar .acciones .btn,.acciones-confirmacion .btn{
+    height:auto;min-height:52px;padding:8px 10px;line-height:1.3}
+  .btn.peligro{border-color:transparent;background:#c62f35;color:#fff}
+  .btn.peligro:hover{background:#d93a40}
   @keyframes opcionEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .menu-despertar.visible .acciones button,
   .selector-capa.visible .opcion,
@@ -410,13 +409,6 @@
   }
   .selector-capa.confirmacion p{margin:0;color:var(--hueso-70);font-size:15px;line-height:1.55}
   .acciones-confirmacion{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
-  .acciones-confirmacion button{
-    min-height:52px;border-radius:6px;border:1px solid var(--borde2);background:#262626;
-    color:var(--hueso);font-size:15px;font-weight:700;
-  }
-  .acciones-confirmacion button:hover{border-color:#5a5a5a;background:#333333}
-  .acciones-confirmacion .peligro{border-color:transparent;background:#c62f35;color:#fff}
-  .acciones-confirmacion .peligro:hover{border-color:transparent;background:#d93a40}
   .selector-capa .control{margin-top:2px}
   .nota{
     margin-top:18px;border:1px solid rgba(232,163,61,.35);background:rgba(232,163,61,.08);
@@ -469,7 +461,7 @@
   .valores-color{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
   .valor-color{display:flex;align-items:center;gap:12px;font-size:15px}
   .valor-color .cuadrito{width:26px;height:26px;border-radius:8px;border:1px solid var(--borde2);flex:none}
-  .valor-color span{color:var(--hueso-50);flex:1}
+  .valor-color span{color:var(--hueso-50)}
   .valor-color b{font-variant-numeric:tabular-nums;letter-spacing:.4px}
   .paleta{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:20px}
   .paleta button{height:48px;border-radius:5px;border:2px solid rgba(255,255,255,.14);padding:0;transition:transform .12s}
@@ -524,7 +516,7 @@
   .panel-previa .meta{font-size:13px}
   .zoom{display:flex;align-items:center;gap:6px;margin-top:16px}
   .zoom button{width:48px;height:48px;flex:none;border-radius:6px;border:1px solid var(--borde2);background:var(--cristal2);display:grid;place-items:center;font-size:24px;font-weight:600}
-  .zoom .nivel{flex:1;min-width:0;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .zoom .nivel{text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
   .panel-previa .btn{width:100%;height:auto;min-height:52px;margin-top:12px;padding:8px 10px;font-size:14.5px;line-height:1.3}
   .panel-previa .btn svg.ico{display:none}
   .panel-previa .nota{margin-top:14px;padding:12px;font-size:12.5px;line-height:1.5}
@@ -899,7 +891,7 @@
   .fila-doc .mini .mini-espera{min-height:0;font-size:11px;padding:6px}
   .btn-reintentar-mini{
     display:inline-block;padding:7px 16px;border:1px solid var(--borde2);
-    border-radius:999px;background:var(--cristal2);color:var(--hueso);
+    border-radius:6px;background:var(--cristal2);color:var(--hueso);
     font-size:13.5px;font-weight:700;cursor:pointer;
   }
   .btn-reintentar-mini:hover{background:rgba(255,255,255,.12)}
@@ -958,9 +950,8 @@
   }
   .pcitem:hover{border-color:var(--violeta-borde);background:var(--cristal2)}
   .pcitem svg.ico{width:28px;height:28px;color:#8fc1f5}
-  .pcinfo{flex:1;min-width:0}
-  .pcinfo b{display:block;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pcinfo small{display:block;color:var(--hueso-50);font-size:13.5px;margin-top:2px}
+  .pcinfo b{font-size:16.5px}
+  .pcinfo small{color:var(--hueso-50);font-size:13.5px;margin-top:2px}
   .flecha-pc{font-size:24px;color:var(--hueso-50)}
   .fila-ip{display:flex;gap:10px}
   .fila-ip input{
@@ -1009,9 +1000,9 @@
     display:flex;align-items:center;gap:14px;padding:20px 22px 14px;flex:none;
     border-bottom:1px solid var(--borde);
   }
-  .personalizar-cabeza h2{margin:0;font-size:22px;flex:1}
+  .personalizar-cabeza h2{margin:0;font-size:22px}
   .btn-cerrar-pers{
-    width:50px;height:50px;border-radius:8px;border:1px solid var(--borde);
+    width:50px;height:50px;border-radius:6px;border:1px solid var(--borde);
     display:grid;place-items:center;color:var(--hueso-70);background:var(--cristal);
   }
   .btn-cerrar-pers:hover{color:var(--hueso);background:var(--cristal2)}
@@ -1029,9 +1020,8 @@
     border-bottom:1px solid rgba(255,255,255,.05);
   }
   .fila-pers:last-child{border-bottom:0}
-  .fila-pers-info{flex:1;min-width:0}
-  .fila-pers-info b{display:block;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fila-pers-info small{display:block;color:var(--hueso-50);font-size:13px;margin-top:1px}
+  .fila-pers-info b{font-size:15.5px;font-weight:600}
+  .fila-pers-info small{color:var(--hueso-50);font-size:13px;margin-top:1px}
   .interruptor{
     width:58px;height:46px;flex:none;border-radius:999px;position:relative;
     background:#3a3a3a;border:1px solid var(--borde2);transition:background .18s,border-color .18s;
@@ -1043,7 +1033,7 @@
   .interruptor.on{background:var(--violeta);border-color:var(--violeta)}
   .interruptor.on i{left:25px;background:#fff}
   .btn-estrella,.btn-orden{
-    width:50px;height:50px;flex:none;border-radius:8px;border:1px solid transparent;
+    width:50px;height:50px;flex:none;border-radius:6px;border:1px solid transparent;
     display:grid;place-items:center;color:var(--hueso-35);
   }
   .btn-estrella svg.ico{width:24px;height:24px}
@@ -1053,7 +1043,7 @@
   .btn-orden:disabled{opacity:.35}
   .segmentado{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
   .segmentado button{
-    flex:1;min-width:110px;min-height:52px;padding:8px 12px;border-radius:8px;
+    flex:1;min-width:110px;min-height:52px;padding:8px 12px;border-radius:6px;
     border:1px solid var(--borde2);background:var(--cristal);color:var(--hueso-70);
     font-size:15px;font-weight:700;transition:background .16s,color .16s,border-color .16s;
   }
@@ -1075,6 +1065,45 @@
   .aviso{z-index:100}
 
   .estrella-inline{color:#f6b73c;font-size:14px}
+
+  /* ---------- Regla común de filas texto + botón/estado ----------
+     (2.7 corregida, la misma del editor PC y del panel.) Una sola
+     regla para todo Touch: 1) el texto cede (flex:1, min-width:0)
+     y nunca queda aplastado por el botón o el estado de su
+     derecha; 2) nombre y detalle ocupan 1 o 2 líneas con puntos
+     suspensivos si no caben, nunca palabra por palabra; 3) botón
+     y estado no se aplastan ni se parten (flex:none, una línea);
+     4) si no caben juntos, el botón/estado baja a la segunda
+     línea, a la derecha (flex-wrap con base mínima del texto). */
+  .marca>div:last-child,.conexion-marca>div:last-child,
+  .cabecera>div:first-child,.tarjeta .cabeza h2,.fila-doc .info,
+  .capa .nombre,.pcinfo,.fila-pers-info,.personalizar-cabeza h2,
+  .valor-color span,.control .rotulo>span:first-child,
+  .aviso.con-deshacer>span,.capa-escogida,.zoom .nivel,
+  .desplegable-capa>span:first-child,.estado-rail b{
+    flex:1 1 auto;min-width:0}
+  .fila-doc .info b,.pcinfo b,.fila-pers-info b,
+  .fila-doc .info span,.pcinfo small,.fila-pers-info small,
+  .tarjeta .cabeza h2,.cabecera h1{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden}
+  .capa .nombre,.capa-escogida,.valor-color span,
+  .control .rotulo>span:first-child,.desplegable-capa>span:first-child,
+  .zoom .nivel,.marca b,.marca span,.conexion-marca b,
+  .conexion-marca span{
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .insignia,.tarjeta .cabeza .enlace,.pestanas .enlace,
+  .fila-doc .mini,.capa .pliegue,.capa .ojo,.capa .candado,
+  .capa .tipo-ic,.capa .escogida-chip,.flecha-pc,.interruptor,
+  .btn-estrella,.btn-orden,.btn-cerrar-pers,.aviso .btn-deshacer,
+  .valor-color b,.valor-color .cuadrito,.control .rotulo b,
+  .desplegable-capa .flecha,.zoom button,.chip,.cabecera .acciones,
+  .lista-opciones .opcion .estado,.grupo-herr h3 .cuantas{
+    flex:none;white-space:nowrap}
+  .fila-doc,.fila-pers,.pcitem,.tarjeta .cabeza,.cabecera{
+    flex-wrap:wrap}
+  .fila-doc .info,.fila-pers-info,.pcinfo{flex-basis:180px}
+  .fila-doc .insignia,.fila-pers .interruptor{margin-left:auto}
 </style>
 </head>
 <body>
@@ -2006,8 +2035,8 @@ function confirmarDespertar(ancla, alConfirmar, alCancelar){
     + "Si cancelas, Touch sigue con los datos de las "
     + esc(horaDatos()) + " y Photoshop se queda minimizado.</p>"
     + '<div class="acciones">'
-    + '<button type="button" id="btnDespertarNo">Cancelar</button>'
-    + '<button type="button" class="primario" id="btnDespertarSi">Traerlo al frente</button>'
+    + '<button type="button" class="btn" id="btnDespertarNo">Cancelar</button>'
+    + '<button type="button" class="btn primario" id="btnDespertarSi">Traerlo al frente</button>'
     + "</div>";
   m.hidden = false;
   posicionarMenu(m, ancla && ancla !== document.body
@@ -3571,8 +3600,8 @@ function abrirConfirmacionEliminar(){
     + "<p>" + (esGrupo(c) ? "Se eliminará el grupo con todas sus capas. " : "")
     + "Podrás deshacerlo en Photoshop.</p>"
     + '<div class="acciones-confirmacion">'
-    + '<button type="button" id="btnCancelarEliminar">Cancelar</button>'
-    + '<button type="button" class="peligro" id="btnConfirmarEliminar">Eliminar</button>'
+    + '<button type="button" class="btn" id="btnCancelarEliminar">Cancelar</button>'
+    + '<button type="button" class="btn peligro" id="btnConfirmarEliminar">Eliminar</button>'
     + "</div>";
   mostrarSelector(520,
     document.querySelector('[data-capa="' + c.id + '"]'));
