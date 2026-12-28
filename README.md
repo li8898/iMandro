@@ -32,6 +32,7 @@
 ## Novedades de la 2.7
 
 - Actualización desde la misma aplicación: iMandro comprueba sola, como mucho cada 6 horas y solo si hay internet, si hay una versión nueva en las Releases de GitHub, y avisa con «Descargar ahora» / «Ahora no». Nada se descarga sin tu toque; «Ahora no» deja un punto ámbar en la fila, y «Buscar actualización» comprueba a mano. Descargar baja el instalador (PC) o el APK (teléfono) de la Release y lo abre para instalar encima.
+- Botón «Quitar aviso de Photoshop» en el menú «PC y servidor» del editor: Photoshop 28 pregunta antes de ejecutar cada orden del teléfono y la tablet; el botón pone «WarnRunningScripts 0» en el archivo de ajustes de cada Photoshop detectado (con copia de seguridad y conservando el resto), detecta si ya está puesto y recuerda reiniciar Photoshop.
 - Reporte de errores al repo: «Qué pasó» y «Qué esperabas», con la versión y el sistema añadidos solos (y Photoshop en la PC si se detecta); se abre en GitHub ya escrito o se copia, sin configuración ni datos personales.
 - El editor de la PC organiza su columna izquierda como menús normales debajo de «Páginas del panel»: Copia de seguridad, Conexión, Emparejamiento, PC y servidor, Plantillas listas, Actualización, Reportar un error y Donaciones, cada uno naciendo de su fila con sus elementos escalonados.
 - Donaciones en USDT (Tron TRC-20) dentro de la aplicación, con código QR generado localmente sin internet y botón para copiar la dirección.

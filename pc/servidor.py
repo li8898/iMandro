@@ -264,6 +264,19 @@ escrito o se copia; sin configuración ni datos personales.
 En la PC el único dueño de comprobar/descargar es este servidor
 (/api/actualizacion); en el teléfono, el panel con el puente de
 Android para descargar e instalar. Touch: solo el número.
+2.7 corregida (mismo número, 27 dic 2026 noche): Photoshop 28
+preguntaba antes de ejecutar cada orden del teléfono/tablet
+(«Va a ejecutar la secuencia de comandos… WarnRunningScripts 0
+en PSUserConfig.txt»). Botón «Quitar aviso de Photoshop» en el
+menú «PC y servidor» del editor: escribe «WarnRunningScripts 0»
+en PSUserConfig.txt de cada Photoshop detectado (carpeta de
+ajustes en %APPDATA% de Adobe, 2026/28 y anteriores que encuentre,
+más la derivada del Photoshop instalado aunque aún no tenga
+carpeta de ajustes), conservando el resto del archivo y con
+copia de seguridad; detecta si ya está puesto y lo muestra, y
+dice claro que hay que reiniciar Photoshop. Único dueño en este
+servidor (/api/aviso-photoshop, solo editor). Teléfono y Touch
+sin cambios.
 
 2.6 — Menús de la izquierda del editor y Donaciones (27 dic 2026,
 orden de Liesky «Ok», propuesta 1 sin emojis y con el estilo de
@@ -7058,6 +7071,179 @@ def info_reporte():
     return {"ok": True, "version": VERSION, "sistema": sistema.strip(),
             "photoshop": photoshop, "repo": URL_REPO}
 
+# ---------------- Aviso de Photoshop (2.7 corregida) ----------------
+# Photoshop 28 pregunta antes de ejecutar cada script que le manda
+# iMandro («Va a ejecutar la secuencia de comandos…»). El propio
+# aviso dice cómo quitarlo: «WarnRunningScripts 0» en
+# PSUserConfig.txt, en la carpeta de ajustes del usuario
+# (%APPDATA% / Adobe / Adobe Photoshop <año> / Adobe Photoshop <año>
+# Settings). Único dueño aquí: detectar qué Photoshop hay, decir
+# si ya está puesto y escribirlo conservando el resto del archivo
+# con copia de seguridad. Nada se escribe sin el toque del botón
+# en el editor, y hay que reiniciar Photoshop para que lo coja.
+def _appdata():
+    return (os.environ.get("APPDATA") or
+            os.path.join(os.path.expanduser("~"), "AppData", "Roaming"))
+
+def _warn_running_scripts(archivo):
+    """True si la última línea WarnRunningScripts del archivo es 0
+    (la última manda, como lo lee Photoshop)."""
+    try:
+        with open(archivo, "rb") as f:
+            texto = f.read().decode("latin-1")
+    except Exception:
+        return False
+    puesto = False
+    for linea in texto.splitlines():
+        m = re.match(r"\s*WarnRunningScripts\s+(\S+)\s*$", linea,
+                     re.IGNORECASE)
+        if m:
+            puesto = (m.group(1) == "0")
+    return puesto
+
+def _ajustes_photoshop(raiz=None):
+    """[(nombre, carpeta de ajustes)] de cada Photoshop que se
+    encuentra: las carpetas «Adobe Photoshop *» de %APPDATA% de Adobe
+    con su carpeta «… Settings», y —solo en la PC real, sin raíz
+    sintética— la derivada del Photoshop instalado aunque todavía
+    no tenga carpeta de ajustes (se crea al escribir). Orden: la
+    versión mayor primero. Sin inventar: si no hay nada, lista
+    vacía."""
+    base = os.path.join(raiz or _appdata(), "Adobe")
+    encontradas = []
+    try:
+        nombres = sorted(os.listdir(base))
+    except Exception:
+        nombres = []
+    for nombre in nombres:
+        if not nombre.lower().startswith("adobe photoshop"):
+            continue
+        ruta = os.path.join(base, nombre)
+        if not os.path.isdir(ruta):
+            continue
+        preferida = os.path.join(ruta, nombre + " Settings")
+        candidatas = [preferida] if os.path.isdir(preferida) else []
+        try:
+            for sub in sorted(os.listdir(ruta)):
+                p = os.path.join(ruta, sub)
+                if (os.path.isdir(p) and sub.lower().endswith("settings")
+                        and p not in candidatas):
+                    candidatas.append(p)
+        except Exception:
+            pass
+        for carpeta in candidatas:
+            encontradas.append((nombre, carpeta))
+    if raiz is None:
+        try:
+            exe = ruta_photoshop()
+        except Exception:
+            exe = ""
+        if exe:
+            nombre = os.path.basename(os.path.dirname(exe))
+            if nombre.lower().startswith("adobe photoshop"):
+                carpeta = os.path.join(base, nombre,
+                                       nombre + " Settings")
+                if carpeta not in [c for _n, c in encontradas]:
+                    encontradas.append((nombre, carpeta))
+    encontradas.sort(key=lambda par: _clave_version(par[0]),
+                     reverse=True)
+    return encontradas
+
+def estado_aviso_photoshop(raiz=None):
+    """Lo que el editor enseña: qué Photoshop hay y si el aviso ya
+    está quitado en cada uno. Sin rutas personales, solo nombres."""
+    versiones = []
+    for nombre, carpeta in _ajustes_photoshop(raiz):
+        archivo = os.path.join(carpeta, "PSUserConfig.txt")
+        versiones.append({
+            "nombre": nombre,
+            "puesto": bool(os.path.isfile(archivo)
+                           and _warn_running_scripts(archivo))})
+    puesto = bool(versiones) and all(v["puesto"] for v in versiones)
+    if not versiones:
+        msg = ("No encontré Photoshop en esta PC, así que no hay "
+               "aviso que quitar. Si lo instalas, vuelve aquí.")
+    elif puesto:
+        msg = ("El aviso ya está quitado en " +
+               ", ".join(v["nombre"] for v in versiones) +
+               ". Si Photoshop sigue preguntando, ciérralo y "
+               "ábrelo de nuevo.")
+    else:
+        faltan = [v["nombre"] for v in versiones if not v["puesto"]]
+        msg = ("Photoshop preguntará antes de cada orden del "
+               "teléfono y la tablet en " + ", ".join(faltan) +
+               ". Toca «Quitar aviso de Photoshop» y después "
+               "reinicia Photoshop.")
+    return {"ok": True, "encontrado": bool(versiones),
+            "puesto": puesto, "versiones": versiones, "msg": msg}
+
+def quitar_aviso_photoshop(raiz=None):
+    """Escribe «WarnRunningScripts 0» en el PSUserConfig.txt de
+    cada Photoshop detectado: conserva el resto del archivo tal
+    cual (otras líneas intactas, una sola línea WarnRunningScripts
+    al final de su sitio), copia de seguridad antes de tocar un
+    archivo que ya existía, y escritura atómica. Si ya estaba
+    puesto no se toca nada. Devuelve el estado ya actualizado."""
+    ajustes = _ajustes_photoshop(raiz)
+    if not ajustes:
+        estado = estado_aviso_photoshop(raiz)
+        estado["ok"] = False
+        return estado
+    errores = []
+    escritos = 0
+    for nombre, carpeta in ajustes:
+        archivo = os.path.join(carpeta, "PSUserConfig.txt")
+        if os.path.isfile(archivo) and _warn_running_scripts(archivo):
+            continue
+        try:
+            os.makedirs(carpeta, exist_ok=True)
+            original = b""
+            if os.path.isfile(archivo):
+                with open(archivo, "rb") as f:
+                    original = f.read()
+                copia = archivo + ".copia-imandro"
+                if os.path.exists(copia):
+                    copia += "-" + time.strftime("%Y%m%d-%H%M%S")
+                shutil.copy2(archivo, copia)
+            texto = original.decode("latin-1")
+            salto = "\r\n" if "\r\n" in texto else "\n"
+            lineas = []
+            puesta = False
+            for linea in texto.splitlines():
+                if re.match(r"\s*WarnRunningScripts\s+\S+\s*$",
+                            linea, re.IGNORECASE):
+                    if not puesta:
+                        lineas.append("WarnRunningScripts 0")
+                        puesta = True
+                    continue
+                lineas.append(linea)
+            if not puesta:
+                lineas.append("WarnRunningScripts 0")
+            nuevo = (salto.join(lineas) + salto).encode("latin-1")
+            temporal = archivo + ".tmp-imandro"
+            with open(temporal, "wb") as f:
+                f.write(nuevo)
+            os.replace(temporal, archivo)
+            escritos += 1
+        except Exception as e:
+            errores.append(nombre)
+            anota("Aviso de Photoshop: no se pudo escribir en %s (%s)"
+                  % (nombre, type(e).__name__))
+    estado = estado_aviso_photoshop(raiz)
+    if errores:
+        estado["ok"] = False
+        estado["msg"] = ("No se pudo escribir en " +
+                         ", ".join(errores) +
+                         ". Cierra Photoshop e inténtalo de nuevo.")
+    elif estado["puesto"] and escritos:
+        estado["msg"] = ("Listo: el aviso quedó quitado en " +
+                         ", ".join(v["nombre"]
+                                   for v in estado["versiones"]) +
+                         ". Cierra Photoshop y ábrelo de nuevo "
+                         "para que deje de preguntar.")
+        anota("Aviso de Photoshop quitado (WarnRunningScripts 0)")
+    return estado
+
 class Manejador(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -7371,6 +7557,12 @@ class Manejador(BaseHTTPRequestHandler):
             if not self._es_editor():
                 return self._sin_permiso()
             return self._envia_json(200, info_reporte())
+        if ruta == "/api/aviso-photoshop":
+            # 2.7 corregida: estado del aviso de Photoshop para el
+            # botón del editor. Solo editor.
+            if not self._es_editor():
+                return self._sin_permiso()
+            return self._envia_json(200, estado_aviso_photoshop())
         if ruta == "/api/autoinicio":
             if not self._autorizado():
                 return self._sin_permiso()
@@ -7470,7 +7662,8 @@ class Manejador(BaseHTTPRequestHandler):
                    "/api/emparejar-ventana",
                    "/api/actualizacion/buscar",
                    "/api/actualizacion/descargar",
-                   "/api/actualizacion/ahora-no")
+                   "/api/actualizacion/ahora-no",
+                   "/api/aviso-photoshop/quitar")
 
     def do_POST(self):
         ruta = urlparse(self.path).path
@@ -7531,6 +7724,11 @@ class Manejador(BaseHTTPRequestHandler):
             return self._envia_json(200, _act_descargar())
         if ruta == "/api/actualizacion/ahora-no":
             return self._envia_json(200, _act_ahora_no())
+        if ruta == "/api/aviso-photoshop/quitar":
+            # Su toque de «Quitar aviso de Photoshop»: escribe
+            # WarnRunningScripts 0 con copia de seguridad. Solo
+            # editor (RUTAS_ADMIN).
+            return self._envia_json(200, quitar_aviso_photoshop())
         if ruta == "/api/dispositivos/revocar":
             objetivo = str(datos.get("id", ""))
             # 1.9.1 (punto 7): la sustitución de la lista también va

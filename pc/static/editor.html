@@ -1024,6 +1024,12 @@
         <input type="text" id="rutaLr" placeholder="Vacío = búsqueda automática" maxlength="200">
         <p class="hint">Igual que Photoshop: vacía es búsqueda automática.</p>
       </div>
+      <div class="field">
+        <span class="flabel">Aviso de Photoshop al ejecutar órdenes</span>
+        <p class="prop-empty" style="margin:2px 0 8px" id="avisoPsEstado">Comprobando si Photoshop pregunta antes de cada orden…</p>
+        <button class="btn" type="button" id="btnQuitarAvisoPs">Quitar aviso de Photoshop</button>
+        <p class="hint">Photoshop 28 pregunta «Va a ejecutar la secuencia de comandos…» cada vez que tocas un botón del teléfono o la tablet. Este botón pone «WarnRunningScripts 0» en su archivo de ajustes (con copia de seguridad) para que deje de preguntar. Después hay que cerrar Photoshop y abrirlo de nuevo.</p>
+      </div>
       </div>
     </div>
     <div class="menu-izq" data-menu="plantillas">
@@ -4301,11 +4307,40 @@
       if (td) td.textContent = bj.detalle || "El servidor dice si su icono de la bandeja está activo.";
     } catch(e){}
   }
+  /* ---------- Aviso de Photoshop (2.7 corregida) ---------- */
+  var avisoPsVisto = false;
+  function pintarAvisoPs(j){
+    var el = document.getElementById("avisoPsEstado");
+    var btn = document.getElementById("btnQuitarAvisoPs");
+    if (!el || !btn || !j) return;
+    el.textContent = j.msg || "";
+    btn.disabled = !j.encontrado || !!j.puesto;
+    btn.textContent = j.puesto ? "Aviso ya quitado" : "Quitar aviso de Photoshop";
+  }
+  async function refrescarAvisoPs(){
+    try {
+      var j = await (await api("/api/aviso-photoshop")).json();
+      if (j && j.ok !== undefined){ avisoPsVisto = true; pintarAvisoPs(j); }
+    } catch(e){}
+  }
+  document.getElementById("btnQuitarAvisoPs").addEventListener("click", async function(){
+    var btn = this;
+    btn.disabled = true;
+    try {
+      var j = await (await api("/api/aviso-photoshop/quitar", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"})).json();
+      pintarAvisoPs(j);
+      toast(j && j.msg ? j.msg : "No se pudo quitar el aviso de Photoshop.");
+    } catch(e){
+      btn.disabled = false;
+      toast("No se pudo quitar el aviso de Photoshop: sin respuesta de la PC.");
+    }
+  });
   async function refrescarActividad(){
     await refrescarEstado();
     refrescarDispositivos();
     refrescarAutoinicio();
     refrescarConexionExtra();
+    if (!avisoPsVisto) refrescarAvisoPs();
   }
   /* Etapa 2: la vista previa no sondea /api/stats (no tiene token propio);
      el editor le empuja las lecturas cada 2 s por postMessage y el panel
