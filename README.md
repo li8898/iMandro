@@ -25,22 +25,21 @@
 
 ## Instalación
 
-1. En la PC con Windows, instala **Instalar-iMandro-v1.9.14.exe** (está en la Release de esta versión).
-2. En el teléfono o la tableta Android, instala **iMandro-Android-v1.9.14.apk**.
+1. En la PC con Windows, instala **Instalar-iMandro-v2.6.exe** (está en la Release de esta versión).
+2. En el teléfono Android, instala **iMandro-Android-v2.6.apk**; en la tableta, **iMandro-Touch-Android-v2.6.apk** (iMandro Touch, panel visual de Photoshop).
 3. Abre iMandro en los dos equipos estando en la misma Wi-Fi, y empareja el teléfono con el código de 6 dígitos que enseña la PC.
 
-## Novedades de la 1.9.14
+## Novedades de la 2.6
 
-- Los textos de versión del panel (la tarjeta de Información y el aviso de versión) salen ahora de una sola constante: ya no puede quedarse un número de versión viejo escrito a mano.
-- Corregida la pastilla de versión del editor, que tenía un número antiguo de reserva.
-- Limpieza interna del código.
+- El editor de la PC organiza su columna izquierda como menús normales debajo de «Páginas del panel»: Copia de seguridad, Conexión, Emparejamiento, PC y servidor, Plantillas listas y Donaciones, cada uno naciendo de su fila con sus elementos escalonados.
+- Donaciones en USDT (Tron TRC-20) dentro de la aplicación, con código QR generado localmente sin internet y botón para copiar la dirección.
+- Desde la 2.0 iMandro son tres piezas con el mismo número: PC, teléfono y iMandro Touch para la tableta (panel visual de Photoshop: documentos, capas como lista, herramientas y vista previa, sin parpadear Photoshop).
 
 ## El código
 
 - `pc/` — el programa de Windows: `servidor.py` (Python 3, solo biblioteca estándar), `aplicacion.py` (la ventana propia, con WebView2), `bandeja.py` (el icono de la bandeja) y `static/` (el editor y el panel).
-- `android/` — la aplicación Android (Java, una cáscara WebView que carga el mismo panel de `pc/static/`), con su receta de compilación en `COMPILACION.md`.
-- `generadores-iconos/` — el generador de los paquetes de iconos integrados.
-- `Scripts-herramientas-Photoshop.txt` — los guiones JSX de referencia de las 70 herramientas.
+- `android/` — la aplicación Android del teléfono (Java, una cáscara WebView que carga el mismo panel de `pc/static/`), con su receta de compilación en `COMPILACION.md`.
+- `android-touch/` — iMandro Touch, la aplicación de la tableta (Java, WebView con `assets/touch.html`).
 
 La llave de firma de Android **no** se publica (nunca debe publicarse): quien compile la APK debe generar la suya.
 
@@ -51,6 +50,18 @@ Esta publicación **no incluye el paquete de iconos con los logos reales de apli
 ## Colabora
 
 **Se busca colaborador para hacer el cliente de iPhone.** El panel ya es una página web y el cliente de Android sirve de referencia: faltaría la cáscara en Swift para iOS (conexión solo por Wi-Fi). El llamamiento completo, en español y en inglés, está en [docs/llamamiento-cliente-iphone.md](docs/llamamiento-cliente-iphone.md).
+
+## Donaciones
+
+Si iMandro te sirve, puedes apoyar su desarrollo con una donación
+en USDT:
+
+- **Red:** Tron (TRC-20)
+- **Dirección:** `TExWmb8jiJBeeK37LF85YX3UYEkbxYrB6S`
+
+![Código QR de la dirección USDT](qr-usdt-trc20.svg)
+
+Envía solo USDT por la red Tron (TRC-20).
 
 ## Licencia
 

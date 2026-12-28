@@ -1,4 +1,4 @@
-// iMandro v1.0 · Biblioteca de iconos dibujados (sin emojis)
+// iMandro 2.0 · Biblioteca de iconos dibujados (sin emojis)
 // Cada icono es el interior de un SVG de 24x24 con trazo.
 const ICONOS = {
 deshacer:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
@@ -41,6 +41,13 @@ reloj:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3 2"/>',
 rayo:'<path d="M13 3.5 5.5 13.5H11L9.8 20.5 18 10h-5.5L13 3.5Z"/>',
 engranaje:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18"/>',
 wifi:'<path d="M3 10a13 13 0 0 1 18 0M6 13.5a8.5 8.5 0 0 1 12 0M8.8 17a4.5 4.5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/>',
+// 1.9.13: Procesador, Gráfica y Memoria RAM, de las estadísticas
+// separadas de Estado en vivo (mismos trazos que la maqueta; en el
+// panel y en el editor también viven en sus tablas de trazo fino
+// 1,5 px; aquí quedan como respaldo para svgIcono()).
+cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3"/><path d="M15 2v3"/><path d="M9 19v3"/><path d="M15 19v3"/><path d="M2 9h3"/><path d="M2 15h3"/><path d="M19 9h3"/><path d="M19 15h3"/>',
+gpu:'<rect x="2" y="6" width="16" height="12" rx="2"/><path d="M6 10h4"/><path d="M6 14h7"/><circle cx="20" cy="12" r="2"/>',
+ram:'<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11v2"/><path d="M10 11v2"/><path d="M14 11v2"/><path d="M18 11v2"/><path d="M6 21v-4"/><path d="M18 21v-4"/>',
 corona:'<path d="M4 17.5 3 7l5.2 3.4L12 4l3.8 6.4L21 7l-1 10.5H4Z"/><path d="M4 20.5h16"/>',
 corazon:'<path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 3.1c0 5.4-7.5 10-7.5 10Z"/>',
 cohete:'<path d="M12 3.5c3 2.2 4.5 5.4 4.5 9L12 15l-4.5-2.5c0-3.6 1.5-6.8 4.5-9Z"/><circle cx="12" cy="9" r="1.8"/><path d="M7.5 13.5 5 19l3.5-1M16.5 13.5 19 19l-3.5-1"/>'
@@ -52,7 +59,7 @@ const PAQUETES = {
   "Sistema": ["carpeta","volumen","play","teclado","reloj","engranaje","wifi","candado","pagina","exportar","papelera","mas"],
   "Multimedia": ["play","volumen","camara","corona","corazon","cohete","sol","brillos"]
 };
-const NOMBRES_ICONO = {deshacer:"Deshacer",rehacer:"Rehacer",curita:"Quitar manchas",tampon:"Tampón",pincel:"Pincel",gota:"Licuar",cara:"Rostro",ojo:"Ojo",brillos:"Brillos",capas:"Capas",mitad:"Mitad",recortar:"Recortar",guardar:"Guardar",exportar:"Exportar",camara:"Cámara",curvas:"Curvas",deslizadores:"Ajustes",sol:"Sol",paleta:"Color",varita:"Varita",intercambiar:"Invertir",mas:"Más",copiar:"Copiar",papelera:"Papelera",mascara:"Máscara",carpeta:"Carpeta",subir:"Subir",bajar:"Bajar",lapiz:"Lápiz",candado:"Candado",cubo:"Cubo",texto:"Texto",volumen:"Volumen",play:"Reproducir",pagina:"Página",teclado:"Teclado",reloj:"Reloj",rayo:"Acción",engranaje:"Engranaje",wifi:"Wi-Fi",corona:"Corona",corazon:"Corazón",cohete:"Cohete"};
+const NOMBRES_ICONO = {deshacer:"Deshacer",rehacer:"Rehacer",curita:"Quitar manchas",tampon:"Tampón",pincel:"Pincel",gota:"Licuar",cara:"Rostro",ojo:"Ojo",brillos:"Brillos",capas:"Capas",mitad:"Mitad",recortar:"Recortar",guardar:"Guardar",exportar:"Exportar",camara:"Cámara",curvas:"Curvas",deslizadores:"Ajustes",sol:"Sol",paleta:"Color",varita:"Varita",intercambiar:"Invertir",mas:"Más",copiar:"Copiar",papelera:"Papelera",mascara:"Máscara",carpeta:"Carpeta",subir:"Subir",bajar:"Bajar",lapiz:"Lápiz",candado:"Candado",cubo:"Cubo",texto:"Texto",volumen:"Volumen",play:"Reproducir",pagina:"Página",teclado:"Teclado",reloj:"Reloj",rayo:"Acción",engranaje:"Engranaje",wifi:"Wi-Fi",cpu:"Procesador",gpu:"Gráfica",ram:"Memoria RAM",corona:"Corona",corazon:"Corazón",cohete:"Cohete"};
 function svgIcono(id, color, fondo){
   // fondo: color de fondo para los puntos de "deslizadores"
   let inner = ICONOS[id] || ICONOS.pagina;

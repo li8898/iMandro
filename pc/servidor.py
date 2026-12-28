@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""iMandro v1.0 — Programa de la PC.
+"""iMandro — Programa de la PC.
 Recibe los toques de los teléfonos por la red local y ejecuta la acción
 en esta computadora (atajos de teclado, acciones de Photoshop, programas…).
 También sirve el editor con el que se cambian los botones.
@@ -245,6 +245,117 @@ aplicaciones del usuario (fuera la entrada de icono de _migrar_1912
 y la mención del docstring de _migrar_1913; verificado con una
 configuración anterior a la 1.9.12 que la migración sigue quedando
 bien y los botones personales se quedan).
+
+2.6 — Menús de la izquierda del editor y Donaciones (27 dic 2026,
+orden de Liesky «Ok», propuesta 1 sin emojis y con el estilo de
+la aplicación): debajo de «Páginas del panel», las cinco tarjetas
+sueltas (Copia de seguridad, Conexión, Emparejamiento, PC y
+servidor, Plantillas listas) son una lista de menús normales con
+icono de la casa, nombre, estado y chevron; cada menú nace de su
+fila con elementos escalonados y dentro va lo mismo que hacía
+cada tarjeta, sin perder ninguna opción. Donaciones nueva:
+dirección pública USDT Tron (TRC-20), QR incrustado generado
+localmente sin internet y botón Copiar con confirmación.
+Teléfono y Touch: solo el número (panel 54).
+
+2.5 — Capas de Touch solo lista y selector de iconos del editor
+(24 dic 2026, orden de Liesky «Ok créala», sin puente dentro de
+Photoshop: lo paró él y no se mete nada en Photoshop): Capas como
+antes, sin miniaturas de capa ni de máscara y sin controles de
+máscara; filas limpias con ojo, nombre, tipo/grupo con despliegue
+y escogida clara, y arriba fusión/opacidad/relleno editables y
+bloqueos como en la 2.4. Al entrar en Capas, al cambiar de página
+y tras tocar algo, una sola mirada corta sin duplicar documentos
+ni pedir miniaturas; Actualizar manual ligero con «Sin cambios»;
+cada cambio de capa toca solo su fila. La miniatura de documento
+(Documentos/Vista previa) sale solo de caché al navegar y solo se
+genera cuando él la pide (Actualizar/Reintentar). Selector de
+iconos del editor PC como la idea 3 aprobada: nombre debajo,
+favorito ámbar marcado, buscador y menú que nace del botón
+«Cambiar icono…» con elementos escalonados; ideas 1 y 2 no se
+hacen e iconos de siempre intactos. Los endpoints de miniatura de
+capa/máscara y de máscara se conservan en el servidor por
+compatibilidad, pero Touch ya no los pide ni los enseña.
+Teléfono: solo el número (panel 51).
+
+2.4 — Actualizar ligero y cambios por capa en Capas de Touch
+(23 dic 2026, pedido de Liesky: «cada Actualizar parpadea porque
+lee todas las capas, y al cambiar el modo de fusión también
+parpadea por todas. Quiere que sea natural»): el refresco es una
+sola lectura corta de huella y el servidor contesta qué filas
+cambiaron y de cuáles regenerar miniatura (solo esas); sin
+cambios, Touch avisa «Sin cambios» y no rehace la lista ni pide
+miniaturas. Fusión/opacidad/relleno/ojo/bloqueos/máscara aplican
+y confirman solo esa capa en la misma entrada JSX, sin invalidar
+la lista ni las miniaturas de todas (esa era la causa del
+parpadeo por capas). Filas estables en la tablet con scroll
+conservado y lo nuevo entrando suave. Iconos intactos, los de
+siempre. Teléfono: solo el número (panel 50).
+
+2.3 — Capas de Touch como el panel de Photoshop (23 dic 2026,
+maqueta aprobada por Liesky): panel a todo el ancho con solo la
+pestaña Capas, modo de fusión, Opacidad y Relleno editables arriba
+(el relleno, fillOpacity, de verdad por JSX), fila «Bloq.:»,
+filas altas con miniatura grande de capa y de máscara desde la
+caché existente (solo filas visibles, de una en una, sin
+regenerar al navegar) y acciones de máscara Ver/Activar/
+Desactivar/Seleccionar verificadas en Photoshop; añadir máscara
+no se finge: esa vía por descriptor falló en su Photoshop en el
+kit, así que Touch avisa y se añade en Photoshop. Una sola
+entrada JSX por refresco y Photoshop minimizado sin despertar,
+como en la 2.2. Teléfono: solo el número (panel 49).
+
+2.2 — Fuera el parpadeo de Photoshop al cargar capas o
+actualizar (23 dic 2026, pedido por Liesky: «Parpadea cuando está
+cargando las capas o actualizando las cosas»): nuevo
+GET /api/photoshop/refresco?doc= que lee estado y capas en UNA
+sola entrada JSX (antes estado y capas por separado, dos
+entradas); la miniatura de máscara/capa ya no se invalida por el
+historial del documento entero, solo por su generación propia y
+el Actualizar manual si cambió; las máscaras de la lista se
+piden solo de filas visibles, de una en una con pausa; y la
+miniatura de documento al navegar sirve la última buena
+(soloCache=1) sin duplicar el documento, generando solo en
+Actualizar o si no hay ninguna. Actualizar sin cambios: una
+lectura agrupada y cero duplicados. Teléfono: solo el número.
+
+2.1 — Photoshop minimizado no se despierta y miniatura de
+máscara (23 dic 2026): fuera el refresco de estado cada 20 s de
+Touch (era lo que traía Photoshop minimizado al primer plano cada
+ratico); antes de cualquier JSX de Touch el servidor comprueba la
+ventana de Photoshop sin tocarla (EnumWindows + IsIconic) y si
+está minimizado no manda nada: sirve lo último leído con su hora
+y las operaciones contestan 409 minimizado para que la tablet
+avise antes de traerlo al frente («despertar» confirmado). Los
+botones del teléfono no cambian. En Capas, cada capa con máscara
+de usuario enseña su miniaturita al lado (GET
+/api/photoshop/miniatura-mascara, misma caché/cola/última buena;
+JSX que duplica la capa con su máscara a un temporal y copia allí
+el canal, sin tocar selección ni canales del original).
+
+2.0 — iMandro en tres piezas (23 dic 2026): PC, teléfono y Touch
+(tablet, panel visual de Photoshop con /api/photoshop/* y
+/api/touch/config, pestaña «Touch · tablet» en el editor). Iconos
+nuevos de Photoshop (el juego aprobado de Touch) como grupo
+principal del selector y del panel; fuera los packs ps1/ps5, con
+migración idempotente de las claves «pack:» guardadas
+(MIGRACION_ICONOS_PACK). «Sonando ahora»: el respaldo AIMP mira
+también la ventana oculta, para enseñar la canción con AIMP
+minimizado a la bandeja del sistema.
+
+1.9.15 — dos arreglos pedidos por Liesky el 17 dic 2026:
+- «Sonando ahora» enseña lo real: GET /api/reproduciendo lee la
+  sesión multimedia de Windows (SMTC) por un puente PowerShell/WinRT
+  (como el puente de Photoshop) y, si no hay sesión con datos, el
+  título de la ventana de AIMP (que solo no reporta a SMTC). Fuera
+  las 3 listas inventadas de «A continuación» del widget. Por
+  Bluetooth no llegan estos datos, como stats/audio: el widget
+  enseña «Sin datos», sin inventar.
+- Atajo que termina en «+»: el editor ya guarda «Ctrl++» (antes
+  guardaba «Ctrl» y el servidor contestaba «tecla no válida: Ctrl»);
+  el servidor acepta además los alias en español Mayús y Espacio
+  escritos a mano o venidos de una configuración vieja. Las
+  pulsaciones de las combinaciones de siempre no cambian.
 """
 
 import base64, ctypes, glob, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
@@ -255,7 +366,7 @@ from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = "1.9.14"
+VERSION = "2.6"
 # Identificador del protocolo PC <-> teléfono (1.7). La 1.6.2 y anteriores
 # no lo llevaban (para el panel cuentan como protocolo 1). Si el panel y la
 # PC no coinciden en protocolo, el panel avisa de que hay que actualizar
@@ -267,7 +378,7 @@ PROTOCOLO = 2
 # actualizar con el servidor), el panel avisa sin bloquear nada. El
 # panel de la PC siempre va en sync (lo sirve el servidor), así que
 # el aviso solo sale en el teléfono. Sube con cada versión del panel.
-PANEL_VERSION = 44
+PANEL_VERSION = 54
 CREADOR = "Liesky Vázquez"
 BASE = os.path.dirname(os.path.abspath(__file__))
 # 1.7.7: con el Python embebido del instalador, sys.path NO trae esta
@@ -278,10 +389,30 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 # importar ningún módulo hermano.
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
+# iMandro Touch: monitor de Photoshop en módulo aparte. Si el
+# módulo faltara (instalación a medias), el servidor arranca como
+# siempre y solo las rutas /api/photoshop/* contestan 503: Touch
+# nunca puede tumbar lo que ya funciona.
+try:
+    import photoshop_monitor
+except Exception:
+    photoshop_monitor = None
 STATIC = os.path.join(BASE, "static")
 ARCHIVO_CONFIG = os.path.join(BASE, "imandro-config.json")
 ARCHIVO_DISPOSITIVOS = os.path.join(BASE, "imandro-dispositivos.json")
 ARCHIVO_LOG = os.path.join(BASE, "servidor.log")
+# 2.5 corregida: sesión y cierre querido. Al arrancar se anota la
+# sesión (pid y hora); «Cerrar iMandro» y el instalador dejan la
+# marca de cierre querido. Si la sesión anterior terminó sin esa
+# marca, el siguiente arranque lo escribe en servidor.log: así se
+# sabe si lo cerraron desde fuera (otro instalador, Administrador
+# de tareas…) o se cayó, y a qué hora. El vigilante (otro proceso
+# de este mismo servidor.py, modo --vigilante) lo levanta solo si
+# muere sin cierre querido, sin pelear con un cierre querido ni
+# con el instalador de iMandro (que deja la marca antes de cerrar
+# los procesos de su carpeta, vigilante incluido).
+ARCHIVO_SESION = os.path.join(BASE, "imandro-sesion.json")
+ARCHIVO_CIERRE_QUERIDO = os.path.join(BASE, "imandro-cierre-querido.json")
 # 1.9.3: el ajuste «Iniciar minimizado en la bandeja», en su propio
 # archivo junto a la configuración (ver cargar_arranque()).
 ARCHIVO_ARRANQUE = os.path.join(BASE, "imandro-arranque.json")
@@ -400,18 +531,18 @@ def pagina_herramientas():
     return {"id": "herramientas", "name": "Herramientas", "icon": "varita", "columns": 3,
             "sliders": [],
             "buttons": [
-                boton("Mover", "pack:ps5/03_Navegacion/034_mover", AZUL, tool("moveTool")),
-                boton("Lazo", "pack:ps5/02_Seleccion/018_lazo", AZUL, tool("lassoTool")),
-                boton("Selección de objetos", "pack:ps5/02_Seleccion/023_selección_de_objetos", AZUL, tool("objectSelectionTool")),
-                boton("Selección rápida", "pack:ps5/02_Seleccion/021_selección_rápida", AZUL, tool("quickSelectTool")),
-                boton("Recortar", "pack:ps5/03_Navegacion/031_recortar", AZUL, tool("cropTool")),
-                boton("Quitar manchas", "pack:ps5/04_Pinceles_Retoque/061_quitar_manchas", AZUL, tool("spotHealingBrushTool")),
-                boton("Quitar", "pack:ps5/04_Pinceles_Retoque/065_eliminar_objeto", VIOLETA, tool("removeTool")),
-                boton("Pincel", "pack:ps5/04_Pinceles_Retoque/046_pincel", AZUL, tool("paintbrushTool")),
-                boton("Tampón de clonar", "pack:ps5/04_Pinceles_Retoque/060_clonar", AZUL, tool("cloneStampTool")),
-                boton("Borrador", "pack:ps5/04_Pinceles_Retoque/049_borrador", AZUL, tool("eraserTool")),
-                boton("Borrador de fondo", "pack:ps5/04_Pinceles_Retoque/050_borrador_de_fondo", AZUL, tool("backgroundEraserTool")),
-                boton("Texto horizontal", "pack:ps5/08_Texto_Formas/111_texto", AZUL, tool("typeCreateOrEditTool")),
+                boton("Mover", "ps:mover", AZUL, tool("moveTool")),
+                boton("Lazo", "ps:lazo", AZUL, tool("lassoTool")),
+                boton("Selección de objetos", "ps:seleccion-objetos", AZUL, tool("objectSelectionTool")),
+                boton("Selección rápida", "ps:seleccion-rapida", AZUL, tool("quickSelectTool")),
+                boton("Recortar", "ps:recortar", AZUL, tool("cropTool")),
+                boton("Quitar manchas", "ps:corrector-puntual", AZUL, tool("spotHealingBrushTool")),
+                boton("Quitar", "ps:quitar-ia", VIOLETA, tool("removeTool")),
+                boton("Pincel", "ps:pincel", AZUL, tool("paintbrushTool")),
+                boton("Tampón de clonar", "ps:tampon", AZUL, tool("cloneStampTool")),
+                boton("Borrador", "ps:borrador", AZUL, tool("eraserTool")),
+                boton("Borrador de fondo", "ps:borrador-fondo", AZUL, tool("backgroundEraserTool")),
+                boton("Texto horizontal", "ps:texto", AZUL, tool("typeCreateOrEditTool")),
             ]}
 
 def config_por_defecto():
@@ -432,9 +563,10 @@ def config_por_defecto():
     mezclador; el micrófono (su deslizador y «Silenciar micrófono»)
     vive dentro del widget audio, y los 4 canales (Photoshop,
     Spotify, Chrome, Sistema) van como botones con «channel». En
-    Reproductor, las 3 filas de «A continuación» van dentro del
-    widget «player» (las 3 baldosas de listas de antes se quitaron
-    en la 1.9.13: las listas viven ahí). 1.9.13: cada estadística de
+    Reproductor, el widget «player» («Sonando ahora») enseña la
+    reproducción real de la PC (1.9.15: GET /api/reproduciendo; las
+    3 listas inventadas de «A continuación» se quitaron). 1.9.13:
+    cada estadística de
     Estado en vivo es SU propio widget «stat» 2x2 (Procesador,
     Gráfica, Memoria RAM, Red Wi-Fi y un widget de disco por disco,
     C: y D:), cada uno movible, duplicable y quitable en el editor.
@@ -586,15 +718,14 @@ def config_por_defecto():
             {"id": "musica", "name": "Música", "icon": "music", "columns": 4, "app": None,
              "subs": [
                  {"id": "mu-reproductor", "name": "Reproductor", "buttons": [
-                     boton("Sonando ahora", "music", "violet", nada(), widget="player"),
+                     boton("Sonando ahora", "music", "violet", nada(), size="4x2", widget="player"),
                      boton("Anterior", "undo", "neutral", media("prev")),
                      boton("Reproducir / Pausar", "play", "teal", media("playpause")),
                      boton("Siguiente", "redo", "neutral", media("next")),
                      boton("Silencio", "volume", "rose", media("mute")),
-                     # 1.9.13: fuera las 3 baldosas de listas («Lista
-                     # para editar», «Quinceañera 2026», «Música suave
-                     # de estudio»): las listas viven dentro de
-                     # «Sonando ahora», en «A continuación».
+                     # 1.9.13: fuera las 3 baldosas de listas. 1.9.15:
+                     # «Sonando ahora» enseña lo que suena de verdad
+                     # (SMTC o el título de AIMP), sin listas.
                  ]},
                  {"id": "mu-mezcla", "name": "Mezcla", "buttons": [
                      boton("Audio por aplicación", "volume", "amber", nada(), size="2x2", widget="audio"),
@@ -876,6 +1007,195 @@ def token_del_editor():
     guardar_dispositivos()
     return token
 
+# 2.0: fuera los packs ps1/ps5. Equivalencia de cada icono de pack
+# (por el nombre tras el número, igual en ps1 y ps5) al icono nuevo
+# de Photoshop («ps:<id>», el juego aprobado de Touch) o a un SVG de
+# uso general. La misma tabla vive en static/iconos-nuevos.js
+# (MIGRACION_PACK) para el editor y el panel. Una clave de pack que
+# no esté en la tabla pasa al genérico «blank», sin inventar.
+MIGRACION_ICONOS_PACK = {
+    "nuevo": "ps:documentos",
+    "abrir": "folder",
+    "guardar": "save",
+    "guardar_como": "save",
+    "cerrar": "blank",
+    "importar": "ps:documentos",
+    "exportar": "export",
+    "imprimir": "pagina",
+    "información": "ps:ojo",
+    "preferencias": "cog",
+    "deshacer": "undo",
+    "rehacer": "redo",
+    "historial": "ps:pincel-historia",
+    "acciones": "play",
+    "procesar_lote": "steps",
+    "marco_rectangular": "ps:marco",
+    "marco_elíptico": "ps:marco-eliptico",
+    "lazo": "ps:lazo",
+    "lazo_poligonal": "ps:lazo-poligonal",
+    "lazo_magnético": "ps:lazo-magnetico",
+    "selección_rápida": "ps:seleccion-rapida",
+    "varita_mágica": "ps:varita",
+    "seleccionar_sujeto": "ps:seleccion-objetos",
+    "seleccionar_cielo": "ps:seleccion-objetos",
+    "rango_de_color": "ps:muestra-color",
+    "invertir_selección": "ps:marco",
+    "deseleccionar": "ps:marco",
+    "máscara_rápida": "ps:mascara",
+    "perfeccionar_borde": "ps:seleccion-rapida",
+    "pluma_de_selección": "ps:pluma-curvatura",
+    "selección_de_objetos": "ps:seleccion-objetos",
+    "recortar": "ps:recortar",
+    "recorte_perspectiva": "ps:recorte-perspectiva",
+    "sector": "ps:sector",
+    "mover": "ps:mover",
+    "mesa_de_trabajo": "ps:mesa-trabajo",
+    "cuentagotas": "ps:cuentagotas",
+    "regla": "ps:regla",
+    "nota": "ps:nota",
+    "mano": "ps:mano",
+    "zoom": "ps:zoom",
+    "rotar_vista": "ps:rotar-vista",
+    "encajar_pantalla": "ps:vista-previa",
+    "guías": "ps:regla",
+    "mostrar_reglas": "ps:regla",
+    "pincel": "ps:pincel",
+    "lápiz": "ps:lapiz",
+    "pincel_mezclador": "ps:pincel-mezclador",
+    "borrador": "ps:borrador",
+    "borrador_de_fondo": "ps:borrador-fondo",
+    "borrador_mágico": "ps:borrador-magico",
+    "degradado": "ps:degradado",
+    "bote_de_pintura": "ps:bote-pintura",
+    "desenfocar": "ps:desenfocar",
+    "enfocar": "ps:enfocar",
+    "dedo": "ps:dedo",
+    "sobreexponer": "ps:sobreexponer",
+    "subexponer": "ps:subexponer",
+    "esponja": "ps:esponja",
+    "clonar": "ps:tampon",
+    "pincel_corrector": "ps:corrector",
+    "parche": "ps:parche",
+    "mover_contenido": "ps:mover-contenido",
+    "ojos_rojos": "ps:ojos-rojos",
+    "eliminar_objeto": "ps:quitar-ia",
+    "blanquear_dientes": "teeth",
+    "quitar_manchas": "ps:corrector-puntual",
+    "panel_capas": "ps:capas",
+    "nueva_capa": "ps:capas",
+    "grupo": "ps:grupo",
+    "máscara_de_capa": "ps:mascara",
+    "máscara_de_recorte": "ps:mascara",
+    "capa_de_ajuste": "sliders",
+    "estilos_de_capa": "ps:capas",
+    "modo_de_fusión": "ps:capas",
+    "opacidad": "ps:ojo",
+    "relleno": "ps:bote-pintura",
+    "bloquear_capa": "ps:candado",
+    "mostrar_ocultar": "ps:ojo",
+    "enlazar_capas": "ps:grupo",
+    "alinear_capas": "ps:mover",
+    "distribuir_capas": "ps:mover",
+    "niveles": "sliders",
+    "curvas": "curvas",
+    "exposición": "light",
+    "tono_saturación": "ps:colores",
+    "equilibrio_de_color": "ps:colores",
+    "blanco_y_negro": "mitad",
+    "filtro_de_fotografía": "photo",
+    "mezclador_de_canales": "ps:colores",
+    "consulta_de_color_lut": "ps:colores",
+    "mapa_de_degradado": "ps:degradado",
+    "intensidad": "sliders",
+    "corrección_selectiva": "ps:colores",
+    "reemplazar_color": "ps:sustitucion-color",
+    "umbral": "mitad",
+    "posterizar": "ps:colores",
+    "galería_de_filtros": "ps:ajustes",
+    "desenfoque_gaussiano": "ps:desenfocar",
+    "desenfoque_movimiento": "ps:desenfocar",
+    "desenfoque_de_lente": "ps:desenfocar",
+    "enfocar_más": "ps:enfocar",
+    "ruido": "ps:esponja",
+    "licuar": "liquify",
+    "corrección_de_lente": "camera",
+    "distorsionar": "liquify",
+    "viñeta": "ps:vista-previa",
+    "camera_raw": "camera",
+    "filtros_neuronales": "shine",
+    "desenfoque": "ps:desenfocar",
+    "pixelizar": "app",
+    "efectos_3d": "ps:forma-poligono",
+    "texto": "ps:texto",
+    "texto_vertical": "ps:texto-vertical",
+    "deformar_texto": "ps:texto",
+    "rectángulo": "ps:forma-rectangulo",
+    "elipse": "ps:forma-elipse",
+    "línea": "ps:forma-linea",
+    "forma_personalizada": "ps:forma-personalizada",
+    "pluma": "ps:pluma",
+    "pluma_curvatura": "ps:pluma-curvatura",
+    "trazado": "ps:seleccion-trazado"
+}
+
+
+def _migrar_clave_icono(clave):
+    if not isinstance(clave, str) or not clave.startswith("pack:"):
+        return clave
+    base = clave[5:].rsplit("/", 1)[-1]
+    i = 0
+    while i < len(base) and base[i].isdigit():
+        i += 1
+    if i < len(base) and base[i] == "_":
+        base = base[i + 1:]
+    return MIGRACION_ICONOS_PACK.get(base, "blank")
+
+
+def migrar_iconos_pack(cfg):
+    """2.0: las claves «pack:ps1/…»/«pack:ps5/…» guardadas en
+    botones, páginas, subpáginas y favoritos de iconos pasan a su
+    equivalente nuevo. Idempotente: sin claves de pack no cambia
+    nada (devuelve False) y correrla dos veces da lo mismo. No toca
+    «Mis iconos»/«Mis botones» (son imágenes propias, no claves)."""
+    if not isinstance(cfg, dict):
+        return False
+    cambio = False
+
+    def _en(obj):
+        nonlocal cambio
+        if isinstance(obj, dict) and isinstance(obj.get("icon"), str):
+            nuevo = _migrar_clave_icono(obj["icon"])
+            if nuevo != obj["icon"]:
+                obj["icon"] = nuevo
+                cambio = True
+
+    for pg in cfg.get("pages", []) or []:
+        if not isinstance(pg, dict):
+            continue
+        _en(pg)
+        for b in pg.get("buttons", []) or []:
+            _en(b)
+        for s in pg.get("subs", []) or []:
+            if not isinstance(s, dict):
+                continue
+            _en(s)
+            for b in s.get("buttons", []) or []:
+                _en(b)
+    favs = cfg.get("favIconos")
+    if isinstance(favs, list):
+        nuevos = []
+        for f in favs:
+            nf = _migrar_clave_icono(f)
+            if nf != f:
+                cambio = True
+            if nf not in nuevos:
+                nuevos.append(nf)
+        if nuevos != favs:
+            cfg["favIconos"] = nuevos
+            cambio = True
+    return cambio
+
+
 def quitar_barras(cfg):
     """v1.6.1: las barras deslizantes desaparecen. Se retiran de cada
     página al cargar la configuración, para que una copia vieja las
@@ -903,6 +1223,9 @@ def cargar_config():
             migrar_v172()
             migrar_v200()
             migrar_ids_botones()
+            if migrar_iconos_pack(CONFIG):
+                guardar_config(subir_rev=False)
+            asegurar_touch_config()
             return
         except Exception as e:
             guardada = ""
@@ -932,6 +1255,9 @@ def cargar_config():
                     migrar_v172()
                     migrar_v200()
                     migrar_ids_botones()
+                    if migrar_iconos_pack(CONFIG):
+                        guardar_config(subir_rev=False)
+                    asegurar_touch_config()
                     aviso2 = "Configuración recuperada de la copia .bak."
                     print("[iMandro] " + aviso2, flush=True)
                     registra_servidor(aviso2)
@@ -941,6 +1267,7 @@ def cargar_config():
     CONFIG = config_por_defecto()
     asegurar_ids_botones(CONFIG)
     CONFIG["_ids193"] = True
+    asegurar_touch_config()
     guardar_config(subir_rev=False)
 
 def guardar_config(subir_rev=True):
@@ -964,6 +1291,22 @@ def guardar_config(subir_rev=True):
             except Exception:
                 pass
         os.replace(tmp, ARCHIVO_CONFIG)
+
+
+def asegurar_touch_config():
+    """iMandro Touch: la personalización de Touch vive en la
+    clave nueva «touch» de la configuración, sin tocar el modelo
+    v200. Migración idempotente como las de siempre: una
+    configuración anterior (sin la clave) la gana con los valores
+    por defecto y guardar_config() deja su .bak; una que ya la trae
+    completa no se reescribe."""
+    if photoshop_monitor is None or not isinstance(CONFIG, dict):
+        return
+    actual = CONFIG.get("touch")
+    normalizada = photoshop_monitor.normalizar_config_touch(actual, actual)
+    if actual != normalizada:
+        CONFIG["touch"] = normalizada
+        guardar_config(subir_rev=False)
 
 
 def migrar_v150():
@@ -1004,8 +1347,8 @@ def migrar_v172():
         return
     CONFIG["_iconos172"] = True
     nuevos = {
-        "objectSelectionTool": "pack:ps5/02_Seleccion/023_selección_de_objetos",
-        "spotHealingBrushTool": "pack:ps5/04_Pinceles_Retoque/061_quitar_manchas",
+        "objectSelectionTool": "ps:seleccion-objetos",
+        "spotHealingBrushTool": "ps:corrector-puntual",
     }
     for pg in CONFIG.get("pages", []):
         if pg.get("id") != "herramientas":
@@ -1245,7 +1588,12 @@ def migrar_v200():
     esta migración. 1.9.13: además migra los widgets separados de
     Estado en vivo (ver _migrar_1913), que corre DESPUÉS de
     _migrar_1912 porque lee «discos_visibles» (que esa trae de
-    «rendimiento»)."""
+    «rendimiento»).
+    El tamaño del widget de música («player») NO se migra: manda el
+    «size» guardado que escogió Liesky en el editor (4x2 todo lo
+    ancho, 2x2 o 2x1; orden suya del 27 dic 2026). Quien ya lo tenía
+    a todo lo ancho se queda así hasta cambiarlo, y un tamaño válido
+    nunca se reescribe al arrancar."""
     cambio = _migrar_1912()
     cambio = _migrar_1913() or cambio
     if cambio:
@@ -1335,6 +1683,12 @@ _kernel32_declarado = None
 _advapi32_declarado = None
 SEND_INPUT_PRUEBA = None
 
+# Callback de EnumWindows (1.9.15, respaldo AIMP): en Windows es
+# WINFUNCTYPE (stdcall); fuera, CFUNCTYPE para que el módulo cargue
+# igual en la VM de pruebas, donde nunca se llama.
+_WNDENUMPROC = (ctypes.WINFUNCTYPE if ES_WINDOWS else ctypes.CFUNCTYPE)(
+    wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
 
 class KEYBDINPUT(ctypes.Structure):
     # dwExtraInfo es ULONG_PTR (c_size_t). En el Windows de 64 bits
@@ -1372,6 +1726,24 @@ def _user32():
         u.GetWindowThreadProcessId.argtypes = [wintypes.HWND,
                                                ctypes.POINTER(wintypes.DWORD)]
         u.GetWindowThreadProcessId.restype = wintypes.DWORD
+        # 1.9.15 (respaldo AIMP de «Sonando ahora»): enumerar las
+        # ventanas y leer su título y su clase.
+        u.EnumWindows.argtypes = [_WNDENUMPROC, wintypes.LPARAM]
+        u.EnumWindows.restype = wintypes.BOOL
+        u.IsWindowVisible.argtypes = [wintypes.HWND]
+        u.IsWindowVisible.restype = wintypes.BOOL
+        # 2.1: saber si Photoshop está minimizado SIN tocar su
+        # ventana (IsIconic solo pregunta; no lo trae al frente).
+        u.IsIconic.argtypes = [wintypes.HWND]
+        u.IsIconic.restype = wintypes.BOOL
+        u.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+        u.GetWindowTextLengthW.restype = ctypes.c_int
+        u.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR,
+                                     ctypes.c_int]
+        u.GetWindowTextW.restype = ctypes.c_int
+        u.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR,
+                                    ctypes.c_int]
+        u.GetClassNameW.restype = ctypes.c_int
         # v6 (brillo DDC/CI): enumerar los monitores para abrir sus
         # monitores físicos con dxva2. El callback es
         # _MONITORENUMPROC (definido en la sección de brillo).
@@ -2346,6 +2718,10 @@ VK_ESPECIAL = {
     "SPACE": 0x20, "ENTER": 0x0D, "ESC": 0x1B, "ESCAPE": 0x1B, "TAB": 0x09,
     "BACKSPACE": 0x08, "DELETE": 0x2E, "SUPR": 0x2E, "INSERT": 0x2D,
     "HOME": 0x24, "END": 0x23, "PGUP": 0x21, "PGDN": 0x22,
+    # 1.9.15: alias en español, por si el atajo se escribe a mano o
+    # viene de una configuración vieja (el editor ya guarda Shift y
+    # Space; esto es solo la red del servidor). SUPR ya existía.
+    "ESPACIO": 0x20, "MAYÚS": 0x10, "MAYUS": 0x10,
     "LEFT": 0x25, "UP": 0x26, "RIGHT": 0x27, "DOWN": 0x28,
     "[": 0xDB, "]": 0xDD, ";": 0xBA, "'": 0xDE, ",": 0xBC, ".": 0xBE,
     "/": 0xBF, "-": 0xBD, "=": 0xBB, "`": 0xC0, "\\": 0xDC, "+": 0xBB,
@@ -2444,12 +2820,10 @@ def enviar_atajo(combo):
     la tecla final cuando es UN carácter fuera del conjunto seguro,
     que pasa por VkKeyScanW (1.7.7), y la tecla «+», que ya no mete
     un Shift que no se pidió."""
-    partes = [p.strip() for p in (combo or "").split("+") if p.strip() != ""]
+    partes = _dividir_atajo(combo)
     if not partes: return False, "atajo vacío"
-    # '+' como tecla final (ej. 'Ctrl++')
-    if (combo or "").rstrip().endswith("+"):
-        partes.append("+")
     mods = {"CTRL": 0x11, "CONTROL": 0x11, "ALT": 0x12, "SHIFT": 0x10,
+            "MAYÚS": 0x10, "MAYUS": 0x10,
             "WIN": 0x5B, "CMD": 0x5B}
     bajados = []
     try:
@@ -2601,7 +2975,67 @@ CARPETA_PS = os.path.join(tempfile.gettempdir(), "iMandro")
 # de una en una y en orden de llegada, para que dos toques a la vez (dos
 # teléfonos, o teléfono + «Probar ahora») no se pisen. El resto del servidor
 # no se bloquea: cada petición espera en su propio hilo.
-cola_photoshop = threading.Lock()
+class _ColaPhotoshop:
+    """Cola de Photoshop con prioridad (Touch).
+
+    Antes era un threading.Lock en orden de llegada. Ahora los
+    botones (todo lo que ya existía, vía «with cola_photoshop») van
+    primero y en su orden de llegada de siempre, y las lecturas del
+    monitor solo entran si la cola está libre y no hay ningún botón
+    esperando: un botón nunca espera a una lectura que aún no ha
+    empezado. Una lectura que encuentra la cola ocupada espera un
+    instante corto y abandona (el monitor sirve su caché marcada
+    ocupado), para no ponerse delante de nadie ni quedarse colgada
+    detrás de un diálogo modal. Una lectura ya dentro de Photoshop
+    no se puede interrumpir: por eso son cortas y con plazo."""
+
+    def __init__(self):
+        self._cond = threading.Condition()
+        self._ocupada = False
+        self._botones = []
+
+    def __enter__(self):
+        self.adquirir_boton()
+        return self
+
+    def __exit__(self, *exc):
+        self.liberar()
+        return False
+
+    def adquirir_boton(self):
+        ticket = object()
+        with self._cond:
+            self._botones.append(ticket)
+            while self._ocupada or self._botones[0] is not ticket:
+                self._cond.wait()
+            self._botones.pop(0)
+            self._ocupada = True
+
+    def adquirir_lectura(self, espera=0.35):
+        limite = time.time() + espera
+        with self._cond:
+            while True:
+                if not self._ocupada and not self._botones:
+                    self._ocupada = True
+                    return True
+                if self._botones:
+                    return False
+                quedan = limite - time.time()
+                if quedan <= 0:
+                    return False
+                self._cond.wait(quedan)
+
+    def liberar(self):
+        with self._cond:
+            self._ocupada = False
+            self._cond.notify_all()
+
+    def estado(self):
+        with self._cond:
+            return self._ocupada, len(self._botones)
+
+
+cola_photoshop = _ColaPhotoshop()
 _contador_jsx = [0]
 _candado_contador_jsx = threading.Lock()
 # Anti-doble-ejecución (v4, etapa 2): guiones que pueden seguir en curso
@@ -2726,7 +3160,8 @@ def _limpia_error_powershell(texto):
     plano = " ".join(plano.split())
     return plano[:200] if plano else "error sin detalle"
 
-def _jsx_por_archivo(jsx, sufijo="", timeout=25, ruta_resultado=""):
+def _jsx_por_archivo(jsx, sufijo="", timeout=25, ruta_resultado="",
+                     papelito_json=False, espera_papelito=None):
     """Ruta principal desde la v1.6: el script viaja como archivo .jsx
     directo a Photoshop.exe. No depende de PowerShell ni del registro COM.
     Desde la 1.7 el archivo es ÚNICO por ejecución (sufijo con pid, hora
@@ -2769,8 +3204,15 @@ def _jsx_por_archivo(jsx, sufijo="", timeout=25, ruta_resultado=""):
         if ruta_resultado:
             # Tras un timeout se espera más: el arranque en frío es lento
             # y una acción pesada también; 60 s en vez de 15 (v4).
-            papelito = _lee_papelito(ruta_resultado, 60 if codigo is None else 6)
+            papelito = _lee_papelito(
+                ruta_resultado,
+                espera_papelito if espera_papelito is not None
+                else (60 if codigo is None else 6))
             if papelito is not None:
+                if papelito_json and papelito.lstrip().startswith("{"):
+                    # Papelito con datos (Touch): contestó; quien
+                    # llama lo lee y lo interpreta.
+                    return True, "", True, False
                 ok, msg = _veredicto_papelito(papelito)
                 return ok, msg, True, False
         if codigo is None:
@@ -2784,7 +3226,7 @@ def _jsx_por_archivo(jsx, sufijo="", timeout=25, ruta_resultado=""):
         _jsx_pid_vivo[0] = 0
         return False, str(e), False, False
 
-def _jsx_por_powershell(jsx, ruta_resultado=""):
+def _jsx_por_powershell(jsx, ruta_resultado="", papelito_json=False):
     """Ruta de reserva: PowerShell llamado por su ruta completa (la búsqueda
     por el nombre corto fallaba en la PC de Liesky con WinError 2) y el script
     codificado en Base64, para que las comillas no lo corten.
@@ -2805,6 +3247,8 @@ def _jsx_por_powershell(jsx, ruta_resultado=""):
         if ruta_resultado:
             papelito = _lee_papelito(ruta_resultado, 3)
             if papelito is not None:
+                if papelito_json and papelito.lstrip().startswith("{"):
+                    return True, "", True, False
                 ok, msg = _veredicto_papelito(papelito)
                 return ok, msg, True, False
         if r.returncode == 0:
@@ -2820,6 +3264,8 @@ def _jsx_por_powershell(jsx, ruta_resultado=""):
         if ruta_resultado:
             papelito = _lee_papelito(ruta_resultado, 5)
             if papelito is not None:
+                if papelito_json and papelito.lstrip().startswith("{"):
+                    return True, "", True, False
                 ok, msg = _veredicto_papelito(papelito)
                 return ok, msg, True, False
         return False, "PowerShell no contestó a tiempo", False, True
@@ -2909,6 +3355,301 @@ def ejecutar_jsx(jsx):
                 os.remove(ruta_resultado)
             except Exception:
                 pass
+
+# --------------------- transporte con datos para Touch (1.0)
+# Extensión de lectura del puente JSX: mismo archivo único, mismo
+# papelito (ahora con JSON dentro), misma reserva PowerShell y misma
+# guarda anti-doble-ejecución que ejecutar_jsx(). Lo que cambia: el
+# cuerpo JSX devuelve datos, lleva plazo de caducidad (si queda tras
+# un diálogo modal, al ejecutarse tarde no hace nada), las lecturas
+# entran con prioridad baja y abandonan si la cola no está libre, y
+# si Photoshop no está abierto NO se lanza: Touch informa, no abre.
+_ps_abierto_cache = [0.0, False]
+
+
+def photoshop_abierto():
+    """True si hay un Photoshop.exe en marcha (sin tocar nada).
+    Caché de 2 s: el estado de Touch no debe lanzar tasklist en
+    cada petición. Fuera de Windows, False."""
+    ahora = time.time()
+    if ahora - _ps_abierto_cache[0] < 2:
+        return _ps_abierto_cache[1]
+    abierto = False
+    if ES_WINDOWS:
+        try:
+            r = subprocess.run(
+                ["tasklist", "/FI", "IMAGENAME eq Photoshop.exe", "/NH"],
+                capture_output=True, timeout=5, creationflags=SIN_VENTANA)
+            abierto = "Photoshop.exe" in (r.stdout or b"").decode(
+                "utf-8", "replace")
+        except Exception:
+            abierto = False
+    _ps_abierto_cache[0] = ahora
+    _ps_abierto_cache[1] = abierto
+    return abierto
+
+
+_ps_minimizado_cache = [0.0, False]
+
+
+def _ventanas_photoshop():
+    """[(título, clase, visible, minimizada)] de las ventanas de
+    Photoshop.exe (por el ejecutable del proceso, como las de
+    AIMP). Solo se pregunta: EnumWindows/IsWindowVisible/IsIconic
+    no activan ni traen al frente ninguna ventana. Solo Windows;
+    ante cualquier problema, lista vacía."""
+    if not ES_WINDOWS:
+        return []
+    encontradas = []
+    try:
+        user32 = _user32()
+        kernel32 = _kernel32()
+
+        def _exe_de(hwnd):
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if not pid.value:
+                return ""
+            handle = kernel32.OpenProcess(0x1000, False, pid.value)
+            if not handle:
+                return ""
+            try:
+                buf = ctypes.create_unicode_buffer(1024)
+                tam = wintypes.DWORD(1024)
+                if kernel32.QueryFullProcessImageNameW(
+                        handle, 0, buf, ctypes.byref(tam)):
+                    return os.path.basename(buf.value).lower()
+                return ""
+            finally:
+                kernel32.CloseHandle(handle)
+
+        def _cb(hwnd, _lparam):
+            try:
+                if _exe_de(hwnd) != "photoshop.exe":
+                    return True
+                largo = user32.GetWindowTextLengthW(hwnd)
+                titulo = ""
+                if largo > 0:
+                    buf = ctypes.create_unicode_buffer(largo + 1)
+                    user32.GetWindowTextW(hwnd, buf, largo + 1)
+                    titulo = buf.value.strip()
+                cbuf = ctypes.create_unicode_buffer(256)
+                user32.GetClassNameW(hwnd, cbuf, 256)
+                encontradas.append((
+                    titulo, cbuf.value or "",
+                    bool(user32.IsWindowVisible(hwnd)),
+                    bool(user32.IsIconic(hwnd))))
+            except Exception:
+                pass
+            return True
+
+        user32.EnumWindows(_WNDENUMPROC(_cb), 0)
+    except Exception:
+        return []
+    return encontradas
+
+
+def _minimizado_desde_ventanas(ventanas):
+    """True si Photoshop está abierto pero ninguna ventana suya con
+    título está visible sin minimizar. Sin ventanas (cerrado o no
+    se pudo mirar) False: de eso ya informa photoshop_abierto() y
+    no se bloquea una lectura por no saber."""
+    if not ventanas:
+        return False
+    con_titulo = [v for v in ventanas if v[0]]
+    candidatas = con_titulo or list(ventanas)
+    for _titulo, _clase, visible, minimizada in candidatas:
+        if visible and not minimizada:
+            return False
+    return True
+
+
+def ventana_minimizada_photoshop():
+    """True si la ventana de Photoshop está minimizada o no visible
+    (caché de 1 s, como photoshop_abierto). No la toca: preguntar
+    no lo despierta. Fuera de Windows, False. En la VM se inyecta
+    con IMANDRO_PS_MIN_SIM=1/0, como IMANDRO_REPRO_SIM: solo lo
+    puede poner quien arranca el servidor."""
+    sim = os.environ.get("IMANDRO_PS_MIN_SIM")
+    if sim is not None:
+        return sim.strip() in ("1", "true", "si", "sí")
+    ahora = time.time()
+    if ahora - _ps_minimizado_cache[0] < 1:
+        return _ps_minimizado_cache[1]
+    minimizado = _minimizado_desde_ventanas(_ventanas_photoshop())
+    _ps_minimizado_cache[0] = ahora
+    _ps_minimizado_cache[1] = minimizado
+    return minimizado
+
+
+def _lee_papelito_json(ruta_resultado, segundos):
+    texto = _lee_papelito(ruta_resultado, segundos)
+    if texto is None:
+        return None
+    try:
+        datos = json.loads(texto)
+    except Exception:
+        return None
+    return datos if isinstance(datos, dict) else None
+
+
+def ejecutar_jsx_con_datos(cuerpo, lectura=False, plazo_s=15):
+    """Manda un cuerpo JSX del monitor (sentencias con «return») y
+    devuelve (estado, datos): 'ok' con el dict devuelto por
+    Photoshop, 'ocupado', 'sin_photoshop', 'caducado' o 'error' con
+    el mensaje. Las lecturas (lectura=True) abandonan si la cola no
+    está libre o hay botones esperando; las operaciones esperan como
+    un botón. Nunca se reintenta en bucle: un intento por petición,
+    con la reserva PowerShell solo si la ruta por archivo falló de
+    verdad, igual que ejecutar_jsx()."""
+    if photoshop_monitor is None:
+        return "error", "el monitor de Photoshop no está disponible"
+    if not cuerpo or not cuerpo.strip():
+        return "error", "el script está vacío"
+    if not photoshop_abierto():
+        return "sin_photoshop", "Photoshop no está abierto"
+    huella = hashlib.sha256(cuerpo.encode("utf-8")).hexdigest()
+    if lectura:
+        if not cola_photoshop.adquirir_lectura():
+            return "ocupado", "Photoshop está ocupado"
+    else:
+        cola_photoshop.adquirir_boton()
+    try:
+        ahora = time.time()
+        for _h, _r in list(_jsx_en_curso.items()):
+            if ahora - (_r.get("t") or 0) > 600:
+                del _jsx_en_curso[_h]
+        reg = _jsx_en_curso.get(huella)
+        if reg is not None:
+            edad = ahora - (reg.get("t") or 0)
+            pid = reg.get("pid")
+            vivo = _proceso_vivo(pid) if pid else edad < 300
+            if vivo and edad < (600 if pid else 300):
+                return "ocupado", ("esa petición ya está en curso en "
+                                   "Photoshop; no se vuelve a mandar")
+            del _jsx_en_curso[huella]
+        _jsx_en_curso[huella] = {"t": ahora, "pid": None}
+        sufijo = _sufijo_jsx_unico()
+        ruta_resultado = os.path.join(
+            CARPETA_PS, "imandro-resultado%s.txt" % sufijo)
+        envuelto = photoshop_monitor.envolver_jsx_datos(
+            cuerpo, ruta_resultado,
+            int((ahora + plazo_s) * 1000))
+        try:
+            os.makedirs(CARPETA_PS, exist_ok=True)
+            if os.path.exists(ruta_resultado):
+                os.remove(ruta_resultado)
+        except Exception:
+            pass
+        # Esperas cortas para lecturas: si Photoshop tiene un diálogo
+        # modal, se contesta «ocupado» enseguida y la cola queda libre
+        # para los botones; el script caduca solo al vencer su plazo.
+        # La miniatura se reconoce por su marcador, no solo por el
+        # plazo: cuando espera en la cola del monitor, el plazo que le
+        # queda puede ser corto y no debe caer en la espera de
+        # estado/capas. Su espera se acota a ese plazo restante.
+        es_miniatura = cuerpo.lstrip().startswith(
+            "//imandro-touch:miniatura")
+        if lectura and (plazo_s > 30 or es_miniatura):
+            timeout_archivo = min(55, max(5, plazo_s))
+            espera = 5                           # miniatura
+        elif lectura:
+            timeout_archivo, espera = 5, 2       # estado / capas
+        else:
+            timeout_archivo, espera = 12, 3      # operación
+        try:
+            ok, msg, contesto, en_curso = _jsx_por_archivo(
+                envuelto, sufijo=sufijo, timeout=timeout_archivo,
+                ruta_resultado=ruta_resultado, papelito_json=True,
+                espera_papelito=espera)
+            if ok or contesto:
+                papelito = _lee_papelito_json(ruta_resultado, 3)
+                if papelito is not None:
+                    _jsx_en_curso.pop(huella, None)
+                    if papelito.get("ok"):
+                        return "ok", papelito.get("datos") or {}
+                    if papelito.get("caducado"):
+                        return "caducado", papelito.get("error") or ""
+                    return "error", papelito.get("error") or \
+                        "Photoshop devolvió un error"
+                if contesto:
+                    _jsx_en_curso.pop(huella, None)
+                    return "error", msg or "Photoshop devolvió un error"
+                # Código 0 sin papelito legible: no se repite por la
+                # otra ruta (podría hacerse dos veces).
+                _jsx_en_curso.pop(huella, None)
+                return "error", "Photoshop no dejó los datos pedidos"
+            if en_curso:
+                _jsx_en_curso[huella] = {"t": ahora,
+                                         "pid": _jsx_pid_vivo[0] or None}
+                return "ocupado", ("Photoshop sigue trabajando "
+                                   "(puede tener un diálogo abierto)")
+            ok2, msg2, contesto2, en_curso2 = _jsx_por_powershell(
+                envuelto, ruta_resultado=ruta_resultado,
+                papelito_json=True)
+            if ok2 or contesto2:
+                papelito = _lee_papelito_json(ruta_resultado, 3)
+                if papelito is not None:
+                    _jsx_en_curso.pop(huella, None)
+                    if papelito.get("ok"):
+                        return "ok", papelito.get("datos") or {}
+                    if papelito.get("caducado"):
+                        return "caducado", papelito.get("error") or ""
+                    return "error", papelito.get("error") or \
+                        "Photoshop devolvió un error"
+                _jsx_en_curso.pop(huella, None)
+                return "error", msg2 or "Photoshop no dejó los datos"
+            if en_curso2:
+                _jsx_en_curso[huella] = {"t": ahora, "pid": None}
+                return "ocupado", msg2
+            _jsx_en_curso.pop(huella, None)
+            return "error", ("Photoshop no respondió. Por archivo: %s "
+                             "· Por el puente: %s" % (msg, msg2))
+        finally:
+            try:
+                os.remove(ruta_resultado)
+            except Exception:
+                pass
+    finally:
+        cola_photoshop.liberar()
+
+
+_monitor_touch = [None]
+
+
+def monitor_touch():
+    """El monitor de Touch, creado la primera vez que se pide con el
+    transporte y el camino de herramientas ya existentes. None si el
+    módulo no cargó (las rutas contestan 503 y lo demás sigue)."""
+    if photoshop_monitor is None:
+        return None
+    if _monitor_touch[0] is None:
+        _monitor_touch[0] = photoshop_monitor.MonitorPhotoshop(
+            transporte=ejecutar_jsx_con_datos,
+            ejecutar_herramienta=lambda tid: ejecutar_jsx(
+                jsx_herramienta(tid)),
+            ventana_minimizada=ventana_minimizada_photoshop)
+    return _monitor_touch[0]
+
+
+def touch_config_actual():
+    if photoshop_monitor is None:
+        return {}
+    return photoshop_monitor.normalizar_config_touch(
+        CONFIG.get("touch"), CONFIG.get("touch"))
+
+
+def guardar_touch_config(datos):
+    """Guarda la personalización de Touch en la clave «touch» de la
+    configuración (con su .bak y subida de _rev para que los demás
+    dispositivos se enteren, como cualquier cambio de configuración)."""
+    with candado_config:
+        nueva = photoshop_monitor.normalizar_config_touch(
+            datos, CONFIG.get("touch"))
+        CONFIG["touch"] = nueva
+        guardar_config(subir_rev=True)
+        return nueva
+
 
 def _guid(hexs):
     import uuid as _u
@@ -4309,6 +5050,515 @@ def _audio_accion(datos):
     cuerpo.update(leer_audio())
     return 200, cuerpo
 
+# ---------------------------- GET /api/reproduciendo (1.9.15)
+# «Sonando ahora» de verdad. Endpoint NUEVO, no una extensión de
+# /api/audio: la reproducción cambia a su ritmo (título, progreso) y
+# su lectura en Windows es cara (un PowerShell con WinRT), así que
+# lleva su propia caché de 2 s — la misma cadencia con la que el
+# panel sondea stats/audio — sin frenar ni engordar el audio, y un
+# panel viejo contra este servidor simplemente no lo pide.
+#
+# Fuente principal: la sesión multimedia de Windows (SMTC,
+# GlobalSystemMediaTransportControlsSessionManager), leída por un
+# puente PowerShell/WinRT como el de Photoshop (subprocess a
+# PowerShell por su ruta completa, guion codificado). De todas las
+# sesiones se prefiere una que esté sonando; si ninguna suena, la
+# actual de Windows; si esa no trae título, otra en pausa con
+# título. Lo que la sesión no dé va como null, nunca inventado.
+#
+# Respaldo AIMP: AIMP solo no reporta a SMTC (necesita un plugin),
+# y es el reproductor de Liesky. Si no hay sesión SMTC con datos
+# (sin título ni artista), se busca la ventana de AIMP
+# (EnumWindows por ctypes, como las demás lecturas de ventana) y se
+# lee su título («Artista - Canción»). De ahí no salen ni progreso
+# ni álbum ni estado: el título no los dice y no se inventan. Si
+# hay sesión SMTC con datos, manda SMTC, aunque esté en pausa.
+#
+# Por Bluetooth no hay ruta para esto (como stats/audio): el panel
+# no sondea y el widget enseña «Sin datos».
+import re as _re
+
+_repro_cache = {"t": 0.0, "v": None}
+_repro_candado = threading.Lock()
+_fallo_repro = {"msg": ""}
+
+
+def _repro_vacio():
+    return {"ok": True, "hay": False, "fuente": None, "titulo": None,
+            "artista": None, "album": None, "aplicacion": None,
+            "estado": None, "posicion_s": None, "duracion_s": None,
+            "caratula": None}
+
+
+def _texto_repro(v):
+    if not isinstance(v, str):
+        return None
+    v = v.strip()
+    return v[:300] if v else None
+
+
+def _numero_repro(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    if v != v or v < 0 or v > 86400 * 7:
+        return None
+    return round(float(v), 1)
+
+
+# Nombres legibles para los SourceAppUserModelId conocidos; el resto
+# se limpia sin inventar (fuera el «!...», la ruta y el «.exe»).
+_APPS_REPRO = (
+    ("spotify", "Spotify"), ("chrome", "Chrome"),
+    ("msedge", "Microsoft Edge"), ("microsoftedge", "Microsoft Edge"),
+    ("firefox", "Firefox"), ("vlc", "VLC"), ("aimp", "AIMP"),
+    ("foobar", "foobar2000"), ("winamp", "Winamp"),
+    ("musicbee", "MusicBee"), ("itunes", "iTunes"),
+    ("applemusic", "Apple Music"), ("deezer", "Deezer"),
+    ("tidal", "TIDAL"), ("amazonmusic", "Amazon Music"),
+    ("youtubemusic", "YouTube Music"), ("brave", "Brave"),
+    ("opera", "Opera"), ("plex", "Plex"), ("kodi", "Kodi"),
+    ("potplayer", "PotPlayer"), ("mpc-hc", "MPC-HC"),
+    ("mpcbe", "MPC-BE"), ("zunemusic", "Reproductor multimedia"),
+    ("wmplayer", "Reproductor multimedia"),
+    ("mediaplayer", "Reproductor multimedia"),
+)
+
+
+def _nombre_aplicacion_repro(app_id):
+    s = _texto_repro(app_id)
+    if not s:
+        return None
+    bajo = s.lower()
+    for clave, nombre in _APPS_REPRO:
+        if clave in bajo:
+            return nombre
+    s = s.split("!")[0].replace("\\", "/").rsplit("/", 1)[-1]
+    if s.lower().endswith(".exe"):
+        s = s[:-4]
+    if "." in s and " " not in s:
+        # AUMID de tienda («Editor.Aplicación_hash»): vale el último
+        # tramo con letras, sin el hash del final.
+        tramos = [t for t in s.replace("_", ".").split(".")
+                  if len(t) >= 3 and any(c.isalpha() for c in t)
+                  and not (len(t) >= 8 and any(c.isdigit() for c in t)
+                           and any(c.isalpha() for c in t))]
+        if tramos:
+            s = tramos[-1]
+    s = _re.sub(r"[_-]+", " ", s).strip()
+    if not s or s.lower() in ("application", "app"):
+        return None
+    return s[:60]
+
+
+def _estado_repro(v):
+    # SMTC PlaybackStatus: Closed 0, Opened 1, Changing 2, Stopped 3,
+    # Playing 4, Paused 5. También se acepta ya traducido (simulación).
+    if isinstance(v, str):
+        v = v.strip().lower()
+        if v in ("sonando", "pausado", "detenido"):
+            return v
+        v = {"playing": 4, "paused": 5, "stopped": 3}.get(v)
+    return {4: "sonando", 5: "pausado", 3: "detenido"}.get(v)
+
+
+def _caratula_repro(v):
+    """La carátula que trae la sesión (SMTC Thumbnail) como imagen
+    de datos, o None. Solo jpeg/png/webp en base64 y con tope de
+    tamaño: cualquier otra cosa se descarta y el widget enseña el
+    degradado aurora de la casa (AIMP no trae carátula)."""
+    if not isinstance(v, str) or len(v) > 600000:
+        return None
+    if not _re.match(r"data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$",
+                     v):
+        return None
+    return v
+
+
+def _normalizar_repro(datos, fuente):
+    """Un dict crudo (del puente, de AIMP o de la simulación) a la
+    forma del endpoint. Sin título ni artista no hay reproducción
+    que enseñar: «hay» False y todo null, aunque hubiera sesión."""
+    v = _repro_vacio()
+    if not isinstance(datos, dict):
+        return v
+    titulo = _texto_repro(datos.get("titulo"))
+    artista = _texto_repro(datos.get("artista"))
+    if not titulo and not artista:
+        return v
+    v.update({"hay": True, "fuente": fuente, "titulo": titulo,
+              "artista": artista,
+              "album": _texto_repro(datos.get("album")),
+              "aplicacion": _nombre_aplicacion_repro(
+                  datos.get("aplicacion")),
+              "estado": _estado_repro(datos.get("estado")),
+              "posicion_s": _numero_repro(datos.get("posicion_s")),
+              "duracion_s": _numero_repro(datos.get("duracion_s")),
+              "caratula": _caratula_repro(datos.get("caratula"))})
+    if v["duracion_s"] is not None and v["duracion_s"] <= 0:
+        v["duracion_s"] = None
+    if (v["posicion_s"] is not None and v["duracion_s"] is not None
+            and v["posicion_s"] > v["duracion_s"]):
+        v["posicion_s"] = v["duracion_s"]
+    return v
+
+
+def _parsear_smtc(texto):
+    """La salida JSON del puente PowerShell -> forma del endpoint.
+    Cualquier salida que no sea ese JSON (error de PowerShell, vacío)
+    es «sin sesión con datos»: el respaldo AIMP decide después."""
+    try:
+        datos = json.loads((texto or "").strip())
+    except Exception:
+        return _repro_vacio()
+    if not isinstance(datos, dict) or not datos.get("hay"):
+        return _repro_vacio()
+    return _normalizar_repro(datos, "smtc")
+
+
+# El guion del puente. Windows PowerShell 5.1 + WinRT: las llamadas
+# asíncronas se esperan con AsTask (System.Runtime.WindowsRuntime).
+# Cada sesión y cada lectura van en su try: una sesión rota no tumba
+# a las demás. La posición se corrige con la edad de la línea de
+# tiempo solo si está sonando (algunas aplicaciones la dejan quieta
+# entre cambios de canción). Sale UN JSON por stdout; ante cualquier
+# fallo, {"hay":false} y el detalle por stderr para el registro.
+_GUION_SMTC = r"""
+$ErrorActionPreference = 'Stop'
+try {
+  [Console]::OutputEncoding = [Text.Encoding]::UTF8
+  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+  $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+  $metodo = [System.WindowsRuntimeSystemExtensions].GetMethods() |
+    Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and
+      $_.GetParameters().Count -eq 1 -and
+      $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } |
+    Select-Object -First 1
+  function Esperar($op, $tipo) {
+    $t = $metodo.MakeGenericMethod($tipo).Invoke($null, @($op))
+    $t.Wait()
+    return $t.Result
+  }
+  $mgr = Esperar ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+  $actual = $null
+  try { $actual = $mgr.GetCurrentSession() } catch {}
+  $candidatas = @()
+  foreach ($s in @($mgr.GetSessions())) {
+    $estado = 0
+    try { $estado = [int]$s.GetPlaybackInfo().PlaybackStatus } catch {}
+    $candidatas += [pscustomobject]@{ Sesion = $s; Estado = $estado;
+      Actual = ($null -ne $actual -and $s.SourceAppUserModelId -eq $actual.SourceAppUserModelId) }
+  }
+  if ($candidatas.Count -eq 0 -and $null -ne $actual) {
+    $estado = 0
+    try { $estado = [int]$actual.GetPlaybackInfo().PlaybackStatus } catch {}
+    $candidatas = @([pscustomobject]@{ Sesion = $actual; Estado = $estado; Actual = $true })
+  }
+  # Primero la que suena; después la actual; después una en pausa.
+  $orden = $candidatas | Sort-Object @{ Expression = {
+      if ($_.Estado -eq 4) { 0 } elseif ($_.Actual) { 1 }
+      elseif ($_.Estado -eq 5) { 2 } else { 3 } } }
+  $elegida = $null
+  $reserva = $null
+  foreach ($c in $orden) {
+    try {
+      $p = Esperar ($c.Sesion.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+    } catch { continue }
+    $datos = @{ Sesion = $c.Sesion; Estado = $c.Estado; Props = $p }
+    if ($p -and ($p.Title -or $p.Artist)) { $elegida = $datos; break }
+    if (-not $reserva -and ($c.Estado -eq 4 -or $c.Estado -eq 5)) { $reserva = $datos }
+  }
+  if (-not $elegida) { $elegida = $reserva }
+  if (-not $elegida) { '{"hay":false}'; exit 0 }
+  $s = $elegida.Sesion; $p = $elegida.Props
+  $pos = $null; $dur = $null
+  try {
+    $tl = $s.GetTimelineProperties()
+    if ($tl) {
+      $inicio = $tl.StartTime.TotalSeconds
+      $fin = $tl.EndTime.TotalSeconds
+      if ($fin -gt $inicio) { $dur = $fin - $inicio }
+      $pos = $tl.Position.TotalSeconds - $inicio
+      if ($elegida.Estado -eq 4) {
+        try {
+          $edad = ([DateTime]::UtcNow - $tl.LastUpdatedTime.UtcDateTime).TotalSeconds
+          if ($edad -gt 0 -and $edad -lt 86400) { $pos += $edad }
+        } catch {}
+      }
+      if ($pos -lt 0) { $pos = 0 }
+      if ($dur -and $pos -gt $dur) { $pos = $dur }
+      if (-not $dur -and $pos -eq 0) { $pos = $null }
+    }
+  } catch {}
+  $caratula = $null
+  try {
+    if ($p -and $p.Thumbnail) {
+      $flujo = Esperar ($p.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])
+      if ($flujo -and $flujo.Size -gt 0 -and $flujo.Size -lt 4000000) {
+        $lector = [Windows.Storage.Streams.DataReader]::new($flujo)
+        $null = Esperar ($lector.LoadAsync([uint32]$flujo.Size)) ([uint32])
+        $bytes = New-Object byte[] $flujo.Size
+        $lector.ReadBytes($bytes)
+        try {
+          Add-Type -AssemblyName System.Drawing
+          $ms = New-Object System.IO.MemoryStream(, $bytes)
+          $img = [System.Drawing.Image]::FromStream($ms)
+          $lado = 360
+          $esc = [Math]::Min(1.0, $lado / [Math]::Max($img.Width, $img.Height))
+          $ancho = [Math]::Max(1, [int]($img.Width * $esc))
+          $alto = [Math]::Max(1, [int]($img.Height * $esc))
+          $mini = New-Object System.Drawing.Bitmap($ancho, $alto)
+          $g = [System.Drawing.Graphics]::FromImage($mini)
+          $g.DrawImage($img, 0, 0, $ancho, $alto)
+          $salidaMs = New-Object System.IO.MemoryStream
+          $mini.Save($salidaMs, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          $bytes = $salidaMs.ToArray()
+          $g.Dispose(); $mini.Dispose(); $img.Dispose(); $ms.Dispose(); $salidaMs.Dispose()
+        } catch {}
+        if ($bytes.Length -lt 450000) {
+          $caratula = 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes)
+        }
+      }
+    }
+  } catch {}
+  $salida = [ordered]@{
+    hay = $true
+    titulo = $(if ($p) { $p.Title } else { $null })
+    artista = $(if ($p) { $p.Artist } else { $null })
+    album = $(if ($p) { $p.AlbumTitle } else { $null })
+    aplicacion = $s.SourceAppUserModelId
+    estado = $elegida.Estado
+    posicion_s = $pos
+    duracion_s = $dur
+    caratula = $caratula
+  }
+  $salida | ConvertTo-Json -Compress
+} catch {
+  [Console]::Error.WriteLine($_.Exception.Message)
+  '{"hay":false}'
+}
+"""
+
+
+def _leer_smtc_powershell():
+    """El texto que devuelve el puente, o None si no contestó. El
+    motivo de un fallo queda en servidor.log una sola vez por
+    motivo (como los fallos de audio), sin repetirlo cada 2 s."""
+    try:
+        codificado = base64.b64encode(
+            _GUION_SMTC.encode("utf-16-le")).decode("ascii")
+        r = subprocess.run(
+            [_ruta_powershell(), "-NoProfile", "-EncodedCommand",
+             codificado],
+            capture_output=True, timeout=6, creationflags=SIN_VENTANA)
+        texto = (r.stdout or b"").decode("utf-8", "replace").strip()
+        if texto:
+            if _fallo_repro["msg"]:
+                _fallo_repro["msg"] = ""
+            return texto
+        motivo = _limpia_error_powershell(
+            (r.stderr or b"").decode("utf-8", "replace"))
+    except subprocess.TimeoutExpired:
+        motivo = "PowerShell no contestó a tiempo leyendo la reproducción"
+    except Exception as e:
+        motivo = str(e)
+    if motivo and motivo != _fallo_repro["msg"]:
+        _fallo_repro["msg"] = motivo
+        registra_servidor("Reproducción (SMTC): " + motivo)
+    return None
+
+
+# Títulos de ventana de AIMP que no son una canción: la ventana
+# principal parada («AIMP») y las ventanas auxiliares.
+_TITULOS_AIMP_SIN_CANCION = {
+    "aimp", "aimp2", "aimp3", "aimp4", "aimp5", "playlist",
+    "lista de reproducción", "ecualizador", "equalizer",
+    "aimp playlist", "biblioteca", "music library",
+}
+
+
+def _parsear_titulo_aimp(titulo):
+    """El título de la ventana de AIMP -> forma del endpoint, o el
+    vacío si no trae canción. Formato típico «Artista - Canción»,
+    a veces con sufijo («- AIMP»), número de pista delante
+    («03. Artista - Canción») o el nombre del archivo. Sin un
+    « - » claro NO se inventa artista: todo es el título. Ni
+    progreso ni álbum ni estado: el título no los dice (salvo un
+    «(Paused)»/«(Pausado)» final, que sí se respeta)."""
+    t = _texto_repro(titulo)
+    if not t:
+        return _repro_vacio()
+    estado = None
+    m = _re.search(r"\s*[\(\[](paused|pausado|pause|pausa)[\)\]]\s*$",
+                   t, _re.I)
+    if m:
+        estado = "pausado"
+        t = t[:m.start()].strip()
+    # Sufijo de la aplicación: «- AIMP», «| AIMP», «[AIMP]»…
+    t = _re.sub(r"\s*[-–—|]\s*AIMP\d*\s*$", "", t, flags=_re.I).strip()
+    t = _re.sub(r"\s*\[AIMP[^\]]*\]\s*$", "", t, flags=_re.I).strip()
+    if not t or t.lower() in _TITULOS_AIMP_SIN_CANCION:
+        return _repro_vacio()
+    # Número de pista delante: «03. …», «[03] …», «03 - Artista - …»
+    # o «03 - Canción». Un número de 1 a 3 cifras delante de un guion
+    # es la pista, no el artista (un artista numérico de 4 cifras,
+    # como «1975», no se toca).
+    t = _re.sub(r"^\[\d{1,3}\]\s*", "", t)
+    t = _re.sub(r"^\d{1,3}\s*[.)]\s+", "", t)
+    m = _re.match(r"^\d{1,3}\s*[-–—]\s+(.+)$", t)
+    if m:
+        t = m.group(1).strip()
+    if not _re.search(r"[0-9A-Za-zÀ-ÿ]", t):
+        return _repro_vacio()
+    if not t or t.lower() in _TITULOS_AIMP_SIN_CANCION:
+        return _repro_vacio()
+    # Nombre de archivo suelto («C:\...\canción.mp3»): título sin
+    # ruta ni extensión, sin artista inventado.
+    if _re.search(r"\.(mp3|flac|ogg|opus|m4a|aac|wav|wma|ape|alac)$",
+                  t, _re.I) and " - " not in t:
+        t = t.replace("\\", "/").rsplit("/", 1)[-1]
+        t = _re.sub(r"\.[^.]+$", "", t).strip()
+        if not t:
+            return _repro_vacio()
+        return _normalizar_repro(
+            {"titulo": t, "aplicacion": "AIMP", "estado": estado},
+            "aimp")
+    partes = _re.split(r"\s+[-–—]\s+", t, maxsplit=1)
+    if len(partes) == 2 and partes[0].strip() and partes[1].strip():
+        artista, cancion = partes[0].strip(), partes[1].strip()
+        cancion = _re.sub(
+            r"\.(mp3|flac|ogg|opus|m4a|aac|wav|wma|ape|alac)$", "",
+            cancion, flags=_re.I).strip()
+        if not cancion:
+            return _repro_vacio()
+        return _normalizar_repro(
+            {"titulo": cancion, "artista": artista,
+             "aplicacion": "AIMP", "estado": estado}, "aimp")
+    return _normalizar_repro(
+        {"titulo": t, "aplicacion": "AIMP", "estado": estado}, "aimp")
+
+
+def _ventanas_aimp():
+    """[(título, clase, visible)] de las ventanas de AIMP.exe (por
+    el ejecutable del proceso, como programa_en_primer_plano; si el
+    proceso no se puede leer, vale una clase que lleve «aimp»).
+    2.0: también las OCULTAS — minimizado a la bandeja del sistema,
+    AIMP esconde su ventana principal pero el título con la canción
+    sigue ahí (confirmado en su PC: en primer plano salía, en la
+    bandeja no). Si AIMP está cerrado no hay ventana y no sale
+    nada: «Nada sonando» sigue siendo honesto. Solo Windows; ante
+    cualquier problema, lista vacía."""
+    if not ES_WINDOWS:
+        return []
+    encontradas = []
+    try:
+        user32 = _user32()
+        kernel32 = _kernel32()
+
+        def _exe_de(hwnd):
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if not pid.value:
+                return ""
+            handle = kernel32.OpenProcess(0x1000, False, pid.value)
+            if not handle:
+                return ""
+            try:
+                buf = ctypes.create_unicode_buffer(1024)
+                tam = wintypes.DWORD(1024)
+                if kernel32.QueryFullProcessImageNameW(
+                        handle, 0, buf, ctypes.byref(tam)):
+                    return os.path.basename(buf.value).lower()
+                return ""
+            finally:
+                kernel32.CloseHandle(handle)
+
+        def _cb(hwnd, _lparam):
+            try:
+                visible = bool(user32.IsWindowVisible(hwnd))
+                largo = user32.GetWindowTextLengthW(hwnd)
+                if largo <= 0:
+                    return True
+                buf = ctypes.create_unicode_buffer(largo + 1)
+                user32.GetWindowTextW(hwnd, buf, largo + 1)
+                titulo = buf.value.strip()
+                if not titulo:
+                    return True
+                cbuf = ctypes.create_unicode_buffer(256)
+                user32.GetClassNameW(hwnd, cbuf, 256)
+                clase = cbuf.value or ""
+                if _exe_de(hwnd) == "aimp.exe" or "aimp" in clase.lower():
+                    encontradas.append((titulo, clase, visible))
+            except Exception:
+                pass
+            return True
+
+        user32.EnumWindows(_WNDENUMPROC(_cb), 0)
+    except Exception:
+        return []
+    return encontradas
+
+
+def _titulo_aimp(ventanas=None):
+    """La mejor ventana de AIMP como reproducción: la que trae
+    artista y canción gana a un título suelto, y la ventana
+    principal (clase con «mainform»/«aimp2») a una auxiliar."""
+    mejor, mejor_puntos = _repro_vacio(), -1
+    for ventana in (ventanas if ventanas is not None
+                    else _ventanas_aimp()):
+        titulo, clase = ventana[0], ventana[1]
+        visible = ventana[2] if len(ventana) > 2 else True
+        datos = _parsear_titulo_aimp(titulo)
+        if not datos["hay"]:
+            continue
+        puntos = 0
+        if visible:
+            puntos += 3   # la visible manda sobre una oculta vieja
+        if datos["artista"]:
+            puntos += 4
+        clase_baja = (clase or "").lower()
+        if "mainform" in clase_baja or "aimp2" in clase_baja:
+            puntos += 2
+        if _re.search(r"AIMP\d*\s*$", titulo or "", _re.I):
+            puntos += 1
+        puntos += min(len(titulo or ""), 80) / 100.0
+        if puntos > mejor_puntos:
+            mejor, mejor_puntos = datos, puntos
+    return mejor
+
+
+def leer_reproduciendo():
+    """El cuerpo de GET /api/reproduciendo (caché de 2 s, como
+    /api/stats). SMTC manda; AIMP solo si SMTC no trae datos; si
+    no hay nada, «hay» False con todo null. Fuera de Windows, nada
+    (en la VM se inyecta con IMANDRO_REPRO_SIM, un JSON con la
+    forma del endpoint, como IMANDRO_FG_SIM para el programa en
+    primer plano: solo lo puede poner quien arranca el servidor)."""
+    sim = os.environ.get("IMANDRO_REPRO_SIM")
+    if sim is not None:
+        try:
+            datos = json.loads(sim)
+        except Exception:
+            return _repro_vacio()
+        if isinstance(datos, dict) and datos.get("hay"):
+            return _normalizar_repro(
+                datos, datos.get("fuente") or "smtc")
+        return _repro_vacio()
+    with _repro_candado:
+        ahora = time.time()
+        if (_repro_cache["v"] is not None
+                and ahora - _repro_cache["t"] < 2.0):
+            return _repro_cache["v"]
+        v = _repro_vacio()
+        if ES_WINDOWS:
+            texto = _leer_smtc_powershell()
+            if texto is not None:
+                v = _parsear_smtc(texto)
+            if not v["hay"]:
+                v = _titulo_aimp()
+        _repro_cache.update({"t": time.time(), "v": v})
+        return v
+
+
 def ejecutar_raton(btn, mods=""):
     """Clics y rueda del ratón donde esté el puntero (nuevo en la v1.6).
     «mods» puede traer teclas especiales («Ctrl+Alt») que se mantienen
@@ -4317,6 +5567,7 @@ def ejecutar_raton(btn, mods=""):
     ABAJO = {"left": 0x0002, "right": 0x0008, "middle": 0x0020}
     ARRIBA = {"left": 0x0004, "right": 0x0010, "middle": 0x0040}
     VK_MODS = {"CTRL": 0x11, "CONTROL": 0x11, "ALT": 0x12, "SHIFT": 0x10,
+               "MAYÚS": 0x10, "MAYUS": 0x10,
                "WIN": 0x5B, "CMD": 0x5B}
     def clic(b):
         u.mouse_event(ABAJO[b], 0, 0, 0, 0); time.sleep(0.05); u.mouse_event(ARRIBA[b], 0, 0, 0, 0)
@@ -5487,6 +6738,42 @@ def hilo_descubrimiento():
 # ---------------------------------------------------------------- HTTP
 MAX_CUERPO = 16 * 1024 * 1024  # una configuración con iconos propios cabe de sobra
 
+def accion_touch_por_id(datos):
+    """Acción existente para Touch (POST /api/photoshop/accion): el
+    cliente manda solo la referencia a un botón guardado, por su id
+    (con pagina/sub/_rev si los tiene, como /api/tap; o solo el id,
+    que es único en la configuración). Nunca una acción cruda ni JSX:
+    eso se rechaza. Devuelve (accion, None) o (None, (codigo, cuerpo))
+    igual que accion_por_referencia()."""
+    if datos.get("action") or datos.get("script") or datos.get("jsx"):
+        return None, (400, {"ok": False,
+                            "msg": "Touch solo puede pedir botones "
+                                   "guardados, por su id"})
+    boton = datos.get("boton") or datos.get("id")
+    if not boton:
+        return None, (400, {"ok": False,
+                            "msg": "hace falta el id del botón"})
+    referencia = {"boton": boton,
+                  "_rev": datos.get("_rev", CONFIG.get("_rev", 1))}
+    if datos.get("pagina"):
+        referencia["pagina"] = datos["pagina"]
+        if datos.get("sub"):
+            referencia["sub"] = datos["sub"]
+        return accion_por_referencia(referencia)
+    for pg in CONFIG.get("pages", []):
+        subs = pg.get("subs") or [{"buttons": pg.get("buttons", [])}]
+        for sub in subs:
+            for b in sub.get("buttons", []):
+                if b.get("id") and b.get("id") == boton:
+                    referencia["pagina"] = pg.get("id")
+                    if sub.get("id"):
+                        referencia["sub"] = sub["id"]
+                    return accion_por_referencia(referencia)
+    return None, (404, {"ok": False,
+                        "msg": "Ese botón ya no está en la "
+                               "configuración de la PC"})
+
+
 class Manejador(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -5741,6 +7028,15 @@ class Manejador(BaseHTTPRequestHandler):
             if not self._autorizado():
                 return self._sin_permiso()
             return self._envia_json(200, leer_audio())
+        if ruta == "/api/reproduciendo":
+            # 1.9.15: «Sonando ahora» real (SMTC, con respaldo del
+            # título de AIMP; ver leer_reproduciendo). Mismo control
+            # de token que /api/stats y /api/audio; caché de 2 s en
+            # el servidor y sondeo de 2 s en el panel. Sin nada que
+            # suene: «hay» False y todo null, nunca inventado.
+            if not self._autorizado():
+                return self._sin_permiso()
+            return self._envia_json(200, leer_reproduciendo())
         if ruta == "/api/estado":
             # Sondeo ligero del panel (1.7.7): solo la versión, la
             # revisión de la configuración y el programa en primer
@@ -5785,14 +7081,73 @@ class Manejador(BaseHTTPRequestHandler):
             # «Iniciar minimizado en la bandeja».
             return self._envia_json(200, {"ok": True, "activo": autoinicio_estado(),
                                           "minimizado": arranque_minimizado()})
+        if ruta.startswith("/api/photoshop/") or \
+                ruta == "/api/touch/config":
+            # iMandro Touch: mismo token que el resto del panel.
+            if not self._autorizado():
+                return self._sin_permiso()
+            monitor = monitor_touch()
+            if monitor is None:
+                return self._envia_json(503, {
+                    "ok": False,
+                    "msg": "el monitor de Photoshop no está disponible "
+                           "en esta instalación"})
+            qs = parse_qs(urlparse(self.path).query)
+            if ruta == "/api/touch/config":
+                cfg_touch = touch_config_actual()
+                cuerpo = {"ok": True, "touch": cfg_touch}
+                cuerpo.update(cfg_touch)
+                return self._envia_json(200, cuerpo)
+            if ruta == "/api/photoshop/estado":
+                codigo, cuerpo = monitor.estado(
+                    fresco=qs.get("fresco", [""])[0] == "1",
+                    despertar=qs.get("despertar", [""])[0] == "1")
+                return self._envia_json(codigo, cuerpo)
+            if ruta == "/api/photoshop/capas":
+                codigo, cuerpo = monitor.capas(
+                    qs.get("doc", [""])[0],
+                    fresco=qs.get("fresco", [""])[0] == "1",
+                    despertar=qs.get("despertar", [""])[0] == "1")
+                return self._envia_json(codigo, cuerpo)
+            if ruta == "/api/photoshop/refresco":
+                # 2.2: estado y capas en una sola entrada JSX.
+                codigo, cuerpo = monitor.refresco(
+                    qs.get("doc", [""])[0] or None,
+                    fresco=qs.get("fresco", [""])[0] == "1",
+                    despertar=qs.get("despertar", [""])[0] == "1",
+                    actualizar=qs.get("actualizar", [""])[0] == "1")
+                return self._envia_json(codigo, cuerpo)
+            if ruta in ("/api/photoshop/miniatura",
+                        "/api/photoshop/miniatura-capa",
+                        "/api/photoshop/miniatura-mascara"):
+                capa = qs.get("capa", [None])[0] \
+                    if ruta.endswith(("-capa", "-mascara")) else None
+                codigo, cuerpo, etag = monitor.miniatura(
+                    qs.get("doc", [""])[0],
+                    tam=qs.get("tam", ["480" if capa is None
+                                        else "240"])[0],
+                    capa_id=capa,
+                    mascara=ruta.endswith("-mascara"),
+                    despertar=qs.get("despertar", [""])[0] == "1",
+                    solo_cache=qs.get("soloCache", [""])[0] == "1")
+                if codigo == 200 and isinstance(cuerpo, bytes):
+                    if etag and (self.headers.get("If-None-Match")
+                                 or "").strip() == etag:
+                        return self._envia_304(etag)
+                    return self._envia(200, cuerpo, "image/jpeg",
+                                       etag=etag)
+                return self._envia_json(codigo, cuerpo)
+            return self._envia_json(404, {"ok": False,
+                                          "msg": "no encontrado"})
         if ruta in ("/", "/editor"):
             return self._archivo("editor.html", "text/html; charset=utf-8")
         if ruta == "/panel":
             return self._archivo("panel.html", "text/html; charset=utf-8")
         if ruta == "/icons.js":
             return self._archivo("icons.js", "text/javascript; charset=utf-8")
-        if ruta == "/packs.js":
-            return self._archivo("packs.js", "text/javascript; charset=utf-8")
+        if ruta == "/iconos-nuevos.js":
+            return self._archivo("iconos-nuevos.js",
+                                 "text/javascript; charset=utf-8")
         if ruta.startswith("/static/"):
             nombre = os.path.basename(ruta)
             tipo = "text/javascript; charset=utf-8" if nombre.endswith(".js") else "text/plain"
@@ -5927,7 +7282,18 @@ class Manejador(BaseHTTPRequestHandler):
             if not isinstance(nueva, dict) or "pages" not in nueva:
                 return self._envia_json(400, {"ok": False, "msg": "configuración no válida"})
             nueva.pop("_fg", None)  # dato en vivo, no se guarda
+            migrar_iconos_pack(nueva)  # 2.0: claves pack: viejas fuera
             nueva.pop("_vals", None)  # idem
+            # Touch: si quien guarda no conoce la clave «touch»
+            # (un editor anterior), la personalización de Touch se
+            # conserva; si la trae, se normaliza antes de guardar.
+            if photoshop_monitor is not None:
+                if "touch" in nueva:
+                    nueva["touch"] = \
+                        photoshop_monitor.normalizar_config_touch(
+                            nueva.get("touch"), CONFIG.get("touch"))
+                elif isinstance(CONFIG.get("touch"), dict):
+                    nueva["touch"] = CONFIG["touch"]
             # 1.9.3 (punto 1): todo botón guardado lleva su «id»
             # estable: los que el editor acaba de crear y las copias
             # de otros botones reciben el suyo aquí, para que el
@@ -5953,6 +7319,57 @@ class Manejador(BaseHTTPRequestHandler):
                 guardar_config(subir_rev=True)
                 anota("Configuración guardada desde el editor (rev %d)" % CONFIG["_rev"])
                 return self._envia_json(200, {"ok": True, "rev": CONFIG["_rev"]})
+        if ruta.startswith("/api/photoshop/") or \
+                ruta == "/api/touch/config":
+            # iMandro Touch: la autorización ya se comprobó arriba
+            # (mismo token que /api/tap). Operaciones identificadas;
+            # el servidor construye el JSX, nunca viene del cliente.
+            monitor = monitor_touch()
+            if monitor is None:
+                return self._envia_json(503, {
+                    "ok": False,
+                    "msg": "el monitor de Photoshop no está disponible "
+                           "en esta instalación"})
+            if ruta == "/api/touch/config":
+                cfg_touch = guardar_touch_config(
+                    datos.get("touch") or datos)
+                anota("Personalización de Touch guardada")
+                cuerpo = {"ok": True, "touch": cfg_touch}
+                cuerpo.update(cfg_touch)
+                return self._envia_json(200, cuerpo)
+            operaciones = {
+                "/api/photoshop/seleccionar": monitor.seleccionar,
+                "/api/photoshop/visibilidad": monitor.visibilidad,
+                "/api/photoshop/eliminar": monitor.eliminar,
+                "/api/photoshop/capa": monitor.capa_propiedades,
+                "/api/photoshop/mascara": monitor.mascara_accion,
+                "/api/photoshop/deshacer": monitor.deshacer,
+                "/api/photoshop/colores": monitor.colores,
+                "/api/photoshop/herramienta": monitor.herramienta,
+            }
+            if ruta in operaciones:
+                codigo, cuerpo = operaciones[ruta](datos)
+                return self._envia_json(codigo, cuerpo)
+            if ruta == "/api/photoshop/accion":
+                # 2.1: un acceso rápido de Touch tampoco despierta
+                # Photoshop minimizado sin avisar antes en la
+                # tablet (los botones del teléfono, /api/tap, no
+                # cambian: él los toca a propósito).
+                if ventana_minimizada_photoshop() \
+                        and not datos.get("despertar"):
+                    return self._envia_json(409, {
+                        "ok": False, "minimizado": True,
+                        "msg": "Photoshop está minimizado; no se "
+                               "ha hecho nada para no traerlo al "
+                               "frente sin avisar"})
+                accion, error = accion_touch_por_id(datos)
+                if error is not None:
+                    return self._envia_json(error[0], error[1])
+                ok, msg = ejecutar(accion)
+                monitor.tras_accion_existente()
+                return self._envia_json(200, {"ok": ok, "msg": msg})
+            return self._envia_json(404, {"ok": False,
+                                          "msg": "no encontrado"})
         if ruta == "/api/tap":
             # 1.9.3 (punto 1): el teléfono manda solo la referencia
             # del botón {pagina, boton} y el _rev de la configuración
@@ -5990,6 +7407,160 @@ class Manejador(BaseHTTPRequestHandler):
             ok, elegida, msg = buscar_ruta(datos.get("modo", "programa"))
             return self._envia_json(200, {"ok": ok, "ruta": elegida, "msg": msg})
         return self._envia_json(404, {"ok": False, "msg": "no encontrado"})
+
+
+# ------------------------------------- sesión, cierre y vigilante (2.5 corr.)
+def _escribir_json_seguro(ruta, datos):
+    try:
+        tmp = ruta + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(datos, f, ensure_ascii=False)
+        os.replace(tmp, ruta)
+        return True
+    except Exception:
+        return False
+
+
+def _leer_json_seguro(ruta):
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            datos = json.load(f)
+        return datos if isinstance(datos, dict) else None
+    except Exception:
+        return None
+
+
+def marcar_cierre_querido(motivo, pid=None):
+    """Deja la marca de que este cierre lo pidió el usuario (bandeja)
+    o el instalador: el vigilante no levanta nada tras ella."""
+    _escribir_json_seguro(ARCHIVO_CIERRE_QUERIDO, {
+        "pid": os.getpid() if pid is None else pid,
+        "motivo": motivo,
+        "cuando": time.strftime("%Y-%m-%d %H:%M:%S")})
+
+
+def _cierre_querido_para(pid):
+    marca = _leer_json_seguro(ARCHIVO_CIERRE_QUERIDO)
+    if not marca:
+        return None
+    if marca.get("pid") in (0, pid):
+        return marca
+    return None
+
+
+def _pid_vivo(pid):
+    if not pid:
+        return False
+    if ES_WINDOWS:
+        try:
+            kernel32 = _kernel32()
+            handle = kernel32.OpenProcess(0x1000, False, int(pid))
+            if not handle:
+                return False
+            kernel32.CloseHandle(handle)
+            return True
+        except Exception:
+            return False
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except Exception:
+        return False
+
+
+def _anotar_sesion_y_revisar_anterior():
+    """Al arrancar: si la sesión anterior quedó sin cierre querido
+    y su proceso ya no vive, queda escrito en servidor.log (con su
+    hora de arranque) que terminó desde fuera o se cayó. Después
+    se anota esta sesión y se retira la marca de cierre querido
+    vieja, para que el vigilante de ESTA sesión no la confunda."""
+    anterior = _leer_json_seguro(ARCHIVO_SESION)
+    if anterior and anterior.get("pid") not in (None, os.getpid()):
+        if not _cierre_querido_para(anterior.get("pid")) and \
+                not _pid_vivo(anterior.get("pid")):
+            registra_servidor(
+                "La sesión anterior (pid %s, arrancó %s) terminó SIN "
+                "cierre querido: la cerraron desde fuera (otro "
+                "instalador, Administrador de tareas…) o se cayó. "
+                "Si coincide con instalar otra aplicación, fue eso."
+                % (anterior.get("pid"), anterior.get("inicio", "?")))
+    try:
+        os.remove(ARCHIVO_CIERRE_QUERIDO)
+    except Exception:
+        pass
+    _escribir_json_seguro(ARCHIVO_SESION, {
+        "pid": os.getpid(), "version": VERSION,
+        "inicio": time.strftime("%Y-%m-%d %H:%M:%S")})
+
+
+def _lanzar_vigilante():
+    """Levanta el vigilante de esta sesión (proceso aparte, mismo
+    servidor.py con --vigilante <pid>). Solo Windows: es donde el
+    servidor vive en la bandeja y donde lo pueden cerrar desde
+    fuera. Si no arranca, el servidor sigue como siempre."""
+    if not ES_WINDOWS:
+        return
+    if os.environ.get("IMANDRO_SIN_VIGILANTE") == "1":
+        return
+    try:
+        subprocess.Popen(
+            [sys.executable, os.path.abspath(__file__),
+             "--vigilante", str(os.getpid())],
+            cwd=BASE, env=dict(os.environ, IMANDRO_NO_ABRIR="1"),
+            creationflags=SIN_VENTANA)
+    except Exception as e:
+        registra_servidor("Vigilante no arrancó (%s); el servidor "
+                          "sigue sin él." % e)
+
+
+def _modo_vigilante(pid):
+    """Vigila al servidor <pid>: si muere sin cierre querido, lo
+    levanta solo (con espera creciente y tope de levantadas por
+    hora, para no entrar en bucle si algo lo mata siempre). Si el
+    cierre fue querido (bandeja o instalador), se retira en
+    silencio. Cada levantada queda en servidor.log."""
+    esperas = [5, 15, 30, 60, 120]
+    levantadas = []
+    actual = pid
+    while True:
+        while _pid_vivo(actual):
+            if _cierre_querido_para(actual):
+                return 0
+            time.sleep(2)
+        marca = _cierre_querido_para(actual)
+        if marca:
+            registra_servidor(
+                "Vigilante: cierre querido (%s); no levanto nada."
+                % marca.get("motivo", "sin motivo"))
+            return 0
+        ahora = time.time()
+        levantadas = [t for t in levantadas if ahora - t < 3600]
+        if len(levantadas) >= len(esperas):
+            registra_servidor(
+                "Vigilante: el servidor murió %d veces en una hora "
+                "sin cierre querido; dejo de levantarlo para no "
+                "pelear con lo que lo cierra. Ábrelo a mano y mira "
+                "servidor.log." % len(levantadas))
+            return 0
+        espera = esperas[len(levantadas)]
+        registra_servidor(
+            "Vigilante: el servidor (pid %s) murió sin cierre "
+            "querido; lo levanto solo en %d s." % (actual, espera))
+        time.sleep(espera)
+        if _cierre_querido_para(actual):
+            return 0
+        try:
+            proc = subprocess.Popen(
+                [sys.executable, os.path.abspath(__file__)],
+                cwd=BASE, env=dict(os.environ, IMANDRO_NO_ABRIR="1"),
+                creationflags=SIN_VENTANA if ES_WINDOWS else 0)
+        except Exception as e:
+            registra_servidor("Vigilante: no pude levantarlo (%s)." % e)
+            return 0
+        levantadas.append(time.time())
+        actual = proc.pid
+        registra_servidor(
+            "Vigilante: servidor levantado (pid %s)." % actual)
 
 # ------------------------------------------------- control del servidor
 # Desde la 1.7 el servidor HTTP se puede detener, iniciar y reiniciar sin
@@ -6035,6 +7606,11 @@ def _bucle_servidor():
             t = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.25}, daemon=True)
             t.start()
             while not estado_srv["salir"] and estado_srv["quiero"]:
+                if not t.is_alive():
+                    registra_servidor(
+                        "El servidor HTTP se cayó solo; lo levanto "
+                        "otra vez en el mismo puerto.")
+                    break
                 time.sleep(0.2)
             try: srv.shutdown()
             except Exception: pass
@@ -6046,14 +7622,19 @@ def _bucle_servidor():
             time.sleep(0.2)
 
 def srv_detener():
+    registra_servidor("Bandeja: «Detener el servidor» (cierre "
+                      "querido del servidor; iMandro queda en la "
+                      "bandeja).")
     estado_srv["quiero"] = False
 
 def srv_iniciar():
+    registra_servidor("Bandeja: «Iniciar el servidor».")
     estado_srv["quiero"] = True
 
 def srv_reiniciar():
     """Detiene y vuelve a levantar el servidor, sin bloquear a quien llama
     (la bandeja sigue atendiendo su menú mientras tanto)."""
+    registra_servidor("Bandeja: «Reiniciar el servidor».")
     def pasos():
         estado_srv["quiero"] = False
         for _ in range(50):
@@ -6065,6 +7646,9 @@ def srv_reiniciar():
     threading.Thread(target=pasos, daemon=True).start()
 
 def srv_cerrar():
+    registra_servidor("Bandeja: «Cerrar iMandro» (cierre querido; "
+                      "el vigilante no lo levanta).")
+    marcar_cierre_querido("bandeja: Cerrar iMandro")
     estado_srv["quiero"] = False
     estado_srv["salir"] = True
     # 1.9.1 (punto 9b): esta salida es «Cerrar iMandro» de la bandeja:
@@ -6345,8 +7929,9 @@ def main():
         registra_servidor("Arranque cancelado: ya hay un iMandro abierto "
                           "en esta PC.")
         return
-    registra_servidor("Servidor iMandro v%s arrancando (puerto %d)." %
-                      (VERSION, PUERTO))
+    registra_servidor("Servidor iMandro v%s arrancando (puerto %d, "
+                      "pid %d)." % (VERSION, PUERTO, os.getpid()))
+    _anotar_sesion_y_revisar_anterior()
     # 1.7.9: si los datos son de una versión anterior, antes de
     # cargarlos y migrarlos queda su copia con sello «pre-<versión>».
     _copias_previas_actualizacion()
@@ -6418,12 +8003,22 @@ def main():
                           "el editor no se abre; iMandro queda en la "
                           "bandeja.")
     registra_servidor("Servidor en marcha; editor en http://localhost:%d." % PUERTO)
+    _lanzar_vigilante()
     try:
         _bucle_servidor()
     except KeyboardInterrupt:
+        registra_servidor("Cierre por teclado (Ctrl+C).")
+        marcar_cierre_querido("teclado: Ctrl+C")
         srv_cerrar()
+    if estado_srv.get("cerrar_todo"):
+        registra_servidor("Servidor cerrado por orden de la bandeja.")
+    elif estado_srv.get("salir"):
+        registra_servidor("Servidor terminado (puerto ocupado u "
+                          "otra salida registrada arriba).")
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--vigilante":
+        sys.exit(_modo_vigilante(int(sys.argv[2])))
     try:
         main()
     except Exception as e:
